@@ -180,6 +180,7 @@ export type Database = {
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of: { Args: { p_team_id: string }; Returns: boolean }
+      set_current_season: { Args: { p_season_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: 'trainer' | 'admin'

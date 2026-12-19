@@ -1,8 +1,16 @@
-name: Datenbank auf Dev-Projekt einspielen
+name: Dev-Projekt aktualisieren
 
-# Manuell: spielt Migrationen und Edge Functions ins Projekt vereinsapp-dev ein.
+# Spielt Migrationen, Edge Functions und Auth-Einstellungen ins Projekt vereinsapp-dev ein:
+# automatisch bei Pushes auf Phasen-Branches (wenn sich supabase/ ändert) und manuell.
 on:
+  push:
+    branches: ['phase-*']
+    paths: ['supabase/**', 'scripts/ci/**', '.github/workflows/db-dev.yml']
   workflow_dispatch:
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
 
 jobs:
   push:
@@ -19,3 +27,5 @@ jobs:
       - run: supabase link --project-ref "$PROJECT_REF"
       - run: supabase db push --include-all
       - run: supabase functions deploy --project-ref "$PROJECT_REF"
+      - name: Auth-Einstellungen
+        run: scripts/ci/set-auth-config.sh "$PROJECT_REF" "http://localhost:5173/passwort-setzen" "http://localhost:5173/**,https://*.vereinsapp.pages.dev/**"

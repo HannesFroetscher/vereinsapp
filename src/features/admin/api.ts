@@ -47,9 +47,8 @@ export function useSetCurrentSeason() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (id: string) => {
-      // Erst alle zurücksetzen (Unique-Index erlaubt nur eine aktuelle Saison), dann setzen.
-      check(await supabase.from('seasons').update({ is_current: false }).eq('is_current', true))
-      check(await supabase.from('seasons').update({ is_current: true }).eq('id', id))
+      // Atomar in einer DB-Funktion (siehe Migration set_current_season).
+      check(await supabase.rpc('set_current_season', { p_season_id: id }))
     },
     onSuccess: () => qc.invalidateQueries(),
   })

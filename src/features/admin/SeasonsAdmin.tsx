@@ -18,7 +18,11 @@ export function SeasonsAdmin() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    await save.mutateAsync({ name: name.trim(), starts_on: startsOn, ends_on: endsOn })
+    const ok = await save
+      .mutateAsync({ name: name.trim(), starts_on: startsOn, ends_on: endsOn })
+      .then(() => true)
+      .catch(() => false)
+    if (!ok) return
     setName('')
     setStartsOn('')
     setEndsOn('')

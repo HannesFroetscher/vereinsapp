@@ -1,4 +1,5 @@
 import type { Session } from '@supabase/supabase-js'
+import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { supabase } from '../../lib/supabase'
 import { AuthContext, type AuthContextValue, type AuthState, type Profile } from './AuthContext'
@@ -13,16 +14,22 @@ async function fetchProfile(userId: string): Promise<Profile | null> {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient()
   const [state, setState] = useState<AuthState>({ status: 'loading', session: null, profile: null })
 
-  const applySession = useCallback(async (session: Session | null) => {
-    if (!session) {
-      setState({ status: 'signedOut', session: null, profile: null })
-      return
-    }
-    const profile = await fetchProfile(session.user.id)
-    setState({ status: 'signedIn', session, profile })
-  }, [])
+  const applySession = useCallback(
+    async (session: Session | null) => {
+      if (!session) {
+        // Daten des vorherigen Nutzers verwerfen (geteilte Geräte).
+        queryClient.clear()
+        setState({ status: 'signedOut', session: null, profile: null })
+        return
+      }
+      const profile = await fetchProfile(session.user.id)
+      setState({ status: 'signedIn', session, profile })
+    },
+    [queryClient],
+  )
 
   useEffect(() => {
     let active = true

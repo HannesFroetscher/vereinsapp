@@ -80,7 +80,11 @@ export function TeamsAdmin() {
     e.preventDefault()
     if (!current) return
     const maxOrder = Math.max(0, ...(teams.data ?? []).map((t) => t.sort_order))
-    await save.mutateAsync({ season_id: current.id, name: name.trim(), sort_order: maxOrder + 1 })
+    const ok = await save
+      .mutateAsync({ season_id: current.id, name: name.trim(), sort_order: maxOrder + 1 })
+      .then(() => true)
+      .catch(() => false)
+    if (!ok) return
     setName('')
   }
 

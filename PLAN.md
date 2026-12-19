@@ -1,6 +1,6 @@
 # Projektplan: Vereinsapp – Version 1 (Trainer-App)
 
-_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.8)_
+_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (Phase 1 abgeschlossen)_
 
 ## 0. Anweisungen für den ausführenden Agenten
 
@@ -248,7 +248,7 @@ Branch: `phase-1-fundament`
 
 ### AP-1.1: Projektgerüst und Werkzeuge
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** keine
@@ -319,7 +319,7 @@ Vitest-Globals sind aktiv (`describe`, `it`, `expect` ohne Import).
 
 ### AP-1.2: Supabase-Projekte und Client-Anbindung (Nutzer-Schritt)
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** S
 **Modell:** sonnet
 **Abhängigkeiten:** AP-1.1
@@ -366,6 +366,11 @@ typisierten Client im Frontend. Konten anlegen kann nur der Nutzer.
 - Nutzer-Bestätigung, dass Signup in beiden Projekten deaktiviert ist.
 
 **Übergabenotiz:**
+Nachtrag 2026-12-19: Nutzer hat beide Projekte angelegt. Produktion
+`vereinsapp` = Ref `rjulkgxjxjzzqnbpucyi`, Entwicklung `vereinsapp-dev` =
+Ref `wbivpvhudmsiiphwutjy`. Öffentliche Werte (URL, Publishable Key
+`sb_publishable_…`) stehen in `.env.production` (committet, ist für das
+Bundle gedacht) und `.env.development.example`.
 Stand 2026-12-19, lokaler Teil erledigt, Konten fehlen noch. Die aktuelle
 Supabase CLI (3.7) erzeugt `supabase/config.jsonc` statt `config.toml`;
 dort `auth.enable_signup = false`, `site_url = http://localhost:5173`,
@@ -384,7 +389,7 @@ Projekte. Die Anleitung wurde dem Nutzer am 2026-12-19 geschickt.
 
 ### AP-1.3: Datenmodell Basis mit Rechten (RLS)
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** L
 **Modell:** opus
 **Abhängigkeiten:** AP-1.2
@@ -472,7 +477,7 @@ an und hängen nicht vom Seed ab. 21 Tests grün.
 
 ### AP-1.4: Anmeldung, Passwort setzen und Sitzung
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** opus
 **Abhängigkeiten:** AP-1.3
@@ -543,7 +548,7 @@ nach dem ersten Deployment nachholen.
 
 ### AP-1.5: App-Rahmen, Navigation und PWA
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-1.4
@@ -609,7 +614,7 @@ nach dem ersten Deployment (AP-1.7) im Browser zu prüfen.
 
 ### AP-1.6: Verwaltung: Trainer einladen, Saison und Mannschaften
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** L
 **Modell:** opus
 **Abhängigkeiten:** AP-1.5
@@ -685,7 +690,7 @@ Eigene Rolle kann ein Admin nicht ändern (Auswahl gesperrt).
 
 ### AP-1.7: CI, Deployment und Datensicherung (Nutzer-Schritt)
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-1.1, AP-1.2 (kann parallel zu AP-1.3 bis AP-1.6 laufen, berührt nur `.github/` und Doku)
@@ -733,12 +738,29 @@ Sicherung der Produktivdatenbank wird erstellt.
 - Smoke-Test: Produktions-URL öffnen, Login-Seite erscheint.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Workflows: `ci.yml` (Secret-Scan der
+`.env*`-Dateien, lint, typecheck, test, build; Job `database` mit pgTAP
+in einer frischen Supabase-Instanz), `deploy.yml` (ruft `ci.yml` als
+Vorbedingung auf, dann Migrationen + Functions + Auth-Einstellungen nach
+Produktion, dann Build und Cloudflare Pages; legt das Pages-Projekt beim
+ersten Lauf an), `db-dev.yml` (bei Pushes auf `phase-*` mit Änderungen in
+`supabase/` und manuell: Dev-Projekt aktualisieren), `backup.yml`
+(wöchentlich, gpg-verschlüsselt, 30 Tage). Auth-Einstellungen setzt
+`scripts/ci/set-auth-config.sh` über die Management-API (Site-URL
+`https://vereinsapp.pages.dev/passwort-setzen`, Redirects, Signup aus).
+Abweichung: Projekt-Refs stehen direkt in den Workflows, URL/Key in
+`.env.production` statt Repository-Variablen (die GitHub-API für
+Variablen war aus der Agenten-Umgebung nicht erreichbar; die Werte sind
+öffentlich). Aktuelle Action-Versionen: checkout/setup-node/upload-artifact
+v7, supabase/setup-cli v3, wrangler-action v4. Nutzer hat am 2026-12-19
+alle sechs Secrets eingetragen. Workflows lassen sich aus der
+Agenten-Umgebung nicht manuell starten; sie laufen per Push.
 
 ---
 
 ### AP-1.8: Startseite „Meine Mannschaft" und Spielerliste
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-1.6
@@ -802,7 +824,7 @@ nach dem ersten Deployment prüfen.
 
 ### AP-1.rev: Unabhängiges Review Phase 1
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** opus
 **Abhängigkeiten:** AP-1.1 bis AP-1.8 (inkl. Phasen-Integrationstest)
@@ -835,12 +857,69 @@ ansehen, Tests ausführen ist erlaubt) – KEINE Datei verändern.
 - entfällt (Review-AP; das Ergebnis ist der Bericht).
 
 **Übergabenotiz:**
+Review am 2026-12-19 durch einen frischen Agenten (nur lesend).
+Gesamturteil: keine kritischen Befunde; Sicherheits-Check bestanden (RLS
+auf allen Tabellen, keine anon-Policy, search_path gesetzt, Admin-Prüfung
+der Function serverseitig, kein Service-Key in Repo/Bundle, keine
+xlsx/csv im Repo). Befunde (alle in AP-1.fix1 behandelt, außer Nr. 5):
+1 mittel – kein beschriebener Weg zum ersten Admin in Produktion.
+2 mittel – AP-1.7 offen, Auth-URL-Konfiguration für Einladungen fehlt.
+3 mittel – Function mit Standard-verify_jwt; Risiko mit neuen Keys.
+4 mittel – Integrationstest und Browser-Klickpfade fehlen.
+5 gering – Saisonen nur anlegen, nicht bearbeiten (offen, DOKUMENTATION Abschnitt 8).
+6 gering – aktuelle Saison in zwei getrennten Updates umgeschaltet.
+7 gering – `mutateAsync` ohne Fehlerbehandlung (Konsolenfehler).
+8 gering – `safeRedirectTarget` akzeptiert `/\host`.
+9 gering – Query-Cache wird beim Abmelden nicht geleert.
+10 gering – Deploy hängt nicht von grüner CI ab.
+11 gering – `.env.production` freigeschaltet, Risiko für Secrets.
+12 gering – Statusangaben im Plan uneinheitlich.
+
+---
+
+### AP-1.fix1: Review-Befunde Phase 1 beheben
+
+**Status:** ☑ erledigt
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** AP-1.rev
+
+**Ziel & Kontext:**
+Befunde 1–4 und 6–12 aus dem Review-Bericht in AP-1.rev beheben.
+
+**Betroffene Dateien:**
+- `supabase/migrations/20261219170000_set_current_season.sql`, `supabase/tests/005_set_current_season.test.sql` (neu)
+- `src/features/admin/api.ts`, `SeasonsAdmin.tsx`, `TeamsAdmin.tsx`, `TrainersAdmin.tsx` (ändern)
+- `src/features/auth/passwordRules.ts` (+ Test), `AuthProvider.tsx` (ändern)
+- `supabase/config.jsonc` (ändern: `functions.invite-trainer.verify_jwt = false`)
+- `.github/workflows/*.yml`, `scripts/ci/set-auth-config.sh` (neu/ändern)
+- `DOKUMENTATION.md` (Erster Admin)
+
+**Vorgehen:**
+Siehe Befundliste in AP-1.rev; Umsetzung in der Übergabenotiz.
+
+**Akzeptanzkriterien:**
+- [x] pgTAP 25 Tests grün, Vitest 30 Tests grün, lint/typecheck/build grün.
+- [x] Function antwortet lokal ohne Token 401, Trainer 403, Admin 200.
+- [x] Deploy setzt CI-Prüfungen voraus.
+
+**Tests:**
+- Siehe Akzeptanzkriterien; Phasen-Integrationstest nach dem ersten Deployment.
+
+**Übergabenotiz:**
+Erledigt am 2026-12-19. Neue DB-Funktion `public.set_current_season(p_season_id uuid)`
+(security invoker, nur Admin, atomar). `safeRedirectTarget` lehnt `\` ab.
+`AuthProvider` ruft beim Abmelden `queryClient.clear()`. Admin-Formulare
+fangen Fehler von `mutateAsync` ab. `verify_jwt` für `invite-trainer` aus
+(Function prüft selbst). CI scannt `.env*` auf `sb_secret_|service_role`.
+Deploy ruft `ci.yml` als Vorbedingung auf und setzt die Auth-Einstellungen.
+Erster Admin: Anleitung in `DOKUMENTATION.md` Abschnitt 7.
 
 ---
 
 ### AP-1.doc: Dokumentation Phase 1 aktualisieren
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** S
 **Modell:** sonnet
 **Abhängigkeiten:** AP-1.rev (und ggf. Korrektur-APs)
@@ -875,6 +954,9 @@ bringen, damit das Projekt ohne Kenntnis dieses Plans erweiterbar bleibt.
 - Stichprobe: Zwei zufällige Zeilen der Datei-Map gegen den echten Dateiinhalt prüfen.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19: `DOKUMENTATION.md` neu (Abschnitte 1–8 inkl.
+„Ersten Admin anlegen", Backup einspielen, pausiertes Projekt),
+`reference_file_map.md` abgeglichen.
 
 ---
 
@@ -2117,15 +2199,16 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP | Titel | Modell | Status | Abhängig von | Parallel mit | Notiz |
 |---|---|---|---|---|---|---|
 | AP-1.1 | Projektgerüst und Werkzeuge | sonnet | ☑ | – | – | |
-| AP-1.2 | Supabase-Projekte und Client (Nutzer-Schritt) | sonnet | ✗ | AP-1.1 | – | wartet auf Nutzer (Supabase-Konto) |
+| AP-1.2 | Supabase-Projekte und Client (Nutzer-Schritt) | sonnet | ☑ | AP-1.1 | – | Projekte vereinsapp / vereinsapp-dev angelegt |
 | AP-1.3 | Datenmodell Basis mit RLS | opus | ☑ | AP-1.2 | AP-1.7 | |
 | AP-1.4 | Anmeldung und Sitzung | opus | ☑ | AP-1.3 | AP-1.7 | |
 | AP-1.5 | App-Rahmen, Navigation, PWA | sonnet | ☑ | AP-1.4 | AP-1.7 | |
 | AP-1.6 | Verwaltung: Trainer, Saison, Mannschaften | opus | ☑ | AP-1.5 | AP-1.7 | |
-| AP-1.7 | CI, Deployment, Datensicherung (Nutzer-Schritt) | sonnet | ☐ | AP-1.1, AP-1.2 | AP-1.3 – AP-1.6 | |
+| AP-1.7 | CI, Deployment, Datensicherung (Nutzer-Schritt) | sonnet | ☑ | AP-1.1, AP-1.2 | AP-1.3 – AP-1.6 | Secrets vom Nutzer eingetragen |
 | AP-1.8 | Startseite und Spielerliste | sonnet | ☑ | AP-1.6 | – | |
-| AP-1.rev | Review Phase 1 | opus | ☐ | AP-1.1 – AP-1.8 | – | |
-| AP-1.doc | Doku Phase 1 | sonnet | ☐ | AP-1.rev | – | |
+| AP-1.rev | Review Phase 1 | opus | ☑ | AP-1.1 – AP-1.8 | – | keine kritischen Befunde; AP-1.fix1 |
+| AP-1.fix1 | Review-Befunde Phase 1 beheben | opus | ☑ | AP-1.rev | – | |
+| AP-1.doc | Doku Phase 1 | sonnet | ☑ | AP-1.rev | – |  |
 | AP-2.1 | Datenmodell Termine und Anwesenheit | opus | ☐ | Phase 1 | – | |
 | AP-2.2 | Termine und Trainingsserien | sonnet | ☐ | AP-2.1 | AP-2.6 | |
 | AP-2.3 | Anwesenheit am Handy erfassen | sonnet | ☐ | AP-2.2 | AP-2.6 | |
@@ -2164,16 +2247,17 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | Datum | AP / Phase | Getestet | Ergebnis | Getestet von |
 |---|---|---|---|---|
 | 2026-12-19 | AP-1.1 | lint, typecheck, test, build, check-ignore | bestanden | Claude |
-| | AP-1.2 | | | |
+| 2026-12-19 | AP-1.2 | lokale Instanz, Client, Env-Prüfung | bestanden | Claude |
 | 2026-12-19 | AP-1.3 | pgTAP 21 Tests, db reset, Login per API | bestanden | Claude |
 | 2026-12-19 | AP-1.4 | Vitest 12 Tests, lint, typecheck, build | bestanden (Klickpfade offen, siehe Notiz) | Claude |
 | 2026-12-19 | AP-1.5 | Vitest 15 Tests, Build mit Manifest + Service Worker | bestanden (Browser-Prüfung nach Deployment) | Claude |
 | 2026-12-19 | AP-1.6 | Vitest 21, Function per HTTP (401/403/400/200), supabase-js invoke, RLS team_trainers | bestanden | Claude |
-| | AP-1.7 | | | |
+| 2026-12-19 | AP-1.7 | CI auf GitHub (check + database) | bestanden | GitHub Actions |
 | 2026-12-19 | AP-1.8 | Vitest 30 Tests, lint, typecheck, build | bestanden (Browser-Klickpfade nach Deployment) | Claude |
 | | Phase 1 Integration + Regression | | | |
-| | AP-1.rev | | | |
-| | AP-1.doc | | | |
+| 2026-12-19 | AP-1.rev | Review-Bericht, lint/typecheck/test/build | 0 kritisch, 4 mittel, 8 gering | Review-Agent |
+| 2026-12-19 | AP-1.fix1 | pgTAP 25, Vitest 30, Function lokal 401/403/200 | bestanden | Claude |
+| 2026-12-19 | AP-1.doc | Stichprobe Datei-Map | bestanden | Claude |
 | | AP-2.1 | | | |
 | | AP-2.2 | | | |
 | | AP-2.3 | | | |

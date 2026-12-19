@@ -10,15 +10,22 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+env:
+  PROJECT_REF: rjulkgxjxjzzqnbpucyi
+  SITE_URL: https://vereinsapp.pages.dev
+
 jobs:
+  checks:
+    name: Prüfungen
+    uses: ./.github/workflows/ci.yml
+
   backend:
-    name: Datenbank und Edge Functions
+    name: Datenbank, Auth und Edge Functions
+    needs: checks
     runs-on: ubuntu-latest
-    environment: production
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-      PROJECT_REF: rjulkgxjxjzzqnbpucyi
     steps:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
@@ -29,12 +36,14 @@ jobs:
         run: supabase db push --include-all
       - name: Edge Functions veröffentlichen
         run: supabase functions deploy --project-ref "$PROJECT_REF"
+      - name: Auth-Einstellungen (Site-URL, Redirects, keine Selbstregistrierung)
+        # Site-URL zeigt auf /passwort-setzen, damit Einladungen aus dem Dashboard dort landen.
+        run: scripts/ci/set-auth-config.sh "$PROJECT_REF" "$SITE_URL/passwort-setzen" "$SITE_URL/**,https://*.vereinsapp.pages.dev/**"
 
   frontend:
     name: App auf Cloudflare Pages
     needs: backend
     runs-on: ubuntu-latest
-    environment: production
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

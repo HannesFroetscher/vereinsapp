@@ -1,6 +1,6 @@
 # Datei-Map: Vereinsapp
 
-_Stand: 2026-12-19_
+_Stand: 2026-12-19 (Phase 1)_
 
 | Datei                                                      | Zweck                                                           | Wichtige Funktionen/Inhalte                           | Hängt ab von                                |
 | ---------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------- |
@@ -71,3 +71,13 @@ _Stand: 2026-12-19_
 | `src/features/teams/TeamDetailPage.tsx` | `/mannschaften/:teamId` Spielerliste, bearbeiten | `TeamDetailPage` | `api.ts`, `PlayerForm.tsx` |
 | `src/features/teams/PlayerForm.tsx` | Formular Spieler anlegen/bearbeiten | `PlayerForm` | `sortPlayers.ts` |
 | `src/features/teams/*.test.ts(x)` | Tests canEditTeam, Sortierung, Detailseite | – | – |
+| `DOKUMENTATION.md` | Projektdokumentation (Architektur, Datenmodell, Betrieb, Erweiterung) | Abschnitte 1–8 | – |
+| `.env.production` | Öffentliche Werte des Produktivprojekts für den Build | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (Publishable Key) | – |
+| `.env.development.example` | Öffentliche Werte des Dev-Projekts (Vorlage für `.env.local`) | – | – |
+| `.github/workflows/ci.yml` | Prüfungen bei jedem Push (Secret-Scan, lint, typecheck, test, build, pgTAP) | Jobs `check`, `database` | – |
+| `.github/workflows/deploy.yml` | Produktion: Prüfungen → Supabase → Cloudflare Pages | Jobs `checks`, `backend`, `frontend` | `ci.yml`, `scripts/ci/set-auth-config.sh` |
+| `.github/workflows/db-dev.yml` | Dev-Projekt aktualisieren (Push auf `phase-*`) | – | `scripts/ci/set-auth-config.sh` |
+| `.github/workflows/backup.yml` | Wöchentliche verschlüsselte Datensicherung | – | – |
+| `scripts/ci/set-auth-config.sh` | Auth-Einstellungen per Management-API setzen | `set-auth-config.sh <ref> <site-url> <redirects>` | `SUPABASE_ACCESS_TOKEN` |
+| `supabase/migrations/20261219170000_set_current_season.sql` | Aktuelle Saison atomar umschalten | `set_current_season(p_season_id)` | Basis-Migration |
+| `supabase/tests/005_set_current_season.test.sql` | pgTAP-Tests dazu | 4 Tests | – |

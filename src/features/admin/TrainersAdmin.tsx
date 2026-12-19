@@ -116,12 +116,16 @@ function InviteForm({ teams }: { teams: Team[] }) {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setDone(null)
-    await invite.mutateAsync({
-      email: email.trim(),
-      full_name: fullName.trim(),
-      team_ids: teamIds,
-      role,
-    })
+    const ok = await invite
+      .mutateAsync({
+        email: email.trim(),
+        full_name: fullName.trim(),
+        team_ids: teamIds,
+        role,
+      })
+      .then(() => true)
+      .catch(() => false)
+    if (!ok) return
     setDone(`Einladung an ${email.trim()} wurde verschickt.`)
     setEmail('')
     setFullName('')

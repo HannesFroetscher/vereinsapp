@@ -11,6 +11,6 @@ export function validateNewPassword(password: string, repeat: string): string | 
 
 /** Nur relative Pfade innerhalb der App zulassen (keine offenen Weiterleitungen). */
 export function safeRedirectTarget(value: string | null): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//')) return '/'
+  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/'
   return value
 }

@@ -20,5 +20,6 @@ describe('safeRedirectTarget', () => {
     expect(safeRedirectTarget('https://boese.example')).toBe('/')
     expect(safeRedirectTarget('//boese.example')).toBe('/')
     expect(safeRedirectTarget(null)).toBe('/')
+    expect(safeRedirectTarget('/\\boese.example')).toBe('/')
   })
 })
