@@ -34,6 +34,7 @@ export function TeamStatsPage() {
   const [sort, setSort] = useState<Sort>('name')
   const [view, setView] = useState<'tabelle' | 'matrix'>('tabelle')
   const [exporting, setExporting] = useState(false)
+  const [showKpis, setShowKpis] = useState(false)
   const [exportError, setExportError] = useState('')
 
   const fromIso = season.data ? toUtcIso(season.data.starts_on, '00:00') : ''
@@ -90,7 +91,6 @@ export function TeamStatsPage() {
           ]}
           onChange={(v) => setView(v)}
         />
-        <span className="text-sm text-slate-600">{events.length} Termine bis heute</span>
         <Button
           variant="secondary"
           className="ml-auto"
@@ -114,7 +114,21 @@ export function TeamStatsPage() {
         </Button>
       </div>
       <ErrorText>{exportError}</ErrorText>
-      {kpis && <TeamKpiCards k={kpis} />}
+      {kpis && (
+        <div className="mb-4 flex flex-wrap items-center gap-3">
+          <p className="text-sm">
+            <span className="font-semibold">Durchgeführte Einheiten: {kpis.events}</span>{' '}
+            <span className="text-slate-600">
+              ({kpis.trainings} Training · {kpis.games} Spiele
+              {kpis.unrecorded ? ` · ${kpis.unrecorded} ohne Eintrag` : ''})
+            </span>
+          </p>
+          <Button variant="ghost" aria-expanded={showKpis} onClick={() => setShowKpis((v) => !v)}>
+            {showKpis ? 'Kennzahlen ausblenden' : 'Kennzahlen anzeigen'}
+          </Button>
+        </div>
+      )}
+      {kpis && showKpis && <TeamKpiCards k={kpis} />}
 
       {view === 'tabelle' ? (
         <>

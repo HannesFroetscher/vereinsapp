@@ -22,11 +22,6 @@ export function TeamKpiCards({ k }: { k: ReturnType<typeof teamKpis> }) {
     `${formatDate(x.event.starts_at)} (${eventShort[x.event.type]})`
   return (
     <section aria-label="Kennzahlen" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
-      <Kpi
-        label="Durchgeführte Einheiten"
-        value={String(k.events)}
-        sub={`${k.trainings} Training · ${k.games} Spiele${k.unrecorded ? ` · ${k.unrecorded} ohne Eintrag` : ''}`}
-      />
       <Kpi label="Ø Anwesenheit" value={pct(k.avgPct)} sub={`${k.players} Spieler`} />
       <Kpi
         label="Ø Spieler je Termin"

@@ -90,7 +90,8 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
   `/anwesenheit/termin/:eventId` (✓/E/U je Person, „Alle anwesend“, Blättern zum vorherigen/nächsten
   Termin der Mannschaft, optimistisch gespeichert,
   Mutationen nacheinander), `/anwesenheit/:teamId/auswertung` (Kennzahlen der Mannschaft aus
-  `teamKpis.ts`: durchgeführte Einheiten, Ø Anwesenheit, Ø Spieler je Termin, letzte 4 Wochen,
+  `teamKpis.ts`; durchgeführte Einheiten stehen immer da, die übrigen Kennzahlen
+  per Knopf „Kennzahlen anzeigen“: Ø Anwesenheit, Ø Spieler je Termin, letzte 4 Wochen,
   Fehlzeiten, bester/schwächster Termin, Spieler unter 50 %; Tabelle und Matrix, Filter
   Alle/Training/Spiele, Excel-Export mit Zeile „Gesamt Einheiten“). Startseite: Karte „Heute“. Zeitrechnung ohne Zusatzbibliothek
   in `src/lib/zonedTime.ts` (Europe/Rome, Zeitumstellung getestet). Serien erzeugt
