@@ -24,7 +24,7 @@ jobs:
     steps:
       - name: Eingaben prüfen
         run: |
-          # Strenge Prüfung: keine Anführungszeichen o. Ä. möglich (die E-Mail wird unten in SQL verwendet)
+          # Strenge Prüfung der Eingaben
           echo "$EMAIL" | grep -qE '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' || { echo "::error::Ungültige E-Mail"; exit 1; }
           [ -n "$FULL_NAME" ] && [ ${#FULL_NAME} -le 100 ] || { echo "::error::Name fehlt oder ist zu lang"; exit 1; }
       - name: Einladen und Admin-Rolle setzen
@@ -42,14 +42,24 @@ jobs:
             -H 'Content-Type: application/json' -d "$body")
           echo "Einladung: HTTP $code"
           if [ "$code" -ge 300 ] && [ "$code" -ne 422 ]; then cat /tmp/invite.json; exit 1; fi
-          # Nutzer-ID ermitteln (E-Mail ist oben streng geprüft)
-          user_id=$(curl -sSf -X POST "$api/database/query" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
-            -H 'Content-Type: application/json' \
-            -d "{\"query\": \"select id from auth.users where lower(email) = lower('$EMAIL')\"}" | jq -r '.[0].id // empty')
+          # Nutzer-ID: aus der Einladungsantwort, sonst über die Auth-Admin-API suchen
+          user_id=$(jq -r '.id // empty' /tmp/invite.json)
+          if [ -z "$user_id" ]; then
+            for page in 1 2 3 4 5; do
+              user_id=$(curl -sSf "$base/auth/v1/admin/users?page=$page&per_page=200" \
+                -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
+                | jq -r --arg e "$EMAIL" '.users[] | select((.email // "") | ascii_downcase == ($e | ascii_downcase)) | .id' | head -1)
+              [ -n "$user_id" ] && break
+            done
+          fi
           [ -n "$user_id" ] || { echo "::error::Nutzer nicht gefunden"; exit 1; }
+          echo "Nutzer gefunden."
           # Rolle und Name per REST setzen (JSON, keine SQL-Zusammensetzung)
-          curl -sSf -X PATCH "$base/rest/v1/profiles?id=eq.$user_id" \
+          code=$(curl -sS -o /tmp/patch.json -w '%{http_code}' -X PATCH "$base/rest/v1/profiles?id=eq.$user_id" \
             -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
-            -H 'Content-Type: application/json' -H 'Prefer: return=minimal' \
-            -d "$(jq -n --arg n "$FULL_NAME" '{role: "admin", full_name: $n}')"
+            -H 'Content-Type: application/json' -H 'Prefer: return=representation' \
+            -d "$(jq -n --arg n "$FULL_NAME" '{role: "admin", full_name: $n}')")
+          echo "Profil aktualisieren: HTTP $code"
+          if [ "$code" -ge 300 ]; then cat /tmp/patch.json; exit 1; fi
+          [ "$(jq 'length' /tmp/patch.json)" -ge 1 ] || { echo "::error::Profil nicht gefunden"; exit 1; }
           echo "Fertig: Einladung verschickt (bzw. Konto existierte bereits) und Admin-Rolle gesetzt."
