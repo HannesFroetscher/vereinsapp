@@ -1,0 +1,55 @@
+name: Admin einladen (Notfall / erster Admin)
+
+# Lädt eine Person per E-Mail ein und macht sie zum Admin des Produktivprojekts.
+# Gedacht für den allerersten Admin; danach lädt man Trainer in der App ein.
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: E-Mail-Adresse
+        required: true
+      full_name:
+        description: Vor- und Nachname
+        required: true
+
+jobs:
+  invite:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT_REF: rjulkgxjxjzzqnbpucyi
+      SITE_URL: https://vereinsapp-1sq.pages.dev
+      EMAIL: ${{ inputs.email }}
+      FULL_NAME: ${{ inputs.full_name }}
+    steps:
+      - name: Eingaben prüfen
+        run: |
+          # Strenge Prüfung: keine Anführungszeichen o. Ä. möglich (die E-Mail wird unten in SQL verwendet)
+          echo "$EMAIL" | grep -qE '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$' || { echo "::error::Ungültige E-Mail"; exit 1; }
+          [ -n "$FULL_NAME" ] && [ ${#FULL_NAME} -le 100 ] || { echo "::error::Name fehlt oder ist zu lang"; exit 1; }
+      - name: Einladen und Admin-Rolle setzen
+        run: |
+          set -euo pipefail
+          api=https://api.supabase.com/v1/projects/$PROJECT_REF
+          base=https://$PROJECT_REF.supabase.co
+          service_key=$(curl -sSf "$api/api-keys?reveal=true" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            | jq -r '[.[] | select(.name=="service_role" or .type=="secret")][0].api_key')
+          echo "::add-mask::$service_key"
+          body=$(jq -n --arg e "$EMAIL" --arg n "$FULL_NAME" '{email: $e, data: {full_name: $n}}')
+          code=$(curl -sS -o /tmp/invite.json -w '%{http_code}' -X POST \
+            "$base/auth/v1/invite?redirect_to=$SITE_URL/passwort-setzen" \
+            -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
+            -H 'Content-Type: application/json' -d "$body")
+          echo "Einladung: HTTP $code"
+          if [ "$code" -ge 300 ] && [ "$code" -ne 422 ]; then cat /tmp/invite.json; exit 1; fi
+          # Nutzer-ID ermitteln (E-Mail ist oben streng geprüft)
+          user_id=$(curl -sSf -X POST "$api/database/query" -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            -H 'Content-Type: application/json' \
+            -d "{\"query\": \"select id from auth.users where lower(email) = lower('$EMAIL')\"}" | jq -r '.[0].id // empty')
+          [ -n "$user_id" ] || { echo "::error::Nutzer nicht gefunden"; exit 1; }
+          # Rolle und Name per REST setzen (JSON, keine SQL-Zusammensetzung)
+          curl -sSf -X PATCH "$base/rest/v1/profiles?id=eq.$user_id" \
+            -H "apikey: $service_key" -H "Authorization: Bearer $service_key" \
+            -H 'Content-Type: application/json' -H 'Prefer: return=minimal' \
+            -d "$(jq -n --arg n "$FULL_NAME" '{role: "admin", full_name: $n}')"
+          echo "Fertig: Einladung verschickt (bzw. Konto existierte bereits) und Admin-Rolle gesetzt."

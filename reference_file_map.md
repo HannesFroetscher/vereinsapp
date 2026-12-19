@@ -81,3 +81,4 @@ _Stand: 2026-12-19 (Phase 1)_
 | `scripts/ci/set-auth-config.sh` | Auth-Einstellungen per Management-API setzen | `set-auth-config.sh <ref> <site-url> <redirects>` | `SUPABASE_ACCESS_TOKEN` |
 | `supabase/migrations/20261219170000_set_current_season.sql` | Aktuelle Saison atomar umschalten | `set_current_season(p_season_id)` | Basis-Migration |
 | `supabase/tests/005_set_current_season.test.sql` | pgTAP-Tests dazu | 4 Tests | – |
+| `.github/workflows/first-admin.yml` | Manuell: Person einladen und zum Admin machen (erster Admin) | Eingaben `email`, `full_name` | Secret `SUPABASE_ACCESS_TOKEN` |

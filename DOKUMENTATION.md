@@ -112,7 +112,12 @@ Admins; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
 - Benötigte GitHub-Secrets: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`,
   `DEV_SUPABASE_DB_PASSWORD`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `BACKUP_PASSPHRASE`.
 
-**Ersten Admin anlegen (einmalig je Projekt)**
+**Ersten Admin anlegen (einmalig)**
+
+Einfachster Weg: GitHub → *Actions* → „Admin einladen (Notfall / erster Admin)“ → *Run workflow*,
+E-Mail und Namen eintragen. Die Person bekommt eine Einladungsmail und ist danach Admin.
+
+Alternativ von Hand:
 1. Supabase-Dashboard → *Authentication → Users → Add user → Send invitation* mit der eigenen
    E-Mail. Der Link führt auf `/passwort-setzen`; dort Passwort vergeben.
 2. Dashboard → *SQL Editor*:
