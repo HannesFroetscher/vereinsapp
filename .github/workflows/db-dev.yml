@@ -1,0 +1,21 @@
+name: Datenbank auf Dev-Projekt einspielen
+
+# Manuell: spielt Migrationen und Edge Functions ins Projekt vereinsapp-dev ein.
+on:
+  workflow_dispatch:
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.DEV_SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ vars.DEV_SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - run: supabase link --project-ref "$PROJECT_REF"
+      - run: supabase db push --include-all
+      - run: supabase functions deploy --project-ref "$PROJECT_REF"
