@@ -239,7 +239,7 @@ Jede Phase endet mit `AP-<N>.rev` (unabhängiges Review) und `AP-<N>.doc` (Dokum
 |---|---|---|---|
 | 1 | Fundament | Eingeladene Trainer melden sich an, sehen ihre Mannschaft(en) und pflegen deren Spielerliste; Admin lädt Trainer ein und verwaltet Mannschaften; App ist online und installierbar | AP-1.1 … AP-1.8, AP-1.rev, AP-1.doc |
 | 2 | Anwesenheit | Trainer legen Termine und Trainingsserien (mit Start- und Enddatum) an, bearbeiten und löschen sie, erfassen Anwesenheit am Handy (Spieler, darunter Co-Trainer und Betreuer), sehen Auswertungen; andere Mannschaften nur lesend; Notizen je Spieler; Excel-Export; Spielerlisten-Import nur für Admins | AP-2.1 … AP-2.7, AP-2.rev, AP-2.doc |
-| 3 | Feldeinteilung | Wochenplan je Anlage mit Ausnahmen und Heimspielen sichtbar; Admin pflegt Plan mit Kollisionswarnung; Trainer sehen „meine Trainingszeiten" | AP-3.1 … AP-3.6, AP-3.rev, AP-3.doc |
+| 3 | Feldeinteilung | Raster der 6 Plätze im 15-Minuten-Takt wie in der Excel-Vorlage; Admin bucht, teilt und gibt frei; Trainer buchen freigegebene Kästchen und löschen eigene; Termine zeigen ihren Platz | AP-3.1 … AP-3.7, AP-3.rev, AP-3.doc |
 | 4 | Trainingsphilosophie & -inhalte | Philosophie lesbar; Übungen nach Kategorien mit Suche, Filter, Medien und Favoriten; Admin pflegt Inhalte | AP-4.1 … AP-4.6, AP-4.rev, AP-4.doc |
 | 5 | Feinschliff & Einführung | Offline-Lesen, Installationshinweise, Datenschutzseite, Pilottest-Checkliste abgearbeitet | AP-5.1 … AP-5.4, AP-5.rev, AP-5.doc |
 
@@ -1476,7 +1476,28 @@ Erledigt am 2026-12-19. `DOKUMENTATION.md`: Überblick, Datenmodell (events, att
 
 Branch: `phase-3-felder`
 
-### AP-3.1: Datenmodell Anlagen, Plätze und Belegung
+> **Neuplanung 2026-12-19** nach den Vorgaben des Nutzers (ersetzt den
+> ursprünglichen Plan mit 30-Minuten-Wochenplan und Ausnahmen). Vorgaben:
+> - 6 buchbare Plätze: Mortin – Naturrasen Nord, Naturrasen Süd, Kunstrasen
+>   Nord, Kunstrasen Süd; Moos – Naturrasen, Kunstrasen. In Mortin bilden
+>   Nord + Süd zusammen ein ganzes Feld; die Plätze in Moos sind je ein
+>   ganzes Feld (Annahme, beim Nutzer nachgefragt).
+> - Anzeige als Raster wie in der Excel-Vorlage „Gesamtplan“ (Blatt
+>   „Variante 1“/„Hinrunde“): Zeilen = Plätze, gruppiert nach Anlage;
+>   Spalten = **15-Minuten-Kästchen**; ein 1,5-h-Training = 6 Kästchen.
+> - Vor jeder Trainingseinheit ein **graues Kästchen** (15 min) für die
+>   Kabinennummer und als Aufbaupuffer; es belegt den Platz mit.
+> - Der Admin trägt die Einteilung im Voraus ein und gibt Zeitfenster zur
+>   Buchung frei. Trainer buchen freie, freigegebene Kästchen für die eigene
+>   Mannschaft und löschen eigene Buchungen – direkt durch Anklicken im Raster.
+> - Der Admin darf einen belegten Platz zusätzlich vergeben → geteilt
+>   (Viertelfeld); höchstens 2 Mannschaften gleichzeitig je Platz.
+> - Spiele (MS/FS): U10, U11 brauchen ein halbes Feld (z. B. KR Süd);
+>   U12, U13, B-Jugend, A-Jugend, Junioren, Erste Mannschaft ein ganzes Feld.
+> - Verknüpfung mit Terminen: Im Termin steht Platz + Kabine, sonst
+>   „Noch kein Feld zugewiesen“.
+
+### AP-3.1: Datenmodell Plätze, Buchungen, Freigaben
 
 **Status:** ☐ offen
 **Umfang:** M
@@ -1484,56 +1505,55 @@ Branch: `phase-3-felder`
 **Abhängigkeiten:** Phase 2 abgeschlossen
 
 **Ziel & Kontext:**
-Abbild der bisherigen Excel-Feldeinteilung: Anlagen (Mortin, Moos) mit
-Plätzen; ein Standard-Wochenplan je Saison (Mannschaft X trainiert montags
-17:00–18:30 auf KR Nord, Kabine 2); tagesgenaue Ausnahmen (Heimspiel,
-Turnier, Platzsperre, Sonstiges); Heimspiele aus `events` belegen einen
-Platz über die neue Spalte `events.field_id`. Lesen alle Angemeldeten,
-schreiben nur Admins (`public.is_admin()` aus AP-1.3) – Ausnahme:
-`events.field_id` darf der Trainer der Mannschaft setzen (gilt über die
-bestehende `events`-Policy).
+Tabellen für Anlagen, Plätze, Buchungen im 15-Minuten-Raster und
+Freigabefenster. Rechte ausschließlich über RLS und Trigger: Admin darf
+alles; Trainer dürfen für die eigene Mannschaft nur innerhalb freigegebener
+Fenster und nur auf freien Kästchen buchen und nur Buchungen der eigenen
+Mannschaft löschen. Bestehende Hilfsfunktionen: `public.is_admin()`,
+`public.is_trainer_of(team uuid)` (AP-1.3).
 
 **Betroffene Dateien:**
 - `supabase/migrations/<timestamp>_fields.sql` (neu)
-- `supabase/tests/003_fields_rls.test.sql` (neu)
-- `supabase/seed.sql` (ändern: beide Anlagen mit ihren Plätzen, 6 Wochenplan-Einträge, 2 Ausnahmen)
+- `supabase/tests/007_fields_rls.test.sql` (neu)
+- `supabase/seed.sql` (ändern: Anlagen, 6 Plätze, Farben/Feldbedarf der Seed-Mannschaften, einige Buchungen und Freigaben relativ zu `current_date`)
 - `src/lib/database.types.ts` (neu generieren)
-- `reference_file_map.md` (ändern)
 
 **Vorgehen (TDD):**
-1. pgTAP-Tests zuerst, rot bestätigen, committen.
+1. pgTAP-Tests zuerst, rot bestätigen.
 2. Migration:
-   - `venues(id uuid pk, name text unique not null, sort_order int default 0)`.
-   - Enum `surface` = (`'naturrasen'`, `'kunstrasen'`, `'halle'`).
-   - `fields(id uuid pk, venue_id uuid not null references venues on delete cascade, name text not null, surface surface not null, sort_order int default 0, unique(venue_id, name))`.
-   - `field_slots(id uuid pk, season_id uuid not null references seasons on delete cascade, field_id uuid not null references fields on delete cascade, team_id uuid not null references teams on delete cascade, weekday smallint not null check (weekday between 1 and 7), start_time time not null, end_time time not null, cabin text, share text, valid_from date, valid_to date, check (end_time > start_time))`.
-     `share` = Teilbelegung als Text (z. B. „1/2 Platz"), optional.
-   - Enum `field_exception_kind` = (`'spiel'`, `'turnier'`, `'sperre'`, `'sonstiges'`).
-   - `field_exceptions(id uuid pk, field_id uuid not null references fields on delete cascade, date date not null, start_time time not null, end_time time not null, kind field_exception_kind not null, team_id uuid references teams on delete set null, replaces_slot_id uuid references field_slots on delete set null, note text, check (end_time > start_time))`.
-     `replaces_slot_id` gesetzt = dieser Wochenplan-Eintrag entfällt an diesem Tag.
-   - `alter table events add column field_id uuid references fields on delete set null`.
-   - RLS: SELECT `to authenticated using (true)` auf allen neuen Tabellen;
-     INSERT/UPDATE/DELETE nur `is_admin()`.
+   - `venues(id uuid pk, name text unique not null, sort_order int not null default 0)`.
+   - `fields(id uuid pk, venue_id uuid not null references venues on delete cascade, name text not null, short_name text not null, full_field_key text, sort_order int not null default 0, unique (venue_id, name))`.
+     `full_field_key`: Plätze mit gleichem Schlüssel bilden zusammen ein ganzes Feld (Mortin Naturrasen Nord/Süd = `mortin-rasen`, Kunstrasen Nord/Süd = `mortin-kr`); `null` = Platz ist selbst ein ganzes Feld.
+   - `teams` erweitern: `color text` (Hex, z. B. `#00B0F0`), `field_need text not null default 'halb' check (field_need in ('halb','ganz'))`.
+   - Enum `booking_kind` = (`training`, `spiel`, `sperre`, `sonstiges`).
+   - `field_bookings(id uuid pk, field_id uuid not null references fields on delete cascade, date date not null, start_time time not null, end_time time not null, team_id uuid references teams on delete cascade, kind booking_kind not null default 'training', cabin text, with_buffer boolean not null default true, note text, event_id uuid references events on delete set null, created_by uuid references auth.users default auth.uid(), created_at timestamptz default now())`.
+     Checks: Minuten von `start_time`/`end_time` durch 15 teilbar, `end_time > start_time`; `team_id` nur bei `kind = 'sperre'` optional.
+     Belegter Zeitraum = `[start_time - 15 min (wenn with_buffer), end_time)`.
+   - `field_windows(id uuid pk, field_id uuid not null references fields on delete cascade, date date not null, start_time time not null, end_time time not null, created_by uuid default auth.uid())` – freigegebene Fenster tagesgenau (wöchentliche Freigabe erzeugt das Frontend als mehrere Zeilen).
+   - Trigger `check_field_booking` (security definer, `before insert or update`):
+     a) Für Nicht-Admins: `is_trainer_of(team_id)` und `kind = 'training'`, sonst Fehler.
+     b) Für Nicht-Admins: belegter Zeitraum vollständig in einem `field_windows`-Fenster desselben Platzes und Datums.
+     c) Überschneidungen auf demselben Platz zählen (Ende = Beginn ist keine Überschneidung): Nicht-Admin → jede Überschneidung ist Fehler „Platz bereits belegt“; Admin → Fehler erst, wenn dadurch mehr als 2 Buchungen gleichzeitig wären oder eine `sperre` betroffen ist.
+   - RLS: SELECT für `authenticated` auf allen neuen Tabellen. `venues`, `fields`, `field_windows`: Schreiben nur `is_admin()`. `field_bookings`: INSERT `is_admin() or is_trainer_of(team_id)`; UPDATE nur `is_admin()`; DELETE `is_admin() or is_trainer_of(team_id)`.
+   - Grants wie in `20261219220000_explicit_grants.sql` (select/insert/update/delete an `authenticated`, `service_role`).
+3. Seed: Mortin (Naturrasen Nord „NR Nord“, Naturrasen Süd „NR Süd“, Kunstrasen Nord „KR Nord“, Kunstrasen Süd „KR Süd“), Moos (Naturrasen, Kunstrasen); Farben der Seed-Mannschaften (U11 `#00B0F0`, U13 `#FFC000`, Erste M. `#002060`), `field_need` (U11 halb, U13 und Erste M. ganz).
 
 **Testfälle (pgTAP):**
-- Trainer 1 liest `field_slots` → erlaubt; legt `field_slots`-Zeile an → Fehler.
-- Admin legt `field_slots`- und `field_exceptions`-Zeile an → ok.
-- `end_time <= start_time` → Check-Verletzung.
-- Trainer 1 setzt `field_id` auf eigenem U11-Termin → ok; auf U13-Termin → keine Zeile geändert.
+- Trainer 1 (U11) liest `fields`, `field_bookings` → erlaubt; legt `fields`/`field_windows` an → Fehler.
+- Trainer 1 bucht U11 in einem freigegebenen, freien Fenster → ok; außerhalb eines Fensters → Fehler; auf belegtem Kästchen → Fehler; für U13 → Fehler; mit `kind = 'spiel'` → Fehler.
+- Trainer 1 löscht eigene Buchung → ok; Buchung von U13 → 0 Zeilen.
+- Admin bucht zweite Mannschaft auf belegtes Kästchen → ok (geteilt); dritte → Fehler.
+- Startzeit 17:10 → Check-Verletzung; Puffer: Buchung 17:00 mit Puffer überschneidet Buchung bis 16:50 → Konflikt.
 
 **Akzeptanzkriterien:**
-- [ ] pgTAP grün; `npx supabase db reset` läuft durch.
-- [ ] Seed enthält Mortin (Rasen Nord, Rasen Süd, KR Nord, KR Süd) und Moos (Naturrasen, Kunstrasen).
+- [ ] pgTAP grün (alle bisherigen Tests ebenfalls); `npx supabase db reset` läuft durch.
 - [ ] Datei-Map aktualisiert.
-
-**Tests:**
-- Siehe Testfälle.
 
 **Übergabenotiz:**
 
 ---
 
-### AP-3.2: Belegungslogik (reine Funktion)
+### AP-3.2: Raster-Logik (reine Funktionen)
 
 **Status:** ☐ offen
 **Umfang:** M
@@ -1541,52 +1561,27 @@ bestehende `events`-Policy).
 **Abhängigkeiten:** AP-3.1
 
 **Ziel & Kontext:**
-Aus Wochenplan (`field_slots`), Ausnahmen (`field_exceptions`) und
-Heimspielen (`events` mit `field_id`) wird die tatsächliche Belegung
-eines Tages berechnet und auf Überschneidungen geprüft. Rein im Frontend,
-ohne Supabase-Abhängigkeit, vollständig testbar.
+Alles, was das Raster berechnet, ohne Supabase und vollständig testbar.
 
 **Betroffene Dateien:**
-- `src/features/fields/occupancy.ts` (neu)
-- `src/features/fields/occupancy.test.ts` (neu)
-- `reference_file_map.md` (ändern)
+- `src/features/fields/grid.ts` + `grid.test.ts` (neu)
 
 **Vorgehen (TDD):**
-1. Typen: `Slot` (Felder wie `field_slots`), `FieldException` (wie
-   `field_exceptions`), `GameEvent` (`id, team_id, field_id, starts_at, ends_at, type, opponent`).
-   Ergebnis `Booking = { fieldId: string; start: 'HH:MM'; end: 'HH:MM'; teamId: string | null; source: 'slot' | 'exception' | 'event'; kind: 'training' | 'spiel' | 'turnier' | 'sperre' | 'sonstiges'; cabin?: string; label: string; refId: string }`.
-2. `computeOccupancy(date: 'YYYY-MM-DD', slots: Slot[], exceptions: FieldException[], events: GameEvent[]): Booking[]`:
-   Slots mit passendem Wochentag (ISO, 1 = Montag) und Gültigkeitszeitraum;
-   Slots entfernen, die von einer Ausnahme per `replaces_slot_id` ersetzt
-   werden; Ausnahmen und Events des Tages hinzufügen (Event-Zeiten in
-   `Europe/Rome`; fehlt `ends_at`, Dauer 2 Stunden annehmen); sortiert
-   nach Platz und Beginn.
-3. `findConflicts(bookings: Booking[]): [Booking, Booking][]`: Paare auf
-   demselben Platz mit zeitlicher Überschneidung (Ende = Beginn ist keine
-   Überschneidung). Zwei Buchungen mit gesetztem Feld `share` (Teilbelegung)
-   gelten NICHT als Konflikt – dafür `Booking` um `share?: string` erweitern.
-4. Testfälle zuerst (unten), rot committen, dann implementieren.
-
-**Testfälle:**
-- Montag mit 2 Slots, kein Ausnahme → 2 Buchungen.
-- Gleicher Montag, Ausnahme `replaces_slot_id` auf Slot 1 mit `kind: 'spiel'` → Slot 1 weg, Spiel da.
-- Slot außerhalb `valid_from`/`valid_to` → nicht enthalten.
-- Heimspiel 18:00 ohne Ende → Buchung 18:00–20:00.
-- Konflikt: 17:00–18:30 und 18:00–19:00 auf demselben Platz → 1 Paar; 17:00–18:00 und 18:00–19:00 → kein Paar; verschiedene Plätze → kein Paar; beide mit `share` → kein Paar.
-- Termin am 2026-10-25 (Zeitumstellung) wird korrekt in Ortszeit umgerechnet.
+1. `SLOT_MINUTES = 15`; `toMin('HH:MM')`, `fromMin(n)`; `gridRange(weekday)`: Mo–Fr 15:00–21:00, Sa/So 08:00–21:00, erweitert auf früheste/späteste Buchung des Tages.
+2. `occupied(b)`: `[start - 15 (wenn with_buffer), end)`.
+3. `layoutRow(bookings)`: je Platz die Blöcke mit Spaltenbeginn/-länge; überlappende Buchungen bekommen `lane` 0/1 (geteilt → Zeile halbiert).
+4. `canTrainerBook(fieldId, start, end, bookings, windows)`: Fenster deckt `[start-15, end)` ab und nichts überschneidet sich.
+5. `fieldNeedWarning(team, field, fields, bookings)`: Spiel einer `ganz`-Mannschaft auf einer Hälfte (Platz mit `full_field_key`), ohne dass die Partnerhälfte im gleichen Zeitraum für dieselbe Mannschaft gebucht ist → Warntext. `defaultFieldNeed(teamName)`: „U10“, „U11“ (und jünger) → halb; sonst ganz.
+6. `bookingForEvent(event, bookings)`: Buchungen derselben Mannschaft am selben Tag (Rom-Zeit), die mit dem Termin überlappen.
 
 **Akzeptanzkriterien:**
-- [ ] Alle Testfälle grün, Abdeckung von `occupancy.ts` ≥ 90 % (`vitest run --coverage`).
-- [ ] Datei-Map aktualisiert.
-
-**Tests:**
-- Siehe Testfälle.
+- [ ] Testfälle für jede Funktion grün (Normalfall, Grenzen Ende = Beginn, Puffer, geteilt, ganzes Feld mit/ohne Partnerhälfte).
 
 **Übergabenotiz:**
 
 ---
 
-### AP-3.3: Wochenansicht je Anlage
+### AP-3.3: Raster-Ansicht `/felder`
 
 **Status:** ☐ offen
 **Umfang:** M
@@ -1594,174 +1589,123 @@ ohne Supabase-Abhängigkeit, vollständig testbar.
 **Abhängigkeiten:** AP-3.2
 
 **Ziel & Kontext:**
-Trainer sehen unter `/felder` die Belegung wie im bisherigen Excel-Raster:
-pro Tag Zeilen = Plätze, Spalten = 30-Minuten-Schritte 15:00–21:00.
-Datenquelle: `computeOccupancy` aus `src/features/fields/occupancy.ts` (AP-3.2).
+Alle Angemeldeten sehen die Belegung wie im Excel: pro Tag eine Tabelle,
+links Anlage + Platz, oben Uhrzeit (volle und halbe Stunden beschriftet),
+15-Minuten-Kästchen; Buchungen als farbige Blöcke (Mannschaftsfarbe) mit
+Mannschaftsname, davor graues Kästchen mit Kabinennummer; geteilte Plätze
+halbiert; freigegebene freie Kästchen hell schraffiert; Sperren grau
+gestreift; Spiele mit Rahmen und Kürzel MS/FS.
 
 **Betroffene Dateien:**
-- `src/features/fields/api.ts` (neu) – `useVenuesWithFields()`, `useFieldSlots(seasonId)`, `useFieldExceptions(from, to)`, `useHomeGames(from, to)`
-- `src/features/fields/FieldsPage.tsx` (neu) – `/felder`
-- `src/features/fields/DayGrid.tsx` (neu)
-- `src/features/fields/teamColors.ts` (neu) – stabile Farbe pro Mannschaft aus deren ID
-- `src/router.tsx`, `reference_file_map.md` (ändern)
+- `src/features/fields/api.ts` (neu) – `useFields()`, `useBookings(from, to)`, `useWindows(from, to)`
+- `src/features/fields/FieldsPage.tsx`, `DayGrid.tsx` (neu)
+- `src/router.tsx` (ändern: `felder` statt Platzhalter)
 
 **Vorgehen:**
-1. Oben: Umschalter Anlage (Mortin / Moos), Datumsauswahl mit „Heute",
-   Vor/Zurück (Tag am Handy, Woche am PC).
-2. `DayGrid`: Raster mit Buchungsblöcken über die Spalten ihrer Dauer;
-   Block zeigt Mannschaft, Kabine, ggf. Gegner; Farbe je Mannschaft;
-   Spiele/Turniere/Sperren mit eigenem Muster oder Rahmen; Konflikte rot umrandet.
-3. Am Handy: ein Tag, horizontal scrollbar mit fixierter Platzspalte. Am
-   PC (≥ 1024 px): sieben Tage untereinander.
-4. Tippen auf Block zeigt Details (Mannschaft, Zeit, Kabine, Notiz).
+Datumsnavigation (Tag zurück/vor, „Heute“, Datum wählen), am PC zusätzlich
+„Woche“ (7 Tage untereinander). Handy: horizontal scrollbar, Platzspalte
+fixiert. Tippen auf einen Block zeigt Details (Mannschaft, Zeit, Kabine,
+Art, Notiz, verknüpfter Termin).
 
 **Akzeptanzkriterien:**
-- [ ] Seed-Daten erscheinen am richtigen Tag, Platz und Zeitraum.
-- [ ] Ausnahme mit `replaces_slot_id` blendet den Wochenplan-Eintrag an diesem Tag aus.
-- [ ] Bei 390 px bedienbar; Konsole ohne Errors.
-- [ ] Datei-Map aktualisiert.
-
-**Tests:**
-- Komponententest `DayGrid`: Buchung 17:00–18:30 überspannt 3 Spalten.
-- Manuell: Klickpfade bei 390 px und 1280 px.
+- [ ] Seed-Buchungen erscheinen am richtigen Tag, Platz und in der richtigen Länge (1,5 h = 6 Kästchen + 1 graues).
+- [ ] Bei 390 px bedienbar, Konsole ohne Fehler.
+- [ ] Komponententest `DayGrid`: Buchung 17:00–18:30 überspannt 6 Spalten, Kabine davor.
 
 **Übergabenotiz:**
 
 ---
 
-### AP-3.4: „Meine Trainingszeiten" auf der Startseite
-
-**Status:** ☐ offen
-**Umfang:** S
-**Modell:** sonnet
-**Abhängigkeiten:** AP-3.3
-
-**Ziel & Kontext:**
-Ein Trainer will auf einen Blick wissen, wann und wo seine Mannschaft in
-den nächsten 7 Tagen trainiert oder spielt. Nutzt die Hooks aus
-`src/features/fields/api.ts` und `computeOccupancy` (AP-3.2).
-
-**Betroffene Dateien:**
-- `src/features/fields/MySchedule.tsx` (neu)
-- `src/features/fields/mySchedule.ts` (neu) – `upcomingForTeams(days: Booking[][], teamIds: string[]): …`
-- `src/features/teams/HomePage.tsx` (ändern: Karte „Meine Woche")
-- Test `src/features/fields/mySchedule.test.ts` (neu)
-- `reference_file_map.md` (ändern)
-
-**Vorgehen:**
-1. Für die nächsten 7 Tage die Belegungen berechnen und auf die eigenen
-   Mannschaften filtern.
-2. Liste: Wochentag, Datum, Uhrzeit, Anlage + Platz, Kabine, Art (Training/Spiel).
-3. Abweichung vom Wochenplan (Ausnahme oder entfallener Slot) mit Hinweis
-   „Geändert" hervorheben.
-
-**Akzeptanzkriterien:**
-- [ ] Trainer 1 sieht die U11-Termine der Seed-Daten der nächsten 7 Tage, keine fremden.
-- [ ] Entfallener Slot erscheint als „Entfällt" mit Grund aus der Ausnahme.
-- [ ] Datei-Map aktualisiert.
-
-**Tests:**
-- Vitest `upcomingForTeams` mit Normalfall, entfallenem Slot und fremder Mannschaft.
-
-**Übergabenotiz:**
-
----
-
-### AP-3.5: Verwaltung: Wochenplan und Ausnahmen pflegen
-
-**Status:** ☐ offen
-**Umfang:** M
-**Modell:** sonnet
-**Abhängigkeiten:** AP-3.3 (kann parallel zu AP-3.4 laufen)
-
-**Ziel & Kontext:**
-Der Admin pflegt Anlagen, Plätze, den Standard-Wochenplan und tagesgenaue
-Ausnahmen. Beim Speichern wird mit `findConflicts` (AP-3.2) gewarnt; das
-Speichern trotz Konflikt ist nach Bestätigung erlaubt (Teilbelegung kommt vor).
-
-**Betroffene Dateien:**
-- `src/features/admin/FieldsAdmin.tsx` (neu) – Anlagen/Plätze
-- `src/features/admin/SlotsAdmin.tsx` (neu) – Wochenplan je Tag und Platz
-- `src/features/admin/ExceptionsAdmin.tsx` (neu)
-- `src/features/admin/AdminPage.tsx` (ändern: Links)
-- `src/router.tsx`, `reference_file_map.md` (ändern)
-
-**Vorgehen:**
-1. Wochenplan als Formular-Liste je Wochentag: Platz, Mannschaft,
-   Beginn, Ende (30-Minuten-Raster vorbelegen), Kabine, Teilbelegung,
-   gültig von/bis.
-2. „Ausnahme anlegen": Datum, Platz, Zeit, Art, Mannschaft, optional
-   „ersetzt Wochenplan-Eintrag" (Auswahl der Slots dieses Tages und Platzes), Notiz.
-3. Vor dem Speichern Belegung des betroffenen Tages (bzw. eines
-   Beispieltages des Wochentags) mit dem neuen Eintrag berechnen;
-   Konflikte im Dialog auflisten: „Überschneidung mit U13 17:15–18:45 auf
-   KR Nord. Trotzdem speichern?"
-4. Wochenplan einer Saison in eine neue Saison kopieren (Button).
-
-**Akzeptanzkriterien:**
-- [ ] Admin legt einen überschneidenden Slot an → Warnung erscheint; nach Bestätigung gespeichert.
-- [ ] Ausnahme mit Ersetzung erscheint sofort in `/felder` korrekt.
-- [ ] Trainer 1 erreicht die Seiten nicht.
-- [ ] Datei-Map aktualisiert.
-
-**Tests:**
-- Komponententest: Konfliktdialog erscheint bei gemocktem Konflikt.
-- Manuell: Klickpfade oben.
-
-**Übergabenotiz:**
-
----
-
-### AP-3.6: Import Wochenplan und Spiele aus Excel
+### AP-3.4: Admin: buchen, teilen, freigeben im Raster
 
 **Status:** ☐ offen
 **Umfang:** L
 **Modell:** opus
-**Abhängigkeiten:** AP-3.1 (kann parallel zu AP-3.2 bis AP-3.5 laufen; berührt nur `scripts/`)
+**Abhängigkeiten:** AP-3.3
 
 **Ziel & Kontext:**
-Einmalige Übernahme (a) des Standard-Wochenplans aus der Excel-Datei
-„Gesamtplan" (Blatt mit Standard-Trainings, Raster je Wochentag: Spalte A
-Anlage, Spalte B Platz, ab Spalte C 30-Minuten-Spalten 15:00–20:30; in
-belegten Zellen steht die Kabinennummer, in der Nachbarzelle die
-Mannschaft; verbundene Zellen und `#VALUE!`-Fehler kommen vor) und
-(b) der Meisterschaftsspiele aus „Meisterschaftsspiele" (Blatt
-„Alle Spiele": Zeile 1 Mannschaftsnamen ab Spalte B, Spalte A Datum, Zelle
-z. B. `15.00 in St. Martin VS Terlan` oder `16.00 in Schluderns` oder
-`Turnier`). Die Layouts sind unregelmäßig – deshalb Opus, Trockenlauf
-und Vorschau sind Pflicht.
+Der Admin bearbeitet die Einteilung direkt im Raster.
 
-**Betroffene Dateien:**
-- `scripts/import/parseGameCell.ts` + Test (neu) – `parseGameCell(text: string): { time: 'HH:MM' | null; place: string | null; opponent: string | null; isHome: boolean; isTournament: boolean } | null`
-- `scripts/import/parseWeeklyPlan.ts` + Test (neu)
-- `scripts/import/importFields.ts` (neu) – CLI
-- `scripts/import/test-fixtures/weekly-plan-sample.xlsx`, `games-sample.xlsx` (neu, erfundene Daten im Originallayout)
-- `package.json` (ändern: Skripte `import:weekly-plan`, `import:games`)
-- `reference_file_map.md` (ändern)
-
-**Vorgehen (TDD für die Parser):**
-1. `parseGameCell`-Testfälle: `"15.00 in St. Martin VS Terlan"` → 15:00, St. Martin, Terlan, Heim;
-   `"17.00  in St. Martin VS Lana rot"` (doppeltes Leerzeichen) → Gegner „Lana rot";
-   `"17.00 in Moos gegen Lana weiss"` → Heim, Gegner „Lana weiss";
-   `"16.00 in Schluderns"` → auswärts, Ort Schluderns, Gegner null;
-   `"09.30 in Eppan VS Überetsch"` → auswärts (Heimorte sind „St. Martin" und „Moos"; als Konstante konfigurierbar);
-   `"Turnier"` → `isTournament: true`; `"Heim"`/`"Auswärts"` ohne Zeit → `time: null` mit passendem `isHome`; leer → `null`.
-2. `parseWeeklyPlan` liefert `{ weekday, venue, field, start, end, team, cabin }[]` plus Warnungen; aufeinanderfolgende 30-Minuten-Zellen derselben Mannschaft werden zu einem Eintrag zusammengefasst.
-3. CLI mit `--dry-run` (Vorschau-Tabelle + Warnungen) und Zuordnung der
-   Excel-Mannschaftsnamen zu `teams.name` (exakter Vergleich, sonst
-   Abbruch mit Liste der unbekannten Namen). Spiele werden als `events`
-   (`meisterschaft` bzw. `turnier`) der jeweiligen Mannschaft angelegt;
-   Heimspiele erhalten KEIN `field_id` automatisch (Platz vergibt der
-   Admin), aber `is_home = true` und `location`.
+**Vorgehen:**
+1. Modus-Umschalter (nur Admin): „Buchen“ / „Freigeben“.
+2. Buchen: Klick auf ein Kästchen = Beginn, zweiter Klick = Ende
+   (Vorschlag 6 Kästchen = 1,5 h); Dialog: Mannschaft, Art
+   (Training/Spiel/Sperre/Sonstiges), Kabine, Puffer ja/nein, Notiz,
+   Termin verknüpfen (Termine der Mannschaft an dem Tag) – bei Spiel
+   Hinweis aus `fieldNeedWarning` mit Knopf „auch <Partnerhälfte> buchen“.
+   Belegter Platz → Hinweis „Platz wird geteilt“.
+3. Block anklicken → bearbeiten/löschen.
+4. Freigeben: Kästchen-Bereich wählen → Fenster anlegen; Option
+   „jede Woche bis <Datum>“; Freigabe entfernen.
+5. „Woche kopieren“: alle Buchungen (und Freigaben) einer Woche in eine
+   Zielwoche oder wöchentlich bis zu einem Enddatum kopieren; vorhandene
+   Konflikte werden übersprungen und aufgelistet.
 
 **Akzeptanzkriterien:**
-- [ ] Parser-Tests grün.
-- [ ] Trockenlauf mit den Fixtures zeigt plausible Vorschau ohne Absturz.
-- [ ] Import gegen lokale DB: Wochenplan in `/felder` entspricht dem Fixture.
-- [ ] Datei-Map aktualisiert.
+- [ ] Admin bucht, teilt, löscht, gibt frei; Ansicht aktualisiert sofort.
+- [ ] Spiel U13 auf KR Süd zeigt Warnung; „auch KR Nord buchen“ legt beide an.
+- [ ] Woche kopieren erzeugt die erwarteten Buchungen.
 
-**Tests:**
-- Siehe Testfälle; Smoke-Test des CLI gegen lokale Instanz.
+**Übergabenotiz:**
+
+---
+
+### AP-3.5: Trainer buchen freigegebene Kästchen
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-3.3 (parallel zu AP-3.4 möglich, gemeinsamer Dialog → sequenziell)
+
+**Vorgehen:**
+Trainer sehen freigegebene freie Kästchen hervorgehoben; Klick → Dialog
+mit eigener Mannschaft (bei mehreren Auswahl), Ende (Vorschlag 1,5 h, nur
+so weit, wie frei und freigegeben), Kabine. Eigene Buchungen: Löschen.
+Fehler der Datenbank („Platz bereits belegt“) verständlich anzeigen.
+
+**Akzeptanzkriterien:**
+- [ ] Trainer 1 bucht U11 in freigegebenem Fenster; außerhalb ist kein Kästchen anklickbar.
+- [ ] Trainer 1 löscht eigene Buchung; bei fremden Buchungen kein Löschen.
+
+**Übergabenotiz:**
+
+---
+
+### AP-3.6: Verknüpfung mit Terminen
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-3.4
+
+**Vorgehen:**
+`AttendancePage` (Termin-Ansicht) zeigt einen Bereich „Feld“: Buchung über
+`event_id` oder `bookingForEvent` → „Mortin · KR Süd · Kabine 2 · 17:00–18:30“
+(bei geteilt „geteilt mit U13“); sonst „Noch kein Feld zugewiesen“. Link
+in die Rasteransicht des Tages. Startseite „Heute“: Platz mit anzeigen.
+
+**Akzeptanzkriterien:**
+- [ ] Termin mit Buchung zeigt Platz und Kabine; ohne Buchung den Hinweis.
+
+**Übergabenotiz:**
+
+---
+
+### AP-3.7: Übernahme der Hinrunde aus dem Gesamtplan (optional)
+
+**Status:** ☐ offen
+**Umfang:** L
+**Modell:** opus
+**Abhängigkeiten:** AP-3.4
+
+**Ziel & Kontext:**
+Admin-Import (im Browser, wie `/admin/import`) des Blatts „Hinrunde“ der
+Excel „Gesamtplan“: Block je Datum (Spalte A Datum, Zeile mit „Uhrzeit“ und
+Uhrzeiten ab Spalte E im 30-Minuten-Abstand, je 2 Spalten = 2 × 15 min),
+darunter Zeilen je Platz (Spalte B Anlage, Spalte C Platz); belegte Zellen
+tragen den Mannschaftsnamen (verbundene Zellen über die Dauer, auch über 2
+Platzzeilen = ganzes Feld), das Kästchen davor die Kabinennummer.
+Nur nach Bestätigung des Nutzers umsetzen. Echte Excel-Dateien nie ins Repo.
 
 **Übergabenotiz:**
 
@@ -2370,13 +2314,14 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.rev | Review Phase 2 | opus | ☑ | AP-2.1 – AP-2.7 | – | keine kritischen Befunde; AP-2.fix1 |
 | AP-2.fix1 | Review-Befunde Phase 2 beheben | opus | ☑ | AP-2.rev | – | |
 | AP-2.doc | Doku Phase 2 | sonnet | ☑ | AP-2.rev | – | |
-| AP-3.1 | Datenmodell Anlagen, Plätze, Belegung | opus | ☐ | Phase 2 | – | |
-| AP-3.2 | Belegungslogik | sonnet | ☐ | AP-3.1 | AP-3.6 | |
-| AP-3.3 | Wochenansicht je Anlage | sonnet | ☐ | AP-3.2 | AP-3.6 | |
-| AP-3.4 | Meine Trainingszeiten | sonnet | ☐ | AP-3.3 | AP-3.5, AP-3.6 | |
-| AP-3.5 | Verwaltung Wochenplan und Ausnahmen | sonnet | ☐ | AP-3.3 | AP-3.4, AP-3.6 | |
-| AP-3.6 | Import Wochenplan und Spiele | opus | ☐ | AP-3.1 | AP-3.2 – AP-3.5 | |
-| AP-3.rev | Review Phase 3 | opus | ☐ | AP-3.1 – AP-3.6 | – | |
+| AP-3.1 | Datenmodell Plätze, Buchungen, Freigaben | opus | ☐ | Phase 2 | – | |
+| AP-3.2 | Raster-Logik | sonnet | ☐ | AP-3.1 | – | |
+| AP-3.3 | Raster-Ansicht /felder | sonnet | ☐ | AP-3.2 | – | |
+| AP-3.4 | Admin bucht, teilt, gibt frei | opus | ☐ | AP-3.3 | – | |
+| AP-3.5 | Trainer buchen Freigaben | sonnet | ☐ | AP-3.3 | – | |
+| AP-3.6 | Verknüpfung mit Terminen | sonnet | ☐ | AP-3.4 | – | |
+| AP-3.7 | Import Hinrunde (optional) | opus | ☐ | AP-3.4 | – | |
+| AP-3.rev | Review Phase 3 | opus | ☐ | AP-3.1 – AP-3.7 | – | |
 | AP-3.doc | Doku Phase 3 | sonnet | ☐ | AP-3.rev | – | |
 | AP-4.1 | Datenmodell Inhalte und Medien | opus | ☐ | Phase 3 | – | |
 | AP-4.2 | Trainingsphilosophie | sonnet | ☐ | AP-4.1 | AP-4.3 | |
@@ -2434,6 +2379,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | | AP-3.4 | | | |
 | | AP-3.5 | | | |
 | | AP-3.6 | | | |
+| | AP-3.7 | | | |
 | | Phase 3 Integration + Regression | | | |
 | | AP-3.rev | | | |
 | | AP-3.doc | | | |
