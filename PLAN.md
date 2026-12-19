@@ -2426,6 +2426,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | Nachbesserung Phase 2: Kennzahlen (Nutzerwunsch) | Vitest 75 (teamKpis 6), Playwright Auswertung U13 | bestanden | Claude |
 | 2026-12-19 | Wünsche: Alle entmarkieren, Import alter Listen (auch frühere Saison, ergänzt Termine), Kalender-Reiter | Vitest 81, oxlint, Playwright: Import U11 zweimal (keine Duplikate, Einträge unverändert), Import Saison 2025/26, Kalender 390 px und PC, Umschalten Alle anwesend/entmarkieren | bestanden | Claude |
 | 2026-12-19 | Knopf „Alle entmarkieren“ heißt jetzt „Alle abwesend“ (Nutzerwunsch) | Vitest, oxlint, tsc | bestanden | Claude |
+| 2026-12-19 | Kalender: Termine bearbeiten/löschen in der Tagesliste (Nutzerwunsch) | oxlint, tsc, Vitest, Playwright 390 px: Knopf nur bei U11, Uhrzeit geändert, Termin gelöscht | bestanden | Claude |
 | | AP-3.1 | | | |
 | | AP-3.2 | | | |
 | | AP-3.3 | | | |

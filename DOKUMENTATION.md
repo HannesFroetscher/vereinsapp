@@ -100,7 +100,8 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
   und setzt alle Einträge zurück (Rückfrage nur, wenn E/U dabei sind).
 - **Kalender** (`src/features/calendar/`, `/kalender`, eigener Reiter): Monatsraster Mo–So
   (`monthGrid`), Filter meine / alle / eine Mannschaft, Punkte am Handy und Zeit+Mannschaft am PC,
-  Tagesliste mit Link zur Anwesenheit. `useCalendarEvents` nutzt den Query-Schlüssel `events`, damit
+  Tagesliste mit Link zur Anwesenheit und ✎-Knopf (nur bei eigenen Mannschaften bzw. Admin, `canEditTeam`),
+  der den bekannten `EventEditDialog` zum Bearbeiten/Löschen öffnet. `useCalendarEvents` nutzt den Query-Schlüssel `events`, damit
   Änderungen an Terminen den Kalender automatisch auffrischen.
 - **Excel-Export** (`exportXlsx.ts`): Layout der bisherigen Vereinslisten (Datumszeile, Kürzelzeile,
   1/E/U, Anwesend/Prozent/Unentschuldigt); `write-excel-file` wird erst beim Klick geladen.

@@ -121,7 +121,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/import/matchEvents.ts` (+ Test) | Excel-Spalten vorhandenen Terminen am selben Tag zuordnen | `matchEvents` | `zonedTime` |
 | `src/features/calendar/monthGrid.ts` (+ Test) | Monatsraster Mo–So, Monat blättern, Titel | `monthGrid`, `shiftMonth`, `monthTitle` | `zonedTime` |
 | `src/features/calendar/api.ts` | Termine mehrerer Mannschaften im Zeitraum | `useCalendarEvents` | Supabase |
-| `src/features/calendar/CalendarPage.tsx` | `/kalender` – Monatsansicht mit Filter und Tagesliste | `CalendarPage` | `monthGrid`, `api`, `teams/api` |
+| `src/features/calendar/CalendarPage.tsx` | `/kalender` – Monatsansicht mit Filter, Tagesliste, Bearbeiten/Löschen | `CalendarPage` | `monthGrid`, `api`, `teams/api`, `attendance/EventEditDialog` |
 | `src/features/import/api.ts` | Import (Spieler, Termine ergänzen, Anwesenheit ohne Überschreiben) | `useImportSquad`, `IMPORT_START_TIME` | `planImport`, `zonedTime` |
 | `src/features/import/ImportPage.tsx` | `/admin/import` – Saison/Mannschaft, Datei, Vorschau, übernehmen | `ImportPage` | `read-excel-file` (dynamisch), `api` |
 | `src/features/teams/PlayerPage.tsx` | `/mannschaften/:teamId/spieler/:playerId` – Stammdaten, Saisonwerte, Notizen | `PlayerPage` | `api`, `PlayerNotes` |

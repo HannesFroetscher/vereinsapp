@@ -6,8 +6,12 @@ import { inputClass } from '../../components/ui/form'
 import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { addDays, formatDate, todayZoned, toUtcIso, toZoned } from '../../lib/zonedTime'
+import type { EventRow } from '../attendance/api'
 import { EventBadge } from '../attendance/EventBadge'
+import { EventEditDialog } from '../attendance/EventEditDialog'
 import { eventColor, eventLabel } from '../attendance/eventLabels'
+import { useAuth } from '../auth/useAuth'
+import { canEditTeam } from '../teams/canEditTeam'
 import { useMyTeamIds, useTeams } from '../teams/api'
 import { useCalendarEvents } from './api'
 import { monthGrid, monthTitle, shiftMonth } from './monthGrid'
@@ -22,6 +26,8 @@ export function CalendarPage() {
   const [filter, setFilter] = useState<string>('mine')
   const { teams } = useTeams()
   const myIds = useMyTeamIds().data
+  const { isAdmin } = useAuth()
+  const [editing, setEditing] = useState<EventRow | null>(null)
 
   const teamIds = useMemo(() => {
     if (filter === 'all') return teams.map((t) => t.id)
@@ -181,8 +187,11 @@ export function CalendarPage() {
           <ul className="space-y-2">
             {dayEvents.map((e) => (
               <li key={e.id}>
-                <Link to={`/anwesenheit/termin/${e.id}`}>
-                  <Card className="flex min-h-11 items-center gap-3 p-3 hover:ring-primary">
+                <Card className="flex items-center gap-2 p-3">
+                  <Link
+                    to={`/anwesenheit/termin/${e.id}`}
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-3"
+                  >
                     <EventBadge type={e.type} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">
@@ -195,16 +204,31 @@ export function CalendarPage() {
                           .join(' · ')}
                       </span>
                     </span>
-                    <span aria-hidden="true" className="text-primary">
-                      →
-                    </span>
-                  </Card>
-                </Link>
+                  </Link>
+                  {canEditTeam(e.team_id, myIds ?? [], isAdmin) && (
+                    <button
+                      type="button"
+                      aria-label="Termin bearbeiten oder löschen"
+                      title="Bearbeiten / Löschen"
+                      onClick={() => {
+                        const { teams: _t, ...row } = e
+                        setEditing(row)
+                      }}
+                      className="flex h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                    >
+                      <span aria-hidden="true" className="text-xl">
+                        ✎
+                      </span>
+                      <span className="hidden sm:inline">Bearbeiten</span>
+                    </button>
+                  )}
+                </Card>
               </li>
             ))}
           </ul>
         )}
       </section>
+      {editing && <EventEditDialog event={editing} onClose={() => setEditing(null)} />}
     </Page>
   )
 }
