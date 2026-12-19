@@ -1,6 +1,6 @@
 # Datei-Map: Vereinsapp
 
-_Stand: 2026-12-19 (Phase 1)_
+_Stand: 2026-12-19 (Phase 2)_
 
 | Datei                                                      | Zweck                                                           | Wichtige Funktionen/Inhalte                           | Hängt ab von                                |
 | ---------------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------- |
@@ -59,17 +59,17 @@ _Stand: 2026-12-19 (Phase 1)_
 | `supabase/functions/deno.json` | Deno-Einstellungen der Functions | – | – |
 | `src/components/ui/form.tsx` | Formular-Bausteine | `inputClass`, `Field`, `ErrorText` | – |
 | `src/features/admin/api.ts` | Daten-Hooks der Verwaltung | `useSeasons`, `useTeamsOfSeason`, `useTrainers`, `useInviteTrainer`, `useSetTrainerTeams`, `useSetRole` u. a. | `lib/supabase.ts` |
-| `src/features/admin/AdminPage.tsx` | `/admin` Übersicht | `AdminPage`, `BackToAdmin` | – |
+| `src/features/admin/AdminPage.tsx` | `/admin` Übersicht (inkl. Spielerliste importieren) | `AdminPage`, `BackToAdmin` | – |
 | `src/features/admin/SeasonsAdmin.tsx` | `/admin/saisonen` | `SeasonsAdmin` | `api.ts` |
 | `src/features/admin/TeamsAdmin.tsx` | `/admin/mannschaften` | `TeamsAdmin` | `api.ts` |
 | `src/features/admin/TrainersAdmin.tsx` | `/admin/trainer`: einladen, zuordnen, Rollen | `TrainersAdmin` | `api.ts`, `useAuth` |
 | `src/features/teams/api.ts` | Daten-Hooks für Saison, Mannschaften, Spieler, Spielernotizen | `useTeams`, `useMyTeamIds`, `useCanEditTeam`, `usePlayers`, `useSavePlayer`, `useSeason` u. a. | `lib/supabase.ts`, `canEditTeam.ts` |
 | `src/features/teams/canEditTeam.ts` | Bearbeitungsrecht in der Oberfläche | `canEditTeam(teamId, myTeamIds, isAdmin)` | – |
 | `src/features/teams/sortPlayers.ts` | Sortierung, Kapitänsregel, Kader aufteilen | `sortPlayers()`, `captainConflict()`, `groupSquad()` | – |
-| `src/features/teams/HomePage.tsx` | Startseite „Meine Mannschaften" | `HomePage` | `api.ts` |
+| `src/features/teams/HomePage.tsx` | Startseite: Karte „Heute“, meine Mannschaften mit Links Termine/Auswertung | `HomePage` | `api.ts`, `attendance/TodayCard` |
 | `src/features/teams/TeamsPage.tsx` | `/mannschaften` (alle, eigene zuerst) | `TeamsPage` | `api.ts` |
-| `src/features/teams/TeamDetailPage.tsx` | `/mannschaften/:teamId` Spielerliste, bearbeiten | `TeamDetailPage` | `api.ts`, `PlayerForm.tsx` |
-| `src/features/teams/PlayerForm.tsx` | Formular Spieler anlegen/bearbeiten | `PlayerForm` | `sortPlayers.ts` |
+| `src/features/teams/TeamDetailPage.tsx` | `/mannschaften/:teamId` Kaderliste (Spieler, darunter Co-Trainer & Betreuer), bearbeiten | `TeamDetailPage` | `api.ts`, `PlayerForm.tsx`, `groupSquad` |
+| `src/features/teams/PlayerForm.tsx` | Formular Person anlegen/bearbeiten (Rolle, Kapitän nur bei Spielern) | `PlayerForm` | `sortPlayers.ts` |
 | `src/features/teams/*.test.ts(x)` | Tests canEditTeam, Sortierung, Detailseite | – | – |
 | `DOKUMENTATION.md` | Projektdokumentation (Architektur, Datenmodell, Betrieb, Erweiterung) | Abschnitte 1–8 | – |
 | `.env.production` | Öffentliche Werte des Produktivprojekts für den Build | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (Publishable Key) | – |
@@ -120,4 +120,4 @@ _Stand: 2026-12-19 (Phase 1)_
 | `src/features/import/ImportPage.tsx` | `/admin/import` – Datei wählen, Vorschau, übernehmen | `ImportPage` | `read-excel-file` (dynamisch), `api` |
 | `src/features/teams/PlayerPage.tsx` | `/mannschaften/:teamId/spieler/:playerId` – Stammdaten, Saisonwerte, Notizen | `PlayerPage` | `api`, `PlayerNotes` |
 | `src/features/teams/PlayerNotes.tsx` (+ Test) | Notizen anlegen/bearbeiten/löschen (nur eigene Mannschaft) | `PlayerNotes` | `api` (`usePlayerNotes`, `useSaveNote`, `useDeleteNote`) |
-
+| `src/router.tsx` | Alle Routen (öffentlich, angemeldet, `adminOnly`) inkl. Anwesenheit, Spielerseite, Import | `routes`, `createAppRouter()` | Seiten aller Features |

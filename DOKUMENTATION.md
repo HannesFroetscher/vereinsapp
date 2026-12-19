@@ -1,14 +1,15 @@
 # Vereinsapp – Dokumentation
 
-_Stand: 2026-12-19 · Bezieht sich auf: PLAN.md (Version 1), Phase 1 abgeschlossen_
+_Stand: 2026-12-19 · Bezieht sich auf: PLAN.md (Version 1), Phasen 1 und 2 abgeschlossen_
 
 ## 1. Überblick
 
 Die Vereinsapp ist eine Progressive Web App (PWA) für die Trainer des Fußballvereins. Sie läuft im
 Browser am PC und lässt sich am Smartphone auf den Homescreen installieren. Version 1 umfasst
-Anmeldung nur per Einladung, Mannschaften und Spielerlisten, Verwaltung (Trainer, Saisonen,
-Mannschaften) und folgt in den nächsten Phasen um Anwesenheit, Feldeinteilung, Trainingsphilosophie
-und Trainingsinhalte.
+Anmeldung nur per Einladung, Mannschaften und Kaderlisten (Spieler, Co-Trainer, Betreuer) mit
+Spielernotizen, Termine und Trainingsserien, Anwesenheit mit Auswertung und Excel-Export,
+Spielerlisten-Import für Admins und die Verwaltung (Trainer, Saisonen, Mannschaften). Es folgen
+Feldeinteilung, Trainingsphilosophie und Trainingsinhalte.
 
 - Produktion: https://vereinsapp-1sq.pages.dev (Supabase-Projekt `vereinsapp`, Ref `rjulkgxjxjzzqnbpucyi`)
 - Entwicklung: Supabase-Projekt `vereinsapp-dev` (Ref `wbivpvhudmsiiphwutjy`) bzw. lokal per Supabase CLI
@@ -41,15 +42,30 @@ Knöpfe nur zusätzlich aus.
 | `teams` | Mannschaften einer Saison | `season_id`, `name`, `sort_order` |
 | `profiles` | Ein Profil je Auth-Nutzer (per Trigger angelegt) | `id` = `auth.users.id`, `full_name`, `role` (`trainer` / `admin`) |
 | `team_trainers` | Zuordnung Trainer ↔ Mannschaft (n:m) | `team_id`, `profile_id` |
-| `players` | Spieler einer Mannschaft | `first_name`, `last_name`, `birth_date`, `captain_role` (`C`/`VC`, je Mannschaft max. eins), `is_active` |
+| `players` | Kader einer Mannschaft | `first_name`, `last_name`, `birth_date`, `captain_role` (`C`/`VC`, je Mannschaft max. eins, nur bei Spielern), `is_active`, `squad_role` (`spieler` / `co_trainer` / `betreuer`) |
+| `events` | Termine einer Mannschaft | `type` (`training`, `meisterschaft`, `freundschaftsspiel`, `turnier`, `hallentraining`), `starts_at`, `ends_at`, `location`, `opponent`, `is_home`, `note`, `series_id` (gleich für alle Termine einer Trainingsserie), `created_by` |
+| `attendance` | Anwesenheit je Termin und Person | Schlüssel `(event_id, player_id)`, `status` (`anwesend` / `entschuldigt` / `unentschuldigt`), `updated_by`, `updated_at` |
+| `player_notes` | Notizen zu einer Person | `player_id`, `body` (1–2000 Zeichen), `created_by`, `created_at`, `updated_at` |
+
+**View `player_attendance_stats`** (`security_invoker`): je Person und Saison `events_total`
+(Termine der Mannschaft bis jetzt innerhalb der Saisondaten, Datum in Europe/Rome), `present`,
+`excused`, `unexcused`, `present_pct` (eine Nachkommastelle). Die Auswertungsseite rechnet
+dieselben Werte im Browser (`matrixStats.ts`), weil sie zusätzlich nach Terminart filtert.
 
 **Rechte (RLS):** Angemeldete lesen alle Tabellen. Schreiben: `seasons`, `teams`,
 `team_trainers` nur Admins; `players` nur Trainer der Mannschaft (`is_trainer_of(team_id)`) oder
 Admins; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
-`protect_profile_role`). Nicht angemeldete (`anon`) sehen nichts.
+`protect_profile_role`). `events` und `attendance`: lesen alle Angemeldeten, schreiben Trainer der
+Mannschaft bzw. Admins. `player_notes` abweichend: lesen und anlegen nur Trainer der Mannschaft und
+Admins, ändern/löschen nur der Verfasser oder ein Admin. Nicht angemeldete (`anon`) sehen nichts.
+
+**Trigger:** `created_by`/`updated_by` kommen immer aus der Sitzung; Anwesenheit nur für Personen
+der Mannschaft des Termins (`check_attendance_team`); Termine behalten `created_by` und können die
+Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser und Datum.
 
 **Funktionen:** `is_admin()`, `is_trainer_of(team_id)` (security definer), `set_current_season(id)`
-(security invoker, nur Admin, schaltet atomar um), `handle_new_user()` (Trigger auf `auth.users`).
+(security invoker, nur Admin, schaltet atomar um), `handle_new_user()` (Trigger auf `auth.users`),
+`team_of_player(player_id)` (security definer, für die Notiz-Policies).
 
 ## 4. Komponenten im Detail
 
@@ -60,10 +76,29 @@ Admins; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
 - **Layout** (`src/components/layout/`): `AppLayout` mit `BottomNav` (Handy) bzw. `SideNav` (PC);
   die Bereiche stehen in `navItems.tsx`.
 - **UI-Bausteine** (`src/components/ui/`): `Button`, `Card`, `Page`, `PageHeader`, `EmptyState`,
-  `Spinner`, `form.tsx` (`Field`, `inputClass`, `ErrorText`).
+  `Spinner`, `Modal`, `form.tsx` (`Field`, `inputClass`, `ErrorText`).
 - **Mannschaften** (`src/features/teams/`): Startseite mit eigenen Mannschaften, `/mannschaften`,
   `/mannschaften/:teamId` mit Spielerliste. Hooks in `api.ts` (`useTeams`, `useMyTeamIds`,
   `useCanEditTeam`, `usePlayers`, `useSavePlayer` …).
+- **Kader und Spielerseite** (`src/features/teams/`): Kaderliste mit eigenem Bereich
+  „Co-Trainer & Betreuer“ (`groupSquad`), Formular mit Rolle; `/mannschaften/:teamId/spieler/:playerId`
+  zeigt Stammdaten, Saisonwerte und – nur für Trainer der Mannschaft – die Notizen (`PlayerNotes`).
+- **Anwesenheit** (`src/features/attendance/`): `/anwesenheit` (alle Mannschaften, eigene zuerst),
+  `/anwesenheit/:teamId` (Termine anstehend/vergangen; anlegen einzeln oder als Serie mit Start- und
+  Enddatum; ✎ bearbeiten/löschen, bei Serien „nur diesen“ oder „diesen und alle folgenden“),
+  `/anwesenheit/termin/:eventId` (✓/E/U je Person, „Alle anwesend“, optimistisch gespeichert,
+  Mutationen nacheinander), `/anwesenheit/:teamId/auswertung` (Tabelle und Matrix, Filter
+  Alle/Training/Spiele, Excel-Export). Startseite: Karte „Heute“. Zeitrechnung ohne Zusatzbibliothek
+  in `src/lib/zonedTime.ts` (Europe/Rome, Zeitumstellung getestet). Serien erzeugt
+  `generateSeries` (max. 300 Termine), Uhrzeitänderungen `applyTimeChange`.
+- **Excel-Export** (`exportXlsx.ts`): Layout der bisherigen Vereinslisten (Datumszeile, Kürzelzeile,
+  1/E/U, Anwesend/Prozent/Unentschuldigt); `write-excel-file` wird erst beim Klick geladen.
+- **Import** (`src/features/import/`, `/admin/import`): nur Admins (Route `adminOnly`). Excel wird
+  mit `read-excel-file` nur im Browser gelesen, `parseAttendanceSheet` erkennt das Vereinsformat,
+  Vorschau mit editierbaren Namen; `planImport` verhindert doppelte Spieler. Optional werden Termine
+  (17:00, Notiz „aus Excel übernommen“) und Anwesenheit übernommen, aber nur wenn die Mannschaft im
+  Zeitraum noch keine Termine hat. Die Datenbank erlaubt die gleichen Schreibzugriffe auch Trainern
+  für ihre eigene Mannschaft – der Import gibt also niemandem zusätzliche Rechte.
 - **Verwaltung** (`src/features/admin/`): `/admin`, `/admin/trainer` (einladen, zuordnen, Rollen),
   `/admin/mannschaften`, `/admin/saisonen`. Einladen ruft die Edge Function `invite-trainer`.
 - **Edge Function** `supabase/functions/invite-trainer/`: prüft den Aufrufer per Auth-API und
@@ -94,6 +129,14 @@ Admins; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
   `npm run db:types`, Hooks in `src/features/<bereich>/api.ts`.
 - **Neue Rolle (z. B. Spieler, Eltern):** Wert zum Enum `app_role` per Migration hinzufügen,
   Policies erweitern, `RequireAuth` um eine Rollenprüfung ergänzen, Auswahl in `TrainersAdmin`.
+- **Neue Terminart:** Wert per Migration zum Enum `event_type` hinzufügen, `npm run db:types`,
+  Name/Kürzel/Farbe in `src/features/attendance/eventLabels.ts` (`EVENT_TYPES`, `eventLabel`,
+  `eventShort`, `eventColor`, ggf. `isGame`), Kürzel im Import (`TYPE_BY_SHORT` in
+  `parseAttendanceSheet.ts`).
+- **Neue Kaderrolle:** Enum `squad_role` erweitern, Beschriftungen in `PlayerForm`, `PlayerPage`,
+  `AttendancePage`; Reihenfolge in `groupSquad` (`staffOrder`).
+- **Weitere Auswertung:** Rohdaten liefert `useAttendanceMatrix`; neue Kennzahlen als reine Funktion
+  in `matrixStats.ts` mit Vitest-Test.
 - **Weitere Edge Function:** Ordner unter `supabase/functions/`, Validierung als reine Funktion mit
   Vitest-Test, Admin-Prüfung wie in `invite-trainer`; wird beim Deploy automatisch veröffentlicht.
 
@@ -128,6 +171,12 @@ Alternativ von Hand:
    `update public.profiles set role = 'admin', full_name = 'Vorname Nachname' where id = (select id from auth.users where email = 'deine@email');`
 3. Ab jetzt lädt dieser Admin alle weiteren Trainer in der App unter *Mehr → Verwaltung → Trainer* ein.
 
+**Spielerlisten übernehmen (Admin):** *Mehr → Verwaltung → Spielerliste importieren*. Mannschaft
+wählen, Excel-Datei (.xlsx, Vereinsformat: Spalte A „Nachname Vorname“, B Geburtsdatum, ab C je
+Termin Datum + Kürzel, Zellen 1/E/U) auswählen, ggf. Tabellenblatt wählen, Vorschau und Hinweise
+prüfen, Namen korrigieren, Häkchen „Bisherige Anwesenheit mitübernehmen“ setzen oder entfernen,
+„… Personen übernehmen“. Die Datei bleibt auf dem Gerät; echte Listen nie ins Repo legen.
+
 **Datensicherung:** Workflow „Datensicherung (Produktion)" läuft sonntags 03:00 UTC und legt einen
 mit `BACKUP_PASSPHRASE` verschlüsselten Dump als Artefakt ab (30 Tage). Entschlüsseln:
 `gpg -d backup.tar.gz.gpg > backup.tar.gz`. Einspielen: `psql <DB-URL> -f backup/roles.sql -f
@@ -137,6 +186,11 @@ backup/schema.sql -f backup/data.sql` (nur in ein leeres Projekt).
 „Restore project" klicken; Daten bleiben erhalten.
 
 ## 8. Offene Punkte / bekannte Einschränkungen
+
+- Spielerlisten-Import: Namen werden als „Nachname Vorname“ gelesen (erstes Wort = Nachname);
+  Doppelnamen bitte in der Vorschau korrigieren. Importierte Termine haben 17:00 als Startzeit.
+- Bei einem Teilfehler des Imports bleiben bereits angelegte Spieler bestehen (ein erneuter Import
+  legt sie nicht doppelt an).
 
 - Saisonen lassen sich in der Oberfläche nur anlegen, nicht umbenennen (Review-Befund, gering).
 - Das Wappen liegt nur in 205 × 300 px vor; für schärfere App-Icons eine größere Version (ab 512 px) einspielen.

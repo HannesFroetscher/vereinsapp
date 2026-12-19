@@ -1443,7 +1443,7 @@ Mannschaftswechsel eines Termins. Import: gemeinsamer `nameKey`, Fehler der
 
 ### AP-2.doc: Dokumentation Phase 2 aktualisieren
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** S
 **Modell:** sonnet
 **Abhängigkeiten:** AP-2.rev (und ggf. Korrektur-APs)
@@ -1468,6 +1468,7 @@ Mannschaftswechsel eines Termins. Import: gemeinsamer `nameKey`, Fehler der
 - Stichprobe: zwei Zeilen der Datei-Map gegen echten Dateiinhalt prüfen.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. `DOKUMENTATION.md`: Überblick, Datenmodell (events, attendance, player_notes, squad_role, View, Trigger, Rechte inkl. Notizen), Komponenten (Anwesenheit, Export, Import, Spielerseite), Erweiterungspunkte (neue Terminart, Kaderrolle, Auswertung), Import-Anleitung in Abschnitt 7, offene Punkte. Datei-Map auf Phase-2-Stand, fehlende Zeile `src/router.tsx` ergänzt. Stichprobe: `groupSquad` (sortPlayers.ts) und `protect_event_update` (Migration 20261219210000) stimmen mit der Map überein.
 
 ---
 
@@ -2368,7 +2369,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.7 | Spielerkarte, Notizen, Co-Trainer/Betreuer | sonnet | ☑ | AP-2.1 | AP-2.2 – AP-2.6 | |
 | AP-2.rev | Review Phase 2 | opus | ☑ | AP-2.1 – AP-2.7 | – | keine kritischen Befunde; AP-2.fix1 |
 | AP-2.fix1 | Review-Befunde Phase 2 beheben | opus | ☑ | AP-2.rev | – | |
-| AP-2.doc | Doku Phase 2 | sonnet | ☐ | AP-2.rev | – | |
+| AP-2.doc | Doku Phase 2 | sonnet | ☑ | AP-2.rev | – | |
 | AP-3.1 | Datenmodell Anlagen, Plätze, Belegung | opus | ☐ | Phase 2 | – | |
 | AP-3.2 | Belegungslogik | sonnet | ☐ | AP-3.1 | AP-3.6 | |
 | AP-3.3 | Wochenansicht je Anlage | sonnet | ☐ | AP-3.2 | AP-3.6 | |
@@ -2420,7 +2421,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | Phase 2 Integration + Regression | db reset; pgTAP 58; Vitest 67; lint, typecheck, build; Playwright: Anwesenheit (Reload-Stand), Serie anlegen/„alle folgenden“ löschen, Leseansicht U13, Auswertung/Matrix, Excel-Download, Admin-Import inkl. Dubletten, Notizen, Co-Trainer/Betreuer; Phase-1-Regression | bestanden | Claude |
 | 2026-12-19 | AP-2.rev | Review-Bericht, lint/typecheck/Vitest/pgTAP | 0 kritisch, 1 mittel, 4 gering | Review-Agent |
 | 2026-12-19 | AP-2.fix1 | pgTAP 61, Vitest 67, Auswertung mit 2149 Einträgen | bestanden | Claude |
-| | AP-2.doc | | | |
+| 2026-12-19 | AP-2.doc | Stichprobe Datei-Map (2 Zeilen) | bestanden | Claude |
 | | AP-3.1 | | | |
 | | AP-3.2 | | | |
 | | AP-3.3 | | | |
