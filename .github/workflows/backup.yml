@@ -23,9 +23,9 @@ jobs:
       - name: Dump erstellen
         run: |
           mkdir -p backup
-          supabase db dump -f backup/schema.sql
-          supabase db dump --data-only -f backup/data.sql
-          supabase db dump --role-only -f backup/roles.sql
+          supabase db dump --remote -f backup/schema.sql
+          supabase db dump --remote --data-only -f backup/data.sql
+          supabase db dump --remote --role-only -f backup/roles.sql
           tar czf backup.tar.gz backup
       - name: Verschlüsseln (enthält Personendaten)
         run: |
