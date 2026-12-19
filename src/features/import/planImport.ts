@@ -6,7 +6,8 @@ export interface ExistingPlayer {
   last_name: string
 }
 
-const key = (first: string, last: string) =>
+/** Vergleichsschlüssel für Namen (ohne Groß-/Kleinschreibung und Randleerzeichen). */
+export const nameKey = (first: string, last: string) =>
   `${last.trim().toLocaleLowerCase('de')}|${first.trim().toLocaleLowerCase('de')}`
 
 /**
@@ -18,13 +19,13 @@ export function planImport(
   include: boolean[],
   existing: ExistingPlayer[],
 ) {
-  const byName = new Map(existing.map((p) => [key(p.first_name, p.last_name), p.id]))
+  const byName = new Map(existing.map((p) => [nameKey(p.first_name, p.last_name), p.id]))
   const seen = new Set<string>()
   const toCreate: { index: number; player: ParsedPlayer }[] = []
   const existingIds: Record<number, string> = {}
   players.forEach((p, index) => {
     if (include[index] === false || !p.lastName.trim()) return
-    const k = key(p.firstName, p.lastName)
+    const k = nameKey(p.firstName, p.lastName)
     if (byName.has(k)) existingIds[index] = byName.get(k)!
     else if (!seen.has(k)) toCreate.push({ index, player: p })
     seen.add(k)

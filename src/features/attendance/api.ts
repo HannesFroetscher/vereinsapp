@@ -94,25 +94,31 @@ export function useUpdateEvent() {
         check(
           await supabase
             .from('events')
-            .select('*')
+            .select('id, starts_at')
+            .eq('team_id', event.team_id)
             .eq('series_id', event.series_id)
             .gte('starts_at', event.starts_at)
             .order('starts_at'),
         ) ?? []
-      const times = new Map(
-        applyTimeChange(following, args.startTime, args.endTime).map((t) => [t.id, t]),
-      )
-      const rows = following.map((e) => ({
-        ...e,
+      // Nur geänderte Spalten je Termin aktualisieren (kein Upsert: keine Wiederanlage
+      // gelöschter Termine, created_by bleibt erhalten).
+      const shared = {
         type: values.type,
         location: values.location,
         opponent: values.opponent,
         is_home: values.is_home,
         note: values.note,
-        starts_at: times.get(e.id)!.starts_at,
-        ends_at: times.get(e.id)!.ends_at,
-      }))
-      check(await supabase.from('events').upsert(rows, { onConflict: 'id' }))
+      }
+      const results = await Promise.all(
+        applyTimeChange(following, args.startTime, args.endTime).map((t) =>
+          supabase
+            .from('events')
+            .update({ ...shared, starts_at: t.starts_at, ends_at: t.ends_at })
+            .eq('id', t.id),
+        ),
+      )
+      const failed = results.find((r) => r.error)
+      if (failed?.error) throw new Error(failed.error.message)
     },
     onSuccess: invalidate,
   })
@@ -130,6 +136,7 @@ export function useDeleteEvent() {
           await supabase
             .from('events')
             .delete()
+            .eq('team_id', event.team_id)
             .eq('series_id', event.series_id)
             .gte('starts_at', event.starts_at),
         )
@@ -164,6 +171,8 @@ export function useSetAttendance(eventId: string) {
   const qc = useQueryClient()
   const key = ['attendance', eventId]
   return useMutation({
+    // Nacheinander ausführen, damit schnelles Doppeltippen in der richtigen Reihenfolge ankommt
+    scope: { id: `attendance-${eventId}` },
     mutationFn: async (changes: { playerId: string; status: AttendanceStatus | null }[]) => {
       const upserts = changes.filter((c) => c.status)
       const removals = changes.filter((c) => !c.status).map((c) => c.playerId)
@@ -199,6 +208,7 @@ export function useSetAttendance(eventId: string) {
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: key })
+      void qc.invalidateQueries({ queryKey: ['player-stats'] })
       void qc.invalidateQueries({ queryKey: ['team-stats'] })
       void qc.invalidateQueries({ queryKey: ['matrix'] })
     },
@@ -234,7 +244,7 @@ export function useAttendanceMatrix(teamId: string | undefined, fromIso: string,
     queryFn: async () => {
       const nowIso = new Date().toISOString()
       const until = toIso < nowIso ? toIso : nowIso
-      const [events, people, rows] = await Promise.all([
+      const [events, people] = await Promise.all([
         supabase
           .from('events')
           .select('id, type, starts_at')
@@ -243,15 +253,30 @@ export function useAttendanceMatrix(teamId: string | undefined, fromIso: string,
           .lte('starts_at', until)
           .order('starts_at'),
         supabase.from('players').select('*').eq('team_id', teamId!),
-        supabase
-          .from('attendance')
-          .select('event_id, player_id, status, events!inner(team_id)')
-          .eq('events.team_id', teamId!),
       ])
+      // Anwesenheit seitenweise laden (PostgREST liefert höchstens 1000 Zeilen je Anfrage)
+      const PAGE = 1000
+      const rows: { event_id: string; player_id: string; status: AttendanceStatus }[] = []
+      for (let from = 0; ; from += PAGE) {
+        const page =
+          check(
+            await supabase
+              .from('attendance')
+              .select('event_id, player_id, status, events!inner(team_id, starts_at)')
+              .eq('events.team_id', teamId!)
+              .gte('events.starts_at', fromIso)
+              .lte('events.starts_at', until)
+              .order('event_id')
+              .order('player_id')
+              .range(from, from + PAGE - 1),
+          ) ?? []
+        rows.push(...page)
+        if (page.length < PAGE) break
+      }
       const evs = check(events) ?? []
       const marks: Record<string, AttendanceStatus> = {}
-      for (const r of check(rows) ?? []) marks[markKey(r.event_id, r.player_id)] = r.status
-      const marked = new Set((check(rows) ?? []).map((r) => r.player_id))
+      for (const r of rows) marks[markKey(r.event_id, r.player_id)] = r.status
+      const marked = new Set(rows.map((r) => r.player_id))
       // Inaktive nur, wenn sie Einträge haben
       const squad = (check(people) ?? []).filter((p) => p.is_active || marked.has(p.id))
       return { events: evs, people: squad, marks }

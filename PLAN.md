@@ -1365,7 +1365,7 @@ Erledigt am 2026-12-19. `PlayerPage` (/mannschaften/:teamId/spieler/:playerId) m
 
 ### AP-2.rev: Unabhängiges Review Phase 2
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** opus
 **Abhängigkeiten:** AP-2.1 bis AP-2.7 (inkl. Phasen-Integrationstest)
@@ -1390,6 +1390,54 @@ keiner Implementierung beteiligt war. Nur lesend arbeiten – KEINE Datei verän
 - entfällt (Review-AP).
 
 **Übergabenotiz:**
+Review am 2026-12-19 durch frischen, nur lesenden Agenten. lint, typecheck,
+Vitest 67, pgTAP 58 grün. Kein kritischer Befund; Phase mergebar.
+Befunde (alle in AP-2.fix1 behandelt):
+1. mittel – `useAttendanceMatrix` lud Anwesenheit ohne Seitenaufteilung; ab 1000 Einträgen (PostgREST `max_rows`) wären Auswertung/Export abgeschnitten.
+2. gering – `useSetAttendance` lief parallel (Reihenfolge bei Doppeltippen), `player-stats` nicht invalidiert.
+3. gering – „diesen und alle folgenden“ bearbeiten per Upsert überschrieb `created_by` und konnte gleichzeitig gelöschte Termine wieder anlegen; Abfragen ohne `team_id`-Filter.
+4. gering – `events.created_by` per Update änderbar; Mannschaftswechsel eines Termins ließ unpassende Anwesenheit zurück.
+5. gering – Import: Dubletten-Zuordnung innerhalb der Datei exakt statt normalisiert; Fehler der Überlappungsprüfung ignoriert; Meldungen bei Teilfehlern unklar.
+6. Hinweis – Import ist per Route nur für Admins; RLS beschränkt Trainer ohnehin auf die eigene Mannschaft (keine zusätzlichen Rechte). In der Doku präzisiert.
+Geprüft und in Ordnung: RLS `player_notes` (fremde Notizen nicht lesbar, Verfasser nicht fälschbar), `team_of_player` (definer, `search_path`, Grants), View mit `security_invoker` ohne anon-Rechte, Zeitzonenlogik, keine Personendaten/Schlüssel im Repo, Abweichungen (write-/read-excel-file, Intl-Helfer) akzeptabel.
+
+---
+
+### AP-2.fix1: Review-Befunde Phase 2 beheben
+
+**Status:** ☑ erledigt
+**Umfang:** S
+**Modell:** opus
+**Abhängigkeiten:** AP-2.rev
+
+**Ziel & Kontext:**
+Befunde 1–5 aus dem Review-Bericht in AP-2.rev beheben.
+
+**Betroffene Dateien:**
+- `src/features/attendance/api.ts` (ändern)
+- `src/features/import/api.ts`, `src/features/import/planImport.ts` (ändern)
+- `supabase/migrations/20261219210000_events_protect.sql`, `supabase/tests/004_events_protect.test.sql` (neu)
+
+**Vorgehen:**
+Siehe Befundliste in AP-2.rev; Umsetzung in der Übergabenotiz.
+
+**Akzeptanzkriterien:**
+- [x] pgTAP 61, Vitest 67, lint/typecheck grün.
+- [x] Auswertung mit mehr als 1000 Anwesenheitseinträgen stimmt mit der View überein.
+
+**Tests:**
+- Lokal 2149 Einträge für U11 erzeugt: Auswertung zeigt für Ahorn 307 anwesend, gleich `player_attendance_stats`.
+
+**Übergabenotiz:**
+Erledigt am 2026-12-19. Matrix lädt Anwesenheit seitenweise (1000er-Seiten, auf
+Mannschaft und Zeitraum gefiltert, stabil sortiert). `useSetAttendance` mit
+`scope` (Mutationen nacheinander) und Invalidierung von `player-stats`.
+Serie „diesen und alle folgenden“: Einzel-Updates nur der geänderten Spalten,
+Abfrage und Löschen mit `team_id`-Filter. Neue Migration: Trigger
+`protect_event_update` hält `created_by`/`created_at` fest und verbietet
+Mannschaftswechsel eines Termins. Import: gemeinsamer `nameKey`, Fehler der
+Überlappungsprüfung wird gemeldet, klare Meldungen bei Teilfehlern
+(„Spieler übernommen, …“), Ergebnis des Aufräumens geprüft.
 
 ---
 
@@ -2318,7 +2366,8 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.5 | Export nach Excel | sonnet | ☑ | AP-2.4 | AP-2.6 | |
 | AP-2.6 | Spielerlisten-Import (Admin, in der App) | sonnet | ☑ | AP-2.1, AP-2.5 | AP-2.7 | |
 | AP-2.7 | Spielerkarte, Notizen, Co-Trainer/Betreuer | sonnet | ☑ | AP-2.1 | AP-2.2 – AP-2.6 | |
-| AP-2.rev | Review Phase 2 | opus | ☐ | AP-2.1 – AP-2.7 | – | |
+| AP-2.rev | Review Phase 2 | opus | ☑ | AP-2.1 – AP-2.7 | – | keine kritischen Befunde; AP-2.fix1 |
+| AP-2.fix1 | Review-Befunde Phase 2 beheben | opus | ☑ | AP-2.rev | – | |
 | AP-2.doc | Doku Phase 2 | sonnet | ☐ | AP-2.rev | – | |
 | AP-3.1 | Datenmodell Anlagen, Plätze, Belegung | opus | ☐ | Phase 2 | – | |
 | AP-3.2 | Belegungslogik | sonnet | ☐ | AP-3.1 | AP-3.6 | |
@@ -2369,7 +2418,8 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-2.6 | Vitest Parser 7, planImport 2; Playwright-Klickpfad Admin/Trainer; DB-Prüfung C/VC | bestanden | Claude |
 | 2026-12-19 | AP-2.7 | Vitest groupSquad, PlayerNotes 2; Playwright-Klickpfad 390 px | bestanden | Claude |
 | 2026-12-19 | Phase 2 Integration + Regression | db reset; pgTAP 58; Vitest 67; lint, typecheck, build; Playwright: Anwesenheit (Reload-Stand), Serie anlegen/„alle folgenden“ löschen, Leseansicht U13, Auswertung/Matrix, Excel-Download, Admin-Import inkl. Dubletten, Notizen, Co-Trainer/Betreuer; Phase-1-Regression | bestanden | Claude |
-| | AP-2.rev | | | |
+| 2026-12-19 | AP-2.rev | Review-Bericht, lint/typecheck/Vitest/pgTAP | 0 kritisch, 1 mittel, 4 gering | Review-Agent |
+| 2026-12-19 | AP-2.fix1 | pgTAP 61, Vitest 67, Auswertung mit 2149 Einträgen | bestanden | Claude |
 | | AP-2.doc | | | |
 | | AP-3.1 | | | |
 | | AP-3.2 | | | |

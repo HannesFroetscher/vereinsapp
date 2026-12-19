@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { toUtcIso, addDays } from '../../lib/zonedTime'
 import type { ParsedSheet } from './parseAttendanceSheet'
-import { planImport } from './planImport'
+import { nameKey, planImport } from './planImport'
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message)
@@ -66,7 +66,8 @@ export function useImportSquad() {
       sheet.players.forEach((p, i) => {
         if (idByIndex[i] || include[i] === false) return
         const first = sheet.players.findIndex(
-          (q, j) => idByIndex[j] && q.firstName === p.firstName && q.lastName === p.lastName,
+          (q, j) =>
+            idByIndex[j] && nameKey(q.firstName, q.lastName) === nameKey(p.firstName, p.lastName),
         )
         if (first >= 0) idByIndex[i] = idByIndex[first]
       })
@@ -83,12 +84,16 @@ export function useImportSquad() {
       const dates = sheet.events.map((e) => e.date).sort()
       const from = toUtcIso(dates[0], '00:00')
       const to = toUtcIso(addDays(dates.at(-1)!, 1), '00:00')
-      const { count } = await supabase
+      const { count, error: countError } = await supabase
         .from('events')
         .select('id', { count: 'exact', head: true })
         .eq('team_id', teamId)
         .gte('starts_at', from)
         .lt('starts_at', to)
+      if (countError)
+        throw new Error(
+          `Spieler übernommen, Prüfung der Termine fehlgeschlagen: ${countError.message}`,
+        )
       if ((count ?? 0) > 0) return { ...result, attendanceSkipped: true }
 
       const events = sheet.events.map((e) => ({
@@ -98,7 +103,11 @@ export function useImportSquad() {
         starts_at: toUtcIso(e.date, IMPORT_START_TIME),
         note: 'aus Excel übernommen',
       }))
-      check(await supabase.from('events').insert(events))
+      const evRes = await supabase.from('events').insert(events)
+      if (evRes.error)
+        throw new Error(
+          `Spieler übernommen, Termine nicht: ${evRes.error.message}. Ein erneuter Import legt keine doppelten Spieler an.`,
+        )
       const marks = sheet.marks
         .filter((m) => idByIndex[m.playerIndex])
         .map((m) => ({
