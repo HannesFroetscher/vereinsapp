@@ -2427,6 +2427,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | Wünsche: Alle entmarkieren, Import alter Listen (auch frühere Saison, ergänzt Termine), Kalender-Reiter | Vitest 81, oxlint, Playwright: Import U11 zweimal (keine Duplikate, Einträge unverändert), Import Saison 2025/26, Kalender 390 px und PC, Umschalten Alle anwesend/entmarkieren | bestanden | Claude |
 | 2026-12-19 | Knopf „Alle entmarkieren“ heißt jetzt „Alle abwesend“ (Nutzerwunsch) | Vitest, oxlint, tsc | bestanden | Claude |
 | 2026-12-19 | Kalender: Termine bearbeiten/löschen in der Tagesliste (Nutzerwunsch) | oxlint, tsc, Vitest, Playwright 390 px: Knopf nur bei U11, Uhrzeit geändert, Termin gelöscht | bestanden | Claude |
+| 2026-12-19 | Import Vereinsliste (A Nachname, B Vorname, C Mannschaft, D Geburtsdatum) (Nutzerwunsch) | Vitest 86 (rosterImport 5), oxlint, tsc, Playwright Admin: neu/vorhanden/doppelt/fehlende Mannschaft, Mannschaft U15 angelegt | bestanden | Claude |
 | | AP-3.1 | | | |
 | | AP-3.2 | | | |
 | | AP-3.3 | | | |

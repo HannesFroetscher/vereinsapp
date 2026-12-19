@@ -12,6 +12,11 @@ const sections = [
     title: 'Excel-Import',
     text: 'Spielerlisten und alte Anwesenheitslisten (.xlsx) übernehmen',
   },
+  {
+    to: '/admin/vereinsliste',
+    title: 'Vereinsliste importieren',
+    text: 'Alle Spieler mit Mannschaft aus einer Excel-Liste (.xlsx) übernehmen',
+  },
 ]
 
 export function AdminPage() {

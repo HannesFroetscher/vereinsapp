@@ -122,6 +122,9 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/calendar/monthGrid.ts` (+ Test) | Monatsraster Mo–So, Monat blättern, Titel | `monthGrid`, `shiftMonth`, `monthTitle` | `zonedTime` |
 | `src/features/calendar/api.ts` | Termine mehrerer Mannschaften im Zeitraum | `useCalendarEvents` | Supabase |
 | `src/features/calendar/CalendarPage.tsx` | `/kalender` – Monatsansicht mit Filter, Tagesliste, Bearbeiten/Löschen | `CalendarPage` | `monthGrid`, `api`, `teams/api`, `attendance/EventEditDialog` |
+| `src/features/import/rosterImport.ts` (+ Test) | Vereinsliste lesen und Mannschaften/Spieler zuordnen | `parseRosterSheet`, `planRoster`, `teamKey`, `RosterRow` | `parseAttendanceSheet` (`toIsoDate`), `planImport` (`nameKey`) |
+| `src/features/import/rosterApi.ts` | Daten-Hooks Vereinsliste | `useRosterContext`, `useImportRoster`, `RosterResult` | `rosterImport` |
+| `src/features/import/RosterImportPage.tsx` | `/admin/vereinsliste` – Saison, Datei, Vorschau, übernehmen | `RosterImportPage` | `read-excel-file` (dynamisch), `rosterApi` |
 | `src/features/import/api.ts` | Import (Spieler, Termine ergänzen, Anwesenheit ohne Überschreiben) | `useImportSquad`, `IMPORT_START_TIME` | `planImport`, `zonedTime` |
 | `src/features/import/ImportPage.tsx` | `/admin/import` – Saison/Mannschaft, Datei, Vorschau, übernehmen | `ImportPage` | `read-excel-file` (dynamisch), `api` |
 | `src/features/teams/PlayerPage.tsx` | `/mannschaften/:teamId/spieler/:playerId` – Stammdaten, Saisonwerte, Notizen | `PlayerPage` | `api`, `PlayerNotes` |

@@ -114,6 +114,13 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
   mit `ignoreDuplicates` geschrieben, vorhandene Einträge bleiben unverändert; ein erneuter Import
   ist damit harmlos. Bei einem Fehler werden die neu angelegten Termine wieder entfernt. Die Datenbank erlaubt die gleichen Schreibzugriffe auch Trainern
   für ihre eigene Mannschaft – der Import gibt also niemandem zusätzliche Rechte.
+- **Vereinsliste** (`/admin/vereinsliste`, `RosterImportPage`): Excel mit A Nachname, B Vorname,
+  C Mannschaft, D Geburtsdatum (Kopfzeile optional). `parseRosterSheet` liest, `planRoster` ordnet
+  per `teamKey` (ohne Groß-/Kleinschreibung, Leerzeichen, Punkte) den Mannschaften der gewählten
+  Saison zu und markiert neu / vorhanden (gleicher Name in derselben Mannschaft) / doppelt / Mannschaft
+  fehlt. `useImportRoster` legt neue Spieler an, ergänzt fehlende Geburtsdaten vorhandener Spieler
+  und legt auf Wunsch fehlende Mannschaften an. Wechselt ein Spieler die Mannschaft, entsteht ein
+  neuer Eintrag; der alte bleibt in der bisherigen Mannschaft.
 - **Verwaltung** (`src/features/admin/`): `/admin`, `/admin/trainer` (einladen, zuordnen, Rollen),
   `/admin/mannschaften`, `/admin/saisonen`. Einladen ruft die Edge Function `invite-trainer`.
 - **Edge Function** `supabase/functions/invite-trainer/`: prüft den Aufrufer per Auth-API und
