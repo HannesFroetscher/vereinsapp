@@ -1,6 +1,6 @@
 # Projektplan: Vereinsapp – Version 1 (Trainer-App)
 
-_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19_
+_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.1)_
 
 ## 0. Anweisungen für den ausführenden Agenten
 
@@ -305,6 +305,15 @@ Fachlogik, kein Supabase.
 - Vitest: `src/App.test.tsx` grün.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Abweichungen vom Plan: Aktuelle stabile Versionen
+sind Vite 8, React 19.3, TypeScript 7, Vitest 5, Tailwind 4.3. Als Linter
+wird **oxlint** statt ESLint verwendet (Standard des aktuellen
+Vite-Templates, unterstützt TypeScript 7; Regeln in `.oxlintrc.json`,
+inkl. `react/rules-of-hooks`); `npm run lint` läuft mit `--deny-warnings`.
+`strict: true` in beiden tsconfig-Dateien ergänzt. `typecheck` = `tsc -b`
+(Projekte haben bereits `noEmit`). Farbvariable heißt in Tailwind 4
+`--color-primary` im `@theme`-Block (Klasse `text-primary`, `bg-primary`).
+Vitest-Globals sind aktiv (`describe`, `it`, `expect` ohne Import).
 
 ---
 
@@ -2018,7 +2027,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 
 | AP | Titel | Modell | Status | Abhängig von | Parallel mit | Notiz |
 |---|---|---|---|---|---|---|
-| AP-1.1 | Projektgerüst und Werkzeuge | sonnet | ☐ | – | – | |
+| AP-1.1 | Projektgerüst und Werkzeuge | sonnet | ☑ | – | – | |
 | AP-1.2 | Supabase-Projekte und Client (Nutzer-Schritt) | sonnet | ☐ | AP-1.1 | – | |
 | AP-1.3 | Datenmodell Basis mit RLS | opus | ☐ | AP-1.2 | AP-1.7 | |
 | AP-1.4 | Anmeldung und Sitzung | opus | ☐ | AP-1.3 | AP-1.7 | |
@@ -2065,7 +2074,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 
 | Datum | AP / Phase | Getestet | Ergebnis | Getestet von |
 |---|---|---|---|---|
-| | AP-1.1 | | | |
+| 2026-12-19 | AP-1.1 | lint, typecheck, test, build, check-ignore | bestanden | Claude |
 | | AP-1.2 | | | |
 | | AP-1.3 | | | |
 | | AP-1.4 | | | |

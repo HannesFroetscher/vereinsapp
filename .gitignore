@@ -1,0 +1,35 @@
+# Abhängigkeiten und Build
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Umgebungsvariablen und Geheimnisse
+.env
+.env.*
+!.env.example
+
+# Echte Vereinsdaten (Personendaten Minderjähriger) – niemals committen
+data/
+*.xlsx
+*.xls
+*.csv
+!scripts/import/test-fixtures/*.xlsx
+
+# Supabase
+supabase/.temp/
+supabase/.branches/
+
+# Editor / System
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
