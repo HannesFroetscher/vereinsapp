@@ -738,6 +738,11 @@ Sicherung der Produktivdatenbank wird erstellt.
 - Smoke-Test: Produktions-URL öffnen, Login-Seite erscheint.
 
 **Übergabenotiz:**
+Nachtrag: Der Name `vereinsapp.pages.dev` war vergeben; Cloudflare hat
+`https://vereinsapp-1sq.pages.dev` zugeteilt. Diese Adresse steht in
+`deploy.yml` (`SITE_URL`), `db-dev.yml` und `DOKUMENTATION.md`. Erstes
+Produktiv-Deployment am 2026-12-19 erfolgreich (2 Migrationen,
+Function `invite-trainer`, 15 Dateien auf Pages).
 Erledigt am 2026-12-19. Workflows: `ci.yml` (Secret-Scan der
 `.env*`-Dateien, lint, typecheck, test, build; Job `database` mit pgTAP
 in einer frischen Supabase-Instanz), `deploy.yml` (ruft `ci.yml` als

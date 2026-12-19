@@ -10,7 +10,7 @@ Anmeldung nur per Einladung, Mannschaften und Spielerlisten, Verwaltung (Trainer
 Mannschaften) und folgt in den nächsten Phasen um Anwesenheit, Feldeinteilung, Trainingsphilosophie
 und Trainingsinhalte.
 
-- Produktion: https://vereinsapp.pages.dev (Supabase-Projekt `vereinsapp`, Ref `rjulkgxjxjzzqnbpucyi`)
+- Produktion: https://vereinsapp-1sq.pages.dev (Supabase-Projekt `vereinsapp`, Ref `rjulkgxjxjzzqnbpucyi`)
 - Entwicklung: Supabase-Projekt `vereinsapp-dev` (Ref `wbivpvhudmsiiphwutjy`) bzw. lokal per Supabase CLI
 - Einstieg im Code: `src/main.tsx` → `src/App.tsx` → `src/router.tsx`
 

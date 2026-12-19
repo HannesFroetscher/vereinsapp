@@ -12,7 +12,7 @@ concurrency:
 
 env:
   PROJECT_REF: rjulkgxjxjzzqnbpucyi
-  SITE_URL: https://vereinsapp.pages.dev
+  SITE_URL: https://vereinsapp-1sq.pages.dev
 
 jobs:
   checks:
@@ -38,7 +38,7 @@ jobs:
         run: supabase functions deploy --yes
       - name: Auth-Einstellungen (Site-URL, Redirects, keine Selbstregistrierung)
         # Site-URL zeigt auf /passwort-setzen, damit Einladungen aus dem Dashboard dort landen.
-        run: scripts/ci/set-auth-config.sh "$PROJECT_REF" "$SITE_URL/passwort-setzen" "$SITE_URL/**,https://*.vereinsapp.pages.dev/**"
+        run: scripts/ci/set-auth-config.sh "$PROJECT_REF" "$SITE_URL/passwort-setzen" "$SITE_URL/**,https://*.vereinsapp-1sq.pages.dev/**"
 
   frontend:
     name: App auf Cloudflare Pages
