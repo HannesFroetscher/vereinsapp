@@ -99,16 +99,7 @@ update public.teams set color = '#00B0F0', field_need = 'halb' where id = '30000
 update public.teams set color = '#FFC000', field_need = 'ganz' where id = '30000000-0000-0000-0000-000000000013';
 update public.teams set color = '#002060', field_need = 'ganz' where id = '30000000-0000-0000-0000-000000000099';
 
-insert into public.venues (id, name, sort_order) values
-  ('50000000-0000-0000-0000-000000000001', 'Mortin', 10),
-  ('50000000-0000-0000-0000-000000000002', 'Moos', 20);
-insert into public.fields (id, venue_id, name, short_name, full_field_key, sort_order) values
-  ('51000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'Naturrasen Nord', 'NR Nord', 'mortin-rasen', 10),
-  ('51000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000001', 'Naturrasen Süd', 'NR Süd', 'mortin-rasen', 20),
-  ('51000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000001', 'Kunstrasen Nord', 'KR Nord', 'mortin-kr', 30),
-  ('51000000-0000-0000-0000-000000000004', '50000000-0000-0000-0000-000000000001', 'Kunstrasen Süd', 'KR Süd', 'mortin-kr', 40),
-  ('51000000-0000-0000-0000-000000000005', '50000000-0000-0000-0000-000000000002', 'Naturrasen', 'Naturrasen', null, 50),
-  ('51000000-0000-0000-0000-000000000006', '50000000-0000-0000-0000-000000000002', 'Kunstrasen', 'Kunstrasen', null, 60);
+-- Anlagen und Plätze legt die Migration 20261220000000_fields_data.sql an.
 
 -- Training U11 heute und in 4 Tagen auf KR Nord (passt zu den Seed-Terminen 17:15),
 -- U13 heute auf KR Süd, Erste M. heute auf NR Nord + NR Süd (ganzes Feld)
