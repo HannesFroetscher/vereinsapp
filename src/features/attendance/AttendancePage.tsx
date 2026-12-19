@@ -8,10 +8,11 @@ import { Spinner } from '../../components/ui/Spinner'
 import { formatDate, toZoned } from '../../lib/zonedTime'
 import { useCanEditTeam, usePlayers, useTeam, type Player } from '../teams/api'
 import { EventFieldInfo } from '../fields/EventFieldInfo'
+import { GameReportCard } from '../reports/GameReportCard'
 import { groupSquad } from '../teams/sortPlayers'
 import { useAdjacentEvents, useAttendance, useEvent, useSetAttendance } from './api'
 import { EventBadge } from './EventBadge'
-import { eventLabel, type AttendanceStatus } from './eventLabels'
+import { eventLabel, isGame, type AttendanceStatus } from './eventLabels'
 import { AttendanceRow } from './AttendanceRow'
 import { countPresent, missingPlayers, toggleStatus, type Marks } from './toggleStatus'
 
@@ -167,6 +168,11 @@ export function AttendancePage() {
       <p className="mt-4 text-xs text-slate-500">
         ✓ anwesend · E entschuldigt · U unentschuldigt. Erneutes Tippen entfernt den Eintrag.
       </p>
+      {isGame(ev.type) && (
+        <div className="mt-6">
+          <GameReportCard key={ev.id} event={ev} canEdit={canEdit} />
+        </div>
+      )}
     </Page>
   )
 }

@@ -21,6 +21,7 @@ const person = (id: string, last: string, squad_role = 'spieler') => ({
 })
 
 vi.mock('../fields/EventFieldInfo', () => ({ EventFieldInfo: () => null }))
+vi.mock('../reports/GameReportCard', () => ({ GameReportCard: () => null }))
 vi.mock('../teams/api', () => ({
   useTeam: () => ({ isLoading: false, data: { id: 't1', name: 'U11' } }),
   usePlayers: () => ({

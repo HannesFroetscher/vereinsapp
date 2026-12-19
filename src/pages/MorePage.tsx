@@ -18,6 +18,12 @@ export function MorePage() {
         <p className="mt-1 text-sm text-slate-600">{isAdmin ? 'Admin' : 'Trainer'}</p>
       </Card>
       <div className="flex flex-col gap-3">
+        <Link
+          to="/spielberichte"
+          className="flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-primary ring-1 ring-slate-200"
+        >
+          Spielberichte
+        </Link>
         {isAdmin && (
           <Link
             to="/admin"

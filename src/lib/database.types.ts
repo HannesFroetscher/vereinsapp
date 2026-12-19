@@ -82,11 +82,16 @@ export type Database = {
           created_at: string
           created_by: string | null
           ends_at: string | null
+          goals_against: number | null
+          goals_for: number | null
           id: string
           is_home: boolean | null
           location: string | null
           note: string | null
           opponent: string | null
+          report: string | null
+          report_updated_at: string | null
+          report_updated_by: string | null
           series_id: string | null
           starts_at: string
           team_id: string
@@ -97,11 +102,16 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           ends_at?: string | null
+          goals_against?: number | null
+          goals_for?: number | null
           id?: string
           is_home?: boolean | null
           location?: string | null
           note?: string | null
           opponent?: string | null
+          report?: string | null
+          report_updated_at?: string | null
+          report_updated_by?: string | null
           series_id?: string | null
           starts_at: string
           team_id: string
@@ -111,11 +121,16 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           ends_at?: string | null
+          goals_against?: number | null
+          goals_for?: number | null
           id?: string
           is_home?: boolean | null
           location?: string | null
           note?: string | null
           opponent?: string | null
+          report?: string | null
+          report_updated_at?: string | null
+          report_updated_by?: string | null
           series_id?: string | null
           starts_at?: string
           team_id?: string
@@ -280,6 +295,31 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      game_report_summaries: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          model: string
+          summary: string
+          week_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          model: string
+          summary: string
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          model?: string
+          summary?: string
+          week_start?: string
+        }
+        Relationships: []
       }
       player_notes: {
         Row: {

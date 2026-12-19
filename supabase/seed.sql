@@ -115,3 +115,11 @@ insert into public.field_windows (field_id, date, start_time, end_time)
 select f, current_date + d, '15:00', '19:00'
 from unnest(array['51000000-0000-0000-0000-000000000005', '51000000-0000-0000-0000-000000000006']::uuid[]) as f
 cross join generate_series(1, 2) as d;
+
+-- ---------- Spielberichte ----------
+update public.events set goals_for = 3, goals_against = 2,
+  report = 'Starke erste Halbzeit, nach der Pause etwas nachgelassen. Gute Kombinationen über die rechte Seite, Torwart mit zwei starken Paraden.'
+where team_id = '30000000-0000-0000-0000-000000000011' and type = 'meisterschaft';
+update public.events set goals_for = 1, goals_against = 1,
+  report = 'Ausgeglichenes Spiel bei Regen. Defensiv gut organisiert, im Abschluss zu ungenau.'
+where team_id = '30000000-0000-0000-0000-000000000013' and type = 'meisterschaft';
