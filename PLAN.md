@@ -1256,7 +1256,7 @@ Erledigt am 2026-12-19. Abweichung: statt SheetJS (`xlsx` vom CDN) wird `write-e
 
 ### AP-2.6: Spielerlisten-Import für Admins (in der App)
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-2.1 und AP-2.5 (liest Excel mit `read-excel-file`, per dynamischem `import()`)
@@ -1313,6 +1313,7 @@ nie ins Repo.
 - Komponententest: Vorschau zeigt Warnungen; Speichern ruft die Mutation mit den bereinigten Spielern auf.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Import nur für Admins unter `/admin/import` (Route `adminOnly`, Karte in der Verwaltung). Excel wird mit `read-excel-file` (dynamisch geladen) nur im Browser gelesen; bei mehreren Tabellenblättern Auswahl. `parseAttendanceSheet` erkennt Titelzeilen, Datum als Date/Seriennummer/Text, Kürzelzeile, C/VC am Namen („(C)“ oder „ VC“), überspringt Legenden/Summen, sammelt Warnungen. Vorschau mit editierbaren Namen und Häkchen je Person. `planImport` verhindert Dubletten (Vor-/Nachname, ohne Groß-/Kleinschreibung); C/VC nur, wenn in der Mannschaft frei. IDs werden im Browser vergeben; scheitert die Anwesenheit, werden die neuen Termine wieder gelöscht. Importierte Termine: 17:00, Notiz „aus Excel übernommen“. Klickpfad mit erfundener Datei in leere Mannschaft „Erste M.“: 4 Spieler, 4 Termine, 15 Einträge; Auswertung 75/100/50/75 % wie Datei; zweiter Import: 0 neu, Anwesenheit übersprungen; Trainer wird von /admin/import weggeleitet. Komponententest der ImportPage entfällt (Datei-Lesen per dynamischem Import in jsdom nicht sinnvoll), stattdessen Playwright.
 
 ---
 
@@ -2314,7 +2315,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.3 | Anwesenheit am Handy erfassen | sonnet | ☑ | AP-2.2 | AP-2.6 | |
 | AP-2.4 | Auswertung und Leseansicht | sonnet | ☑ | AP-2.3 | AP-2.6 | |
 | AP-2.5 | Export nach Excel | sonnet | ☑ | AP-2.4 | AP-2.6 | |
-| AP-2.6 | Spielerlisten-Import (Admin, in der App) | sonnet | ☐ | AP-2.1, AP-2.5 | AP-2.7 | |
+| AP-2.6 | Spielerlisten-Import (Admin, in der App) | sonnet | ☑ | AP-2.1, AP-2.5 | AP-2.7 | |
 | AP-2.7 | Spielerkarte, Notizen, Co-Trainer/Betreuer | sonnet | ☐ | AP-2.1 | AP-2.2 – AP-2.6 | |
 | AP-2.rev | Review Phase 2 | opus | ☐ | AP-2.1 – AP-2.7 | – | |
 | AP-2.doc | Doku Phase 2 | sonnet | ☐ | AP-2.rev | – | |
@@ -2364,7 +2365,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-2.3 | Vitest toggleStatus 4, AttendancePage 3; Playwright 390 px | bestanden | Claude |
 | 2026-12-19 | AP-2.4 | Vitest matrixStats 3; Playwright: U13 Auswertung/Matrix als Trainer 1, 390 px ohne Seiten-Scroll | bestanden | Claude |
 | 2026-12-19 | AP-2.5 | Vitest exportXlsx 4; Download per Playwright, Datei mit openpyxl gelesen; Build-Chunks geprüft | bestanden | Claude |
-| | AP-2.6 | | | |
+| 2026-12-19 | AP-2.6 | Vitest Parser 7, planImport 2; Playwright-Klickpfad Admin/Trainer; DB-Prüfung C/VC | bestanden | Claude |
 | | AP-2.7 | | | |
 | | Phase 2 Integration + Regression | | | |
 | | AP-2.rev | | | |

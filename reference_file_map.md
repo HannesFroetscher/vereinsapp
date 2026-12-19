@@ -112,3 +112,8 @@ _Stand: 2026-12-19 (Phase 1)_
 | `src/features/attendance/TeamStatsPage.tsx` | `/anwesenheit/:teamId/auswertung` – Tabelle und Matrix | `TeamStatsPage` | `matrixStats`, `AttendanceMatrix` |
 | `src/features/attendance/AttendanceMatrix.tsx` | Matrix Spieler × Termine | `AttendanceMatrix` | `matrixStats` |
 | `src/features/attendance/exportXlsx.ts` (+ Test) | Excel-Export im Layout der Vereinslisten | `buildAttendanceRows`, `exportFileName`, `downloadAttendanceXlsx` | `write-excel-file` (dynamisch geladen) |
+| `src/features/import/parseAttendanceSheet.ts` (+ Test) | Excel-Anwesenheitsliste lesen (Spieler, Termine, 1/E/U, Warnungen) | `parseAttendanceSheet`, `toIsoDate`, `ParsedSheet` | `attendance/eventLabels` |
+| `src/features/import/planImport.ts` (+ Test) | Neue vs. vorhandene Spieler bestimmen | `planImport` | – |
+| `src/features/import/api.ts` | Import mit Admin-Rechten (Spieler, Termine, Anwesenheit) | `useImportSquad`, `IMPORT_START_TIME` | `planImport`, `zonedTime` |
+| `src/features/import/ImportPage.tsx` | `/admin/import` – Datei wählen, Vorschau, übernehmen | `ImportPage` | `read-excel-file` (dynamisch), `api` |
+

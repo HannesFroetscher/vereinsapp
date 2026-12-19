@@ -4,7 +4,16 @@ import { parseAttendanceSheet } from './parseAttendanceSheet'
 const d = (iso: string) => new Date(`${iso}T00:00:00.000Z`)
 const rows: unknown[][] = [
   ['Anwesenheitsliste U11 2026/27', null, null, null, null, null, null],
-  ['Name', 'Geburtsdatum', d('2026-08-10'), d('2026-08-12'), d('2026-08-15'), '17.08.2026', 'Anwesend', 'Prozent'],
+  [
+    'Name',
+    'Geburtsdatum',
+    d('2026-08-10'),
+    d('2026-08-12'),
+    d('2026-08-15'),
+    '17.08.2026',
+    'Anwesend',
+    'Prozent',
+  ],
   [null, null, 'T', 'HAT', 'MS', 'XY', null, null],
   ['Ahorn Lukas (C)', d('2015-03-12'), 1, 1, 'U', 1, 3, '75%'],
   ['Birke Felix VC', '01.06.2015', 'E', 1, 1, '-', 2, '50%'],
@@ -68,7 +77,10 @@ describe('parseAttendanceSheet', () => {
   })
 
   it('ohne Datumszeile gibt es keine Termine und eine Warnung', () => {
-    const x = parseAttendanceSheet([['Name', 'Geburtsdatum'], ['Muster Max', null]])
+    const x = parseAttendanceSheet([
+      ['Name', 'Geburtsdatum'],
+      ['Muster Max', null],
+    ])
     expect(x.events).toEqual([])
     expect(x.players).toHaveLength(1)
     expect(x.warnings.length).toBeGreaterThan(0)

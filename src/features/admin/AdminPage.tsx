@@ -7,6 +7,11 @@ const sections = [
   { to: '/admin/trainer', title: 'Trainer', text: 'Einladen, Mannschaften zuordnen, Rollen' },
   { to: '/admin/mannschaften', title: 'Mannschaften', text: 'Mannschaften der aktuellen Saison' },
   { to: '/admin/saisonen', title: 'Saisonen', text: 'Saisonen anlegen, aktuelle Saison festlegen' },
+  {
+    to: '/admin/import',
+    title: 'Spielerliste importieren',
+    text: 'Spieler und bisherige Anwesenheit aus Excel übernehmen',
+  },
 ]
 
 export function AdminPage() {
