@@ -115,7 +115,10 @@ Ein Admin pflegt Trainer, Mannschaften, Feldeinteilung und Inhalte.
   Rollenmodell muss aber später um Rollen erweiterbar sein).
 - Keine native App und keine Veröffentlichung in App Store / Play Store.
 - Keine Push-Benachrichtigungen, kein Chat, keine Nachrichtenfunktion.
-- Keine Spielerbewertungen, Leistungsdaten, Verletzungs- oder Gesundheitsdaten.
+- Keine Spielerbewertungen, Leistungsdaten, Verletzungs- oder Gesundheitsdaten
+  als eigene Funktion. Die freien Spielernotizen (AP-2.7) sind nur für die
+  Trainer der eigenen Mannschaft sichtbar; die Oberfläche weist darauf hin,
+  dort keine Gesundheitsdaten einzutragen.
 - Keine Mitglieder- oder Beitragsverwaltung, keine Zahlungen.
 - Kein automatischer Abgleich mit Verbands-Spielplänen (Spiele werden
   manuell oder per einmaligem Excel-Import erfasst).
@@ -235,7 +238,7 @@ Jede Phase endet mit `AP-<N>.rev` (unabhängiges Review) und `AP-<N>.doc` (Dokum
 | Phase | Ziel | Lauffähiger Endzustand | APs |
 |---|---|---|---|
 | 1 | Fundament | Eingeladene Trainer melden sich an, sehen ihre Mannschaft(en) und pflegen deren Spielerliste; Admin lädt Trainer ein und verwaltet Mannschaften; App ist online und installierbar | AP-1.1 … AP-1.8, AP-1.rev, AP-1.doc |
-| 2 | Anwesenheit | Trainer legen Termine an, erfassen Anwesenheit am Handy, sehen Auswertungen; andere Mannschaften nur lesend; Export und Import aus Excel | AP-2.1 … AP-2.6, AP-2.rev, AP-2.doc |
+| 2 | Anwesenheit | Trainer legen Termine und Trainingsserien (mit Start- und Enddatum) an, bearbeiten und löschen sie, erfassen Anwesenheit am Handy (Spieler, darunter Co-Trainer und Betreuer), sehen Auswertungen; andere Mannschaften nur lesend; Notizen je Spieler; Excel-Export; Spielerlisten-Import nur für Admins | AP-2.1 … AP-2.7, AP-2.rev, AP-2.doc |
 | 3 | Feldeinteilung | Wochenplan je Anlage mit Ausnahmen und Heimspielen sichtbar; Admin pflegt Plan mit Kollisionswarnung; Trainer sehen „meine Trainingszeiten" | AP-3.1 … AP-3.6, AP-3.rev, AP-3.doc |
 | 4 | Trainingsphilosophie & -inhalte | Philosophie lesbar; Übungen nach Kategorien mit Suche, Filter, Medien und Favoriten; Admin pflegt Inhalte | AP-4.1 … AP-4.6, AP-4.rev, AP-4.doc |
 | 5 | Feinschliff & Einführung | Offline-Lesen, Installationshinweise, Datenschutzseite, Pilottest-Checkliste abgearbeitet | AP-5.1 … AP-5.4, AP-5.rev, AP-5.doc |
@@ -969,6 +972,13 @@ Erledigt am 2026-12-19: `DOKUMENTATION.md` neu (Abschnitte 1–8 inkl.
 
 Branch: `phase-2-anwesenheit`
 
+**Ergänzende Vorgaben des Nutzers (19.12.2026), in den APs unten eingearbeitet:**
+1. Trainingsserien mit Start- und Enddatum (AP-2.2).
+2. Termine bearbeiten und löschen, einzeln oder „diesen und alle folgenden“ einer Serie (AP-2.1 `series_id`, AP-2.2).
+3. Import von Spielerlisten nur für Admins (in der App, AP-2.6); Trainer fügen einzelne Spieler manuell hinzu (besteht seit AP-1.8).
+4. Notizbereich zu jedem Spieler (AP-2.1 Tabelle `player_notes`, AP-2.7).
+5. Co-Trainer und Betreuer als eigener Bereich am Ende der Liste (AP-2.1 Spalte `players.squad_role`, AP-2.3, AP-2.4, AP-2.7).
+
 ### AP-2.1: Datenmodell Termine und Anwesenheit
 
 **Status:** ☐ offen
@@ -987,7 +997,8 @@ Rechte wie bei `players`: lesen alle Angemeldeten, schreiben nur
 **Betroffene Dateien:**
 - `supabase/migrations/<timestamp>_events_attendance.sql` (neu)
 - `supabase/tests/002_attendance_rls.test.sql` (neu)
-- `supabase/seed.sql` (ändern: je Seed-Mannschaft 6 Termine, teils mit Anwesenheit)
+- `supabase/tests/003_player_notes_rls.test.sql` (neu)
+- `supabase/seed.sql` (ändern: je Seed-Mannschaft 6 Termine, teils mit Anwesenheit; U11 bekommt einen Co-Trainer und einen Betreuer)
 - `src/lib/database.types.ts` (neu generieren)
 - `reference_file_map.md` (ändern)
 
@@ -996,16 +1007,25 @@ Rechte wie bei `players`: lesen alle Angemeldeten, schreiben nur
 2. Migration:
    - Enum `event_type` = (`'training'`, `'meisterschaft'`, `'freundschaftsspiel'`, `'turnier'`, `'hallentraining'`).
    - Enum `attendance_status` = (`'anwesend'`, `'entschuldigt'`, `'unentschuldigt'`).
-   - `events(id uuid pk, team_id uuid not null references teams on delete cascade, type event_type not null, starts_at timestamptz not null, ends_at timestamptz, location text, opponent text, is_home boolean, note text, created_by uuid references profiles, created_at timestamptz default now(), check (ends_at is null or ends_at > starts_at))`; Index auf `(team_id, starts_at)`.
+   - Enum `squad_role` = (`'spieler'`, `'co_trainer'`, `'betreuer'`); Spalte
+     `players.squad_role squad_role not null default 'spieler'`. Co-Trainer und
+     Betreuer sind Einträge der Kaderliste (keine Konten) und stehen in allen
+     Listen in einem eigenen Bereich am Ende. `captain_role` nur bei `spieler`
+     erlaubt (Check-Constraint).
+   - `events(id uuid pk, team_id uuid not null references teams on delete cascade, type event_type not null, starts_at timestamptz not null, ends_at timestamptz, location text, opponent text, is_home boolean, note text, series_id uuid, created_by uuid references profiles default auth.uid(), created_at timestamptz default now(), check (ends_at is null or ends_at > starts_at))`; Index auf `(team_id, starts_at)` und auf `series_id`. `series_id` ist bei allen Terminen einer Trainingsserie gleich (vom Frontend vergeben) und erlaubt „diesen und alle folgenden“ bearbeiten/löschen.
    - `attendance(event_id uuid references events on delete cascade, player_id uuid references players on delete cascade, status attendance_status not null, updated_by uuid references profiles default auth.uid(), updated_at timestamptz not null default now(), primary key (event_id, player_id))`.
    - Trigger auf `attendance`: Spieler muss zur Mannschaft des Termins gehören, sonst Exception.
    - View `player_attendance_stats` (`security_invoker = true`): je `player_id`
      und `season_id` die Spalten `events_total` (Termine der Mannschaft in der
      Saison bis heute), `present`, `excused`, `unexcused`, `present_pct`
      (numeric, 0–100, 1 Nachkommastelle; 0 wenn keine Termine).
+   - `player_notes(id uuid pk, player_id uuid not null references players on delete cascade, body text not null check (length(body) between 1 and 2000), created_by uuid references profiles default auth.uid(), created_at timestamptz not null default now(), updated_at timestamptz not null default now())`; Index auf `(player_id, created_at desc)`.
    - RLS: SELECT `to authenticated using (true)`; INSERT/UPDATE/DELETE auf
      `events` mit `is_trainer_of(team_id)`; auf `attendance` mit
      `is_trainer_of((select team_id from events where id = event_id))`.
+   - RLS `player_notes` (abweichend: auch Lesen nur eigene Mannschaft):
+     SELECT/INSERT mit `is_trainer_of(<team des Spielers>)`; UPDATE/DELETE
+     zusätzlich nur eigene Notiz (`created_by = auth.uid()`) oder Admin.
 
 **Testfälle (pgTAP):**
 - Trainer 1 legt Termin für U11 an → ok; für U13 → Fehler.
@@ -1015,6 +1035,8 @@ Rechte wie bei `players`: lesen alle Angemeldeten, schreiben nur
 - Trainer 1 liest Anwesenheit von U13 → erlaubt.
 - `player_attendance_stats`: 4 Termine, 3 anwesend, 1 unentschuldigt → `present_pct = 75.0`, `unexcused = 1`.
 - anon liest `events` → keine Zeilen.
+- `captain_role = 'C'` bei `squad_role = 'betreuer'` → Fehler.
+- Notizen: Trainer 1 legt Notiz zu U11-Spieler an → ok; liest Notizen eines U13-Spielers → 0 Zeilen; legt Notiz zu U13-Spieler an → Fehler; Trainer 2 (U13) ändert fremde Notiz nicht; Admin liest alle.
 
 **Akzeptanzkriterien:**
 - [ ] Alle pgTAP-Tests grün; `npx supabase db reset` läuft durch.
@@ -1037,7 +1059,10 @@ Rechte wie bei `players`: lesen alle Angemeldeten, schreiben nur
 **Ziel & Kontext:**
 Trainer legen Termine für ihre Mannschaft an – einzeln oder als
 Trainingsserie (z. B. „jeden Montag und Mittwoch 17:15–18:45 vom
-14.09. bis 30.11."). Tabelle `events` aus AP-2.1.
+14.09. bis 30.11."). Die Serie hat ein frei wählbares **Startdatum und
+Enddatum** (Pflichtfelder). Termine lassen sich **bearbeiten und löschen** –
+bei Serienterminen wahlweise „nur diesen“ oder „diesen und alle folgenden“.
+Tabelle `events` aus AP-2.1 (Spalte `series_id`).
 
 **Betroffene Dateien:**
 - `src/features/attendance/recurrence.ts` (neu) – `generateSeries(input: SeriesInput): { starts_at: string; ends_at: string }[]`
@@ -1046,6 +1071,8 @@ Trainingsserie (z. B. „jeden Montag und Mittwoch 17:15–18:45 vom
 - `src/features/attendance/EventForm.tsx`, `SeriesForm.tsx` (neu)
 - `src/features/attendance/EventListPage.tsx` (neu) – `/anwesenheit/:teamId`
 - `src/features/attendance/eventLabels.ts` (neu) – Anzeige-Namen und Kürzel (T, MS, FS, TN, HAT)
+- `src/features/attendance/seriesEdit.ts` + Test (neu) – `applyTimeChange(events, startTime, endTime): {id, starts_at, ends_at}[]` (behält das Datum in `Europe/Rome`, setzt neue Uhrzeiten)
+- `src/features/attendance/EventEditDialog.tsx` (neu) – Bearbeiten/Löschen mit Auswahl „nur diesen / diesen und alle folgenden“
 - `src/router.tsx` (ändern), `reference_file_map.md` (ändern)
 
 **Vorgehen (TDD für `generateSeries`):**
@@ -1057,18 +1084,28 @@ Trainingsserie (z. B. „jeden Montag und Mittwoch 17:15–18:45 vom
    Monat; Kürzel und Farbe je Terminart; bei Schreibrecht Buttons
    „Termin" und „Trainingsserie".
 4. Formulare: Terminart, Datum, Beginn, Ende, Ort, Gegner (nur bei
-   Spielarten), Heim/Auswärts, Notiz. Löschen mit Bestätigung
-   („Anwesenheit dieses Termins wird ebenfalls gelöscht").
+   Spielarten), Heim/Auswärts, Notiz. Serienformular: Wochentage, Beginn,
+   Ende, **Startdatum, Enddatum**, Ort; Vorschau „Es werden N Termine
+   angelegt“ vor dem Speichern; alle Termine bekommen eine gemeinsame
+   `series_id` (`crypto.randomUUID()`).
+5. Bearbeiten: Termin antippen → Dialog. Bei Serienterminen Auswahl
+   „Nur diesen Termin“ / „Diesen und alle folgenden“; bei „folgenden“
+   werden Uhrzeit, Ort und Notiz für alle Termine derselben `series_id` mit
+   `starts_at >=` diesem Termin geändert (Uhrzeit über `applyTimeChange`).
+6. Löschen mit Bestätigung („Anwesenheit dieses Termins wird ebenfalls
+   gelöscht“), ebenfalls mit Auswahl einzeln / diesen und alle folgenden.
 
 **Testfälle `generateSeries`:**
 - Mo+Mi, 17:15–18:45, 2026-09-14 bis 2026-09-27 → 4 Termine; erster `2026-09-14T15:15:00.000Z`.
 - Zeitumstellung: Mo 17:00–18:00 vom 2026-10-19 bis 2026-11-02 → `…T15:00Z`, `2026-10-26T16:00Z`, `2026-11-02T16:00Z`.
 - `skipDates: ['2026-09-16']` entfernt genau diesen Termin.
 - `from > to` → leeres Array; `endTime <= startTime` → wirft Fehler.
+- `applyTimeChange`: zwei Termine vor/nach der Zeitumstellung auf 18:00–19:30 → `…T16:00Z` (Sommerzeit) bzw. `…T17:00Z` (Winterzeit), Datum unverändert.
 
 **Akzeptanzkriterien:**
 - [ ] Alle Vitest-Tests grün.
-- [ ] Klickpfad: Trainer 1 legt Serie Mo+Mi für 4 Wochen an → 8 Termine erscheinen; einen löschen → 7.
+- [ ] Klickpfad: Trainer 1 legt Serie Mo+Mi für 4 Wochen an → 8 Termine erscheinen; einen löschen → 7; „diesen und alle folgenden“ ab Termin 5 löschen → 4.
+- [ ] Klickpfad: Uhrzeit eines Serientermins „diesen und alle folgenden“ auf 18:00 ändern → frühere Termine unverändert.
 - [ ] Trainer 1 sieht bei U13 keine Anlegen-Buttons.
 - [ ] Datei-Map aktualisiert.
 
@@ -1105,7 +1142,10 @@ Minute für 20 Spieler gehen.
    Pro Zeile drei große Knöpfe „✓" (anwesend, grün), „E" (gelb),
    „U" (rot); aktiver Status ausgefüllt. Erneutes Tippen auf aktiven
    Status entfernt den Eintrag.
-2. Knopf „Alle anwesend" setzt für alle Spieler ohne Eintrag `anwesend`.
+2. Knopf „Alle anwesend" setzt für alle Spieler ohne Eintrag `anwesend`
+   (nur `squad_role = 'spieler'`).
+2a. Unter den Spielern ein eigener Bereich „Co-Trainer & Betreuer“ mit
+   denselben Knöpfen; diese zählen nicht in den Spieler-Zähler.
 3. Optimistische Aktualisierung mit TanStack Query; bei Fehler Rücksetzen
    und Hinweis „Speichern fehlgeschlagen – bitte erneut tippen".
 4. Kopfzeile: Datum, Terminart, Zähler „14 / 18 anwesend".
@@ -1148,7 +1188,8 @@ Einstieg für alle Mannschaften.
 **Vorgehen:**
 1. `/anwesenheit`: Karten pro Mannschaft der aktuellen Saison; eigene
    Mannschaften zuerst und markiert „bearbeitbar".
-2. Auswertung: Tabelle Spieler | Anwesend | % | Entschuldigt |
+2. Auswertung (nur Spieler; Co-Trainer und Betreuer in eigenem Bereich
+   darunter): Tabelle Spieler | Anwesend | % | Entschuldigt |
    Unentschuldigt; sortierbar nach % und Name; Filter nach Terminart
    (alle / nur Training / nur Spiele) – Filter im Frontend aus den
    Rohdaten berechnet, wenn die View ihn nicht hergibt.
@@ -1208,59 +1249,108 @@ bisherigen Format.
 
 ---
 
-### AP-2.6: Import der bestehenden Anwesenheitslisten
+### AP-2.6: Spielerlisten-Import für Admins (in der App)
 
 **Status:** ☐ offen
 **Umfang:** M
 **Modell:** sonnet
-**Abhängigkeiten:** AP-2.1 (kann parallel zu AP-2.2 bis AP-2.5 laufen; berührt nur `scripts/`)
+**Abhängigkeiten:** AP-2.1 und AP-2.5 (nutzt dieselbe `xlsx`-Bibliothek, per dynamischem `import()`)
 
 **Ziel & Kontext:**
-Die Saison 2026/27 läuft bereits; die Anwesenheit ab 10.08.2026 steht in
-Excel. Ein Kommandozeilen-Skript übernimmt eine Excel-Anwesenheitsliste
-(Format siehe Abschnitt 3, „Anwesenheitsliste") in eine Mannschaft.
-Die Excel-Dateien liegen nur lokal in `data/` (nicht im Repo).
+Spielerlisten (und optional die bisherige Anwesenheit ab 10.08.2026) aus
+den Excel-Listen des Vereins übernehmen – **nur Admins**. Trainer fügen
+einzelne Spieler weiterhin manuell hinzu (`PlayerForm`, AP-1.8). Der Import
+läuft komplett im Browser: Die Datei wird lokal gelesen, nur die
+übernommenen Zeilen gehen über die normale API (RLS, Admin) in die
+Datenbank. Kein Service-Role-Key, kein Kommandozeilen-Skript. Format der
+Liste siehe Abschnitt 3, „Anwesenheitsliste“. Echte Excel-Dateien kommen
+nie ins Repo.
 
 **Betroffene Dateien:**
-- `scripts/import/parseAttendanceSheet.ts` (neu) – reine Parse-Funktion
-- `scripts/import/parseAttendanceSheet.test.ts` (neu)
-- `scripts/import/test-fixtures/attendance-sample.xlsx` (neu, mit erfundenen Namen; per Ausnahme in `.gitignore` erlaubt: `!scripts/import/test-fixtures/*.xlsx`)
-- `scripts/import/importAttendance.ts` (neu) – CLI
-- `package.json` (ändern: Skript `import:attendance`, devDependency `tsx`)
-- `reference_file_map.md` (ändern)
+- `src/features/import/parseAttendanceSheet.ts` (neu) – reine Parse-Funktion
+- `src/features/import/parseAttendanceSheet.test.ts` (neu, Testdaten als Zeilen-Arrays im Test, erfundene Namen)
+- `src/features/import/ImportPage.tsx` (neu) – `/admin/import`, nur Admin
+- `src/features/import/api.ts` (neu) – `useImportSquad()`
+- `src/features/admin/AdminPage.tsx`, `src/router.tsx`, `reference_file_map.md` (ändern)
 
 **Vorgehen (TDD für den Parser):**
-1. `parseAttendanceSheet(rows: unknown[][]): { players: { name: string; birthDate: string | null; captainRole: 'C' | 'VC' | null }[]; events: { date: string; type: EventType }[]; marks: { playerIndex: number; eventIndex: number; status: AttendanceStatus }[]; warnings: string[] }`.
-   Regeln: Spalte A Name (Format „Nachname Vorname" oder nur Vorname → als
-   `last_name` übernehmen, `first_name` leer lassen und Warnung), Spalte B
-   Geburtsdatum; Termin-Spalten ab C, solange Zeile 1 ein Datum enthält;
-   Zeile 2 Kürzel `T`/`MS`/`FS`/`TN`/`HAT` (unbekannt → `training` +
-   Warnung); Zellen `1`/`E`/`U`; leer oder `-` → kein Eintrag; Zeilen ohne
-   Namen, Summenzeilen und Legenden (Texte wie „Anwesend",
-   „Entschuldigt abwesend", „Gesamt Einheiten:") überspringen; Spalten
-   nach den Terminen (Anwesend, Prozent, Unentschuldigt) ignorieren;
-   `C`/`VC` werden aus einer Spalte oder Zelle neben dem Namen erkannt,
-   falls vorhanden.
-2. Testfälle mit dem Fixture: Anzahl Spieler, Anzahl Termine, Typ-Erkennung,
-   ein `E` und ein `U` an bekannter Stelle, Legendenzeilen übersprungen,
-   Formelfehler (`#REF!`) erzeugt Warnung statt Abbruch.
-3. CLI `npm run import:attendance -- --file data/<datei>.xlsx --team "<Mannschaftsname>" --season "2026/27" [--dry-run]`:
-   liest mit Service-Role-Key aus Umgebungsvariable `SUPABASE_SERVICE_ROLE_KEY`
-   und `SUPABASE_URL`; `--dry-run` gibt nur eine Zusammenfassung und die
-   Warnungen aus; ohne `--dry-run` bricht es ab, wenn die Mannschaft
-   bereits Termine im Zeitraum hat; legt Spieler, Termine (Startzeit
-   17:00, wenn keine Uhrzeit bekannt; in Übergabenotiz dokumentieren) und
-   Anwesenheit in einer Transaktion (RPC oder sequenziell mit Aufräumen
-   bei Fehler) an.
+1. `parseAttendanceSheet(rows: unknown[][]): { players: { firstName: string; lastName: string; birthDate: string | null; captainRole: 'C' | 'VC' | null }[]; events: { date: string; type: EventType }[]; marks: { playerIndex: number; eventIndex: number; status: AttendanceStatus }[]; warnings: string[] }`.
+   Regeln: Spalte A Name („Nachname Vorname“; nur ein Wort → `lastName`,
+   `firstName` leer + Warnung), Spalte B Geburtsdatum (Excel-Seriennummer,
+   Datum oder Text TT.MM.JJJJ); Termin-Spalten ab C, solange Zeile 1 ein
+   Datum enthält; Zeile 2 Kürzel `T`/`MS`/`FS`/`TN`/`HAT` (unbekannt →
+   `training` + Warnung); Zellen `1`/`E`/`U`; leer oder `-` → kein
+   Eintrag; Zeilen ohne Namen, Summen und Legenden („Anwesend“,
+   „Entschuldigt abwesend“, „Gesamt Einheiten:“) überspringen; Spalten
+   nach den Terminen ignorieren; `C`/`VC` am Namen erkennen
+   („Muster Max (C)“ oder „Muster Max C“); Formelfehler (`#REF!`) → Warnung.
+2. ImportPage: Mannschaft wählen (aktuelle Saison), Datei wählen,
+   Vorschau (Spielerliste, Anzahl Termine und Einträge, Warnungen),
+   Häkchen „Bisherige Anwesenheit mitübernehmen“. Spieler, die es in der
+   Mannschaft schon gibt (gleicher Vor- und Nachname), werden nicht
+   doppelt angelegt.
+3. Speichern: Spieler, dann (optional) Termine und Anwesenheit per
+   Batch-Insert; Termine bekommen 17:00 als Startzeit, wenn keine Uhrzeit
+   bekannt ist. Hat die Mannschaft im Zeitraum schon Termine, wird die
+   Anwesenheit nicht importiert (Hinweis anzeigen).
+4. Trainer sehen den Menüpunkt nicht; die Route ist `adminOnly`.
 
 **Akzeptanzkriterien:**
 - [ ] Parser-Tests grün.
-- [ ] `--dry-run` mit dem Fixture zeigt korrekte Zahlen.
-- [ ] Import gegen lokale DB in eine leere Mannschaft: Auswertung in der App entspricht den Prozentwerten des Fixtures.
+- [ ] Import einer erfundenen Testliste lokal in eine leere Mannschaft: Auswertung in der App entspricht den Prozentwerten der Liste.
+- [ ] Erneuter Import legt keine doppelten Spieler an.
+- [ ] Trainer-Konto: `/admin/import` leitet weg; kein Menüeintrag.
+- [ ] `git ls-files | grep -Ei '\.(xlsx|xls|csv)$'` ist leer.
 - [ ] Datei-Map aktualisiert.
 
 **Tests:**
-- Siehe Testfälle; Smoke-Test des CLI gegen lokale Instanz.
+- Parser: Anzahl Spieler und Termine, Typ-Erkennung, `E`/`U` an bekannter Stelle, Legende übersprungen, `#REF!` → Warnung, C/VC erkannt.
+- Komponententest: Vorschau zeigt Warnungen; Speichern ruft die Mutation mit den bereinigten Spielern auf.
+
+**Übergabenotiz:**
+
+---
+
+### AP-2.7: Spielerkarte mit Notizen, Co-Trainer und Betreuer
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-2.1
+
+**Ziel & Kontext:**
+Jeder Spieler bekommt eine eigene Seite mit Stammdaten, Anwesenheitswerten
+der Saison und einem **Notizbereich** (Tabelle `player_notes`, AP-2.1).
+Notizen sehen nur Trainer der eigenen Mannschaft und Admins. In der
+Kaderliste stehen **Co-Trainer und Betreuer** (Spalte `players.squad_role`)
+in einem eigenen Bereich am Ende.
+
+**Betroffene Dateien:**
+- `src/features/teams/PlayerPage.tsx` (neu) – `/mannschaften/:teamId/spieler/:playerId`
+- `src/features/teams/PlayerNotes.tsx` (neu)
+- `src/features/teams/api.ts` (ändern) – `usePlayer`, `usePlayerNotes`, `useAddNote`, `useUpdateNote`, `useDeleteNote`
+- `src/features/teams/PlayerForm.tsx` (ändern) – Auswahl Spieler / Co-Trainer / Betreuer; Kapitän nur bei Spieler; Geburtsdatum optional
+- `src/features/teams/sortPlayers.ts` (ändern) – `groupSquad(players): { players; staff }`
+- `src/features/teams/TeamDetailPage.tsx` (ändern) – Bereich „Co-Trainer & Betreuer“, Zeilen verlinken auf PlayerPage
+- Tests zu `groupSquad` und PlayerNotes; `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. `groupSquad`: Spieler sortiert wie bisher, danach Co-Trainer, dann Betreuer (je nach Nachname).
+2. PlayerPage: Name, Rolle, Geburtsdatum, Anwesenheit der aktuellen Saison
+   (aus `player_attendance_stats`); Notizbereich nur rendern, wenn
+   `canEditTeam` gilt.
+3. Notizen: neueste zuerst, mit Datum und Verfasser; neue Notiz per
+   Textfeld (max. 2000 Zeichen); eigene Notizen bearbeiten/löschen
+   (Admin alle). Hinweis unter dem Feld: „Bitte keine Gesundheitsdaten eintragen.“
+
+**Akzeptanzkriterien:**
+- [ ] Klickpfad: Trainer 1 öffnet U11-Spieler, legt Notiz an, bearbeitet und löscht sie.
+- [ ] Trainer 1 öffnet U13-Spieler: kein Notizbereich, keine Notizen geladen.
+- [ ] Co-Trainer/Betreuer erscheinen in der Kaderliste und in der Anwesenheit am Ende.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest `groupSquad` mit gemischter Liste; Komponententest PlayerNotes (Anlegen ruft Mutation, leeres Feld deaktiviert Speichern).
 
 **Übergabenotiz:**
 
@@ -1271,7 +1361,7 @@ Die Excel-Dateien liegen nur lokal in `data/` (nicht im Repo).
 **Status:** ☐ offen
 **Umfang:** M
 **Modell:** opus
-**Abhängigkeiten:** AP-2.1 bis AP-2.6 (inkl. Phasen-Integrationstest)
+**Abhängigkeiten:** AP-2.1 bis AP-2.7 (inkl. Phasen-Integrationstest)
 
 **Ziel & Kontext:**
 Unabhängige Qualitätsprüfung der Phase 2 durch einen Agenten, der an
@@ -1281,7 +1371,7 @@ keiner Implementierung beteiligt war. Nur lesend arbeiten – KEINE Datei verän
 1. Jedes Implementierungs-AP gegen seine Akzeptanzkriterien prüfen (Stichproben im Code).
 2. Phasen-Endzustand prüfen (Abschnitt 6, Phase 2) und Regressionscheck Phase 1.
 3. Scope-Check gegen Abschnitt 2.
-4. Sicherheits-Check: RLS auf `events`/`attendance`; View mit `security_invoker`; Import-Skript nutzt Service-Role-Key nur aus Umgebungsvariable; keine echten Personendaten im Repo (`git ls-files | grep -Ei '\.(xlsx|xls|csv)$'` zeigt nur das Fixture mit erfundenen Namen).
+4. Sicherheits-Check: RLS auf `events`/`attendance`/`player_notes` (Notizen fremder Mannschaften nicht lesbar); View mit `security_invoker`; Import nur für Admins (Route und RLS); keine echten Personendaten im Repo (`git ls-files | grep -Ei '\.(xlsx|xls|csv)$'` leer).
 5. Befunde mit Schweregrad, AP, Datei und Fundstelle in die Übergabenotiz.
 
 **Akzeptanzkriterien:**
@@ -2219,8 +2309,9 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.3 | Anwesenheit am Handy erfassen | sonnet | ☐ | AP-2.2 | AP-2.6 | |
 | AP-2.4 | Auswertung und Leseansicht | sonnet | ☐ | AP-2.3 | AP-2.6 | |
 | AP-2.5 | Export nach Excel | sonnet | ☐ | AP-2.4 | AP-2.6 | |
-| AP-2.6 | Import Anwesenheitslisten | sonnet | ☐ | AP-2.1 | AP-2.2 – AP-2.5 | |
-| AP-2.rev | Review Phase 2 | opus | ☐ | AP-2.1 – AP-2.6 | – | |
+| AP-2.6 | Spielerlisten-Import (Admin, in der App) | sonnet | ☐ | AP-2.1, AP-2.5 | AP-2.7 | |
+| AP-2.7 | Spielerkarte, Notizen, Co-Trainer/Betreuer | sonnet | ☐ | AP-2.1 | AP-2.2 – AP-2.6 | |
+| AP-2.rev | Review Phase 2 | opus | ☐ | AP-2.1 – AP-2.7 | – | |
 | AP-2.doc | Doku Phase 2 | sonnet | ☐ | AP-2.rev | – | |
 | AP-3.1 | Datenmodell Anlagen, Plätze, Belegung | opus | ☐ | Phase 2 | – | |
 | AP-3.2 | Belegungslogik | sonnet | ☐ | AP-3.1 | AP-3.6 | |
@@ -2269,6 +2360,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | | AP-2.4 | | | |
 | | AP-2.5 | | | |
 | | AP-2.6 | | | |
+| | AP-2.7 | | | |
 | | Phase 2 Integration + Regression | | | |
 | | AP-2.rev | | | |
 | | AP-2.doc | | | |
