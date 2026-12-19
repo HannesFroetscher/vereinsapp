@@ -17,8 +17,8 @@ describe('applyTimeChange', () => {
   })
 
   it('ohne Endzeit bleibt ends_at leer', () => {
-    expect(applyTimeChange([{ id: 'a', starts_at: '2026-09-14T15:15:00.000Z' }], '10:00', '')).toEqual([
-      { id: 'a', starts_at: '2026-09-14T08:00:00.000Z', ends_at: null },
-    ])
+    expect(
+      applyTimeChange([{ id: 'a', starts_at: '2026-09-14T15:15:00.000Z' }], '10:00', ''),
+    ).toEqual([{ id: 'a', starts_at: '2026-09-14T08:00:00.000Z', ends_at: null }])
   })
 })

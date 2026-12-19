@@ -47,13 +47,25 @@ describe('generateSeries', () => {
 
   it('from nach to ergibt ein leeres Array', () => {
     expect(
-      generateSeries({ weekdays: [1], startTime: '17:00', endTime: '18:00', from: '2026-10-02', to: '2026-10-01' }),
+      generateSeries({
+        weekdays: [1],
+        startTime: '17:00',
+        endTime: '18:00',
+        from: '2026-10-02',
+        to: '2026-10-01',
+      }),
     ).toEqual([])
   })
 
   it('Ende vor oder gleich Beginn wirft einen Fehler', () => {
     expect(() =>
-      generateSeries({ weekdays: [1], startTime: '18:00', endTime: '18:00', from: '2026-10-01', to: '2026-10-31' }),
+      generateSeries({
+        weekdays: [1],
+        startTime: '18:00',
+        endTime: '18:00',
+        from: '2026-10-01',
+        to: '2026-10-31',
+      }),
     ).toThrow()
   })
 })

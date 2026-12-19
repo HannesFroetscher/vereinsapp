@@ -131,3 +131,12 @@ export function useSavePlayer(teamId: string) {
     },
   })
 }
+
+export function useSeason(seasonId: string | undefined) {
+  return useQuery({
+    queryKey: ['season', seasonId],
+    enabled: !!seasonId,
+    queryFn: async () =>
+      check(await supabase.from('seasons').select('*').eq('id', seasonId!).maybeSingle()),
+  })
+}

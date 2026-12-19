@@ -1,0 +1,177 @@
+import { useState, type FormEvent } from 'react'
+import { Button } from '../../components/ui/Button'
+import { ErrorText, Field, inputClass } from '../../components/ui/form'
+import { toUtcIso, toZoned, todayZoned } from '../../lib/zonedTime'
+import type { EventRow, EventValues, Scope } from './api'
+import { EVENT_TYPES, eventLabel, isGame, type EventType } from './eventLabels'
+
+export interface EventFormResult {
+  values: EventValues
+  scope: Scope
+  startTime: string
+  endTime: string
+}
+
+interface Props {
+  event?: EventRow
+  busy: boolean
+  error?: string
+  onSave: (r: EventFormResult) => void
+  onCancel: () => void
+}
+
+/** Einzeltermin anlegen oder bearbeiten; bei Serienterminen mit Auswahl des Umfangs. */
+export function EventForm({ event, busy, error, onSave, onCancel }: Props) {
+  const start = event ? toZoned(event.starts_at) : { date: todayZoned(), time: '17:00' }
+  const end = event?.ends_at ? toZoned(event.ends_at).time : event ? '' : '18:30'
+  const [type, setType] = useState<EventType>(event?.type ?? 'training')
+  const [date, setDate] = useState(start.date)
+  const [startTime, setStartTime] = useState(start.time)
+  const [endTime, setEndTime] = useState(end)
+  const [location, setLocation] = useState(event?.location ?? '')
+  const [opponent, setOpponent] = useState(event?.opponent ?? '')
+  const [home, setHome] = useState<'' | 'heim' | 'auswaerts'>(
+    event?.is_home == null ? '' : event.is_home ? 'heim' : 'auswaerts',
+  )
+  const [note, setNote] = useState(event?.note ?? '')
+  const [scope, setScope] = useState<Scope>('single')
+  const isSeries = !!event?.series_id
+  const timeError = endTime && endTime <= startTime ? 'Das Ende muss nach dem Beginn liegen.' : ''
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (timeError) return
+    const game = isGame(type)
+    onSave({
+      scope,
+      startTime,
+      endTime,
+      values: {
+        type,
+        starts_at: toUtcIso(date, startTime),
+        ends_at: endTime ? toUtcIso(date, endTime) : null,
+        location: location.trim() || null,
+        opponent: game ? opponent.trim() || null : null,
+        is_home: game && home ? home === 'heim' : null,
+        note: note.trim() || null,
+      },
+    })
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-3">
+      {isSeries && (
+        <fieldset className="rounded-lg bg-slate-50 p-3">
+          <legend className="sr-only">Umfang</legend>
+          <p className="mb-2 text-sm font-medium">Dieser Termin gehört zu einer Serie.</p>
+          <label className="flex min-h-11 items-center gap-2">
+            <input
+              type="radio"
+              name="scope"
+              checked={scope === 'single'}
+              onChange={() => setScope('single')}
+            />
+            Nur diesen Termin ändern
+          </label>
+          <label className="flex min-h-11 items-center gap-2">
+            <input
+              type="radio"
+              name="scope"
+              checked={scope === 'following'}
+              onChange={() => setScope('following')}
+            />
+            Diesen und alle folgenden ändern
+          </label>
+        </fieldset>
+      )}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Terminart">
+          <select
+            className={inputClass}
+            value={type}
+            onChange={(e) => setType(e.target.value as EventType)}
+          >
+            {EVENT_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {eventLabel[t]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label={scope === 'following' ? 'Datum (bleibt je Termin gleich)' : 'Datum'}>
+          <input
+            type="date"
+            required
+            disabled={scope === 'following'}
+            className={inputClass}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </Field>
+        <Field label="Beginn">
+          <input
+            type="time"
+            required
+            className={inputClass}
+            value={startTime}
+            onChange={(e) => setStartTime(e.target.value)}
+          />
+        </Field>
+        <Field label="Ende (optional)">
+          <input
+            type="time"
+            className={inputClass}
+            value={endTime}
+            onChange={(e) => setEndTime(e.target.value)}
+          />
+        </Field>
+        <Field label="Ort (optional)">
+          <input
+            className={inputClass}
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+          />
+        </Field>
+        {isGame(type) && (
+          <>
+            <Field label="Gegner">
+              <input
+                className={inputClass}
+                value={opponent}
+                onChange={(e) => setOpponent(e.target.value)}
+              />
+            </Field>
+            <Field label="Heim / Auswärts">
+              <select
+                className={inputClass}
+                value={home}
+                onChange={(e) => setHome(e.target.value as '' | 'heim' | 'auswaerts')}
+              >
+                <option value="">–</option>
+                <option value="heim">Heim</option>
+                <option value="auswaerts">Auswärts</option>
+              </select>
+            </Field>
+          </>
+        )}
+      </div>
+      <Field label="Notiz (optional)">
+        <textarea
+          className={inputClass}
+          rows={2}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </Field>
+      <ErrorText>{timeError || error}</ErrorText>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={busy || !!timeError}>
+          Speichern
+        </Button>
+        <Button variant="secondary" onClick={onCancel}>
+          Abbrechen
+        </Button>
+      </div>
+    </form>
+  )
+}
