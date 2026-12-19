@@ -26,6 +26,7 @@ vi.mock('./api', () => ({
   }),
   useCanEditTeam: () => mocks.canEdit,
   useSavePlayer: () => ({ isPending: false, error: null, mutate: vi.fn() }),
+  useDeletePlayer: () => ({ isPending: false, error: null, mutate: vi.fn() }),
 }))
 
 const routes = [{ path: '/mannschaften/:teamId', element: <TeamDetailPage /> }]

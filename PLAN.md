@@ -117,8 +117,8 @@ Ein Admin pflegt Trainer, Mannschaften, Feldeinteilung und Inhalte.
 - Keine Push-Benachrichtigungen, kein Chat, keine Nachrichtenfunktion.
 - Keine Spielerbewertungen, Leistungsdaten, Verletzungs- oder Gesundheitsdaten
   als eigene Funktion. Die freien Spielernotizen (AP-2.7) sind nur für die
-  Trainer der eigenen Mannschaft sichtbar; die Oberfläche weist darauf hin,
-  dort keine Gesundheitsdaten einzutragen.
+  Trainer der eigenen Mannschaft sichtbar (der ursprünglich geplante Hinweis
+  auf Gesundheitsdaten wurde auf Wunsch des Nutzers am 19.12.2026 entfernt).
 - Keine Mitglieder- oder Beitragsverwaltung, keine Zahlungen.
 - Kein automatischer Abgleich mit Verbands-Spielplänen (Spiele werden
   manuell oder per einmaligem Excel-Import erfasst).
@@ -2422,6 +2422,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-2.rev | Review-Bericht, lint/typecheck/Vitest/pgTAP | 0 kritisch, 1 mittel, 4 gering | Review-Agent |
 | 2026-12-19 | AP-2.fix1 | pgTAP 61, Vitest 67, Auswertung mit 2149 Einträgen | bestanden | Claude |
 | 2026-12-19 | AP-2.doc | Stichprobe Datei-Map (2 Zeilen) | bestanden | Claude |
+| 2026-12-19 | Nachbesserung Phase 2 (Nutzerwunsch) | Spieler löschen, Termine blättern, Gesundheitsdaten-Hinweis entfernt; Vitest 68, Playwright | bestanden | Claude |
 | | AP-3.1 | | | |
 | | AP-3.2 | | | |
 | | AP-3.3 | | | |

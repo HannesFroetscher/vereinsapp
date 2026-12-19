@@ -37,7 +37,7 @@ export function PlayerNotes({ playerId }: { playerId: string }) {
           onChange={(e) => setDraft(e.target.value)}
         />
         <p className="mt-1 text-xs text-slate-500">
-          Sichtbar nur für die Trainer dieser Mannschaft. Bitte keine Gesundheitsdaten eintragen.
+          Sichtbar nur für die Trainer dieser Mannschaft.
         </p>
         <ErrorText>{save.error?.message}</ErrorText>
         <Button

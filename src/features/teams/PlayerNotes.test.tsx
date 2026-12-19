@@ -49,9 +49,10 @@ describe('PlayerNotes', () => {
     expect(mocks.save).toHaveBeenCalledWith({ body: 'Guter Pass' }, expect.anything())
   })
 
-  it('nur eigene Notizen haben Bearbeiten/Löschen; Hinweis auf Gesundheitsdaten', () => {
+  it('nur eigene Notizen haben Bearbeiten/Löschen; Hinweis zur Sichtbarkeit', () => {
     renderAs()
     expect(screen.getAllByRole('button', { name: 'Bearbeiten' })).toHaveLength(1)
-    expect(screen.getByText(/keine Gesundheitsdaten/)).toBeInTheDocument()
+    expect(screen.getByText(/Sichtbar nur für die Trainer/)).toBeInTheDocument()
+    expect(screen.queryByText(/Gesundheitsdaten/)).toBeNull()
   })
 })

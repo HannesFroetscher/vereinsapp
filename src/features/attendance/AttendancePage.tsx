@@ -8,7 +8,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { formatDate, toZoned } from '../../lib/zonedTime'
 import { useCanEditTeam, usePlayers, useTeam, type Player } from '../teams/api'
 import { groupSquad } from '../teams/sortPlayers'
-import { useAttendance, useEvent, useSetAttendance } from './api'
+import { useAdjacentEvents, useAttendance, useEvent, useSetAttendance } from './api'
 import { EventBadge } from './EventBadge'
 import { eventLabel, type AttendanceStatus } from './eventLabels'
 import { AttendanceRow } from './AttendanceRow'
@@ -26,6 +26,7 @@ export function AttendancePage() {
   const attendance = useAttendance(eventId)
   const canEdit = useCanEditTeam(teamId)
   const setAttendance = useSetAttendance(eventId ?? '')
+  const adjacent = useAdjacentEvents(event.data)
 
   if (event.isLoading || team.isLoading || players.isLoading || attendance.isLoading)
     return <Spinner />
@@ -82,6 +83,26 @@ export function AttendancePage() {
           {ev.opponent ? ` · ${ev.is_home === false ? 'bei' : 'gegen'} ${ev.opponent}` : ''}
         </p>
       </header>
+      <nav aria-label="Termine blättern" className="mb-3 grid grid-cols-2 gap-2">
+        {adjacent.data?.prev ? (
+          <Link
+            to={`/anwesenheit/termin/${adjacent.data.prev.id}`}
+            className="flex min-h-11 items-center rounded-lg bg-white px-3 text-sm font-semibold text-primary ring-1 ring-slate-300 hover:bg-slate-50"
+          >
+            ← {formatDate(adjacent.data.prev.starts_at)}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {adjacent.data?.next && (
+          <Link
+            to={`/anwesenheit/termin/${adjacent.data.next.id}`}
+            className="flex min-h-11 items-center justify-end rounded-lg bg-white px-3 text-right text-sm font-semibold text-primary ring-1 ring-slate-300 hover:bg-slate-50"
+          >
+            {formatDate(adjacent.data.next.starts_at)} →
+          </Link>
+        )}
+      </nav>
 
       <div className="sticky top-0 z-10 -mx-4 mb-3 flex items-center justify-between gap-2 bg-slate-50/95 px-4 py-2 backdrop-blur md:static md:mx-0 md:px-0">
         <p className="text-lg font-semibold" aria-live="polite">

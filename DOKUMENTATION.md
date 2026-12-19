@@ -81,12 +81,14 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
   `/mannschaften/:teamId` mit Spielerliste. Hooks in `api.ts` (`useTeams`, `useMyTeamIds`,
   `useCanEditTeam`, `usePlayers`, `useSavePlayer` …).
 - **Kader und Spielerseite** (`src/features/teams/`): Kaderliste mit eigenem Bereich
-  „Co-Trainer & Betreuer“ (`groupSquad`), Formular mit Rolle; `/mannschaften/:teamId/spieler/:playerId`
+  „Co-Trainer & Betreuer“ (`groupSquad`), Formular mit Rolle; Personen lassen sich inaktiv setzen oder endgültig löschen (mit Rückfrage,
+  Anwesenheit und Notizen werden mitgelöscht); `/mannschaften/:teamId/spieler/:playerId`
   zeigt Stammdaten, Saisonwerte und – nur für Trainer der Mannschaft – die Notizen (`PlayerNotes`).
 - **Anwesenheit** (`src/features/attendance/`): `/anwesenheit` (alle Mannschaften, eigene zuerst),
   `/anwesenheit/:teamId` (Termine anstehend/vergangen; anlegen einzeln oder als Serie mit Start- und
   Enddatum; ✎ bearbeiten/löschen, bei Serien „nur diesen“ oder „diesen und alle folgenden“),
-  `/anwesenheit/termin/:eventId` (✓/E/U je Person, „Alle anwesend“, optimistisch gespeichert,
+  `/anwesenheit/termin/:eventId` (✓/E/U je Person, „Alle anwesend“, Blättern zum vorherigen/nächsten
+  Termin der Mannschaft, optimistisch gespeichert,
   Mutationen nacheinander), `/anwesenheit/:teamId/auswertung` (Tabelle und Matrix, Filter
   Alle/Training/Spiele, Excel-Export). Startseite: Karte „Heute“. Zeitrechnung ohne Zusatzbibliothek
   in `src/lib/zonedTime.ts` (Europe/Rome, Zeitumstellung getestet). Serien erzeugt

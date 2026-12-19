@@ -42,6 +42,9 @@ vi.mock('./api', () => ({
   }),
   useAttendance: () => ({ isLoading: false, data: { a: 'entschuldigt' } }),
   useSetAttendance: () => ({ isPending: false, isError: false, mutate: mocks.mutate }),
+  useAdjacentEvents: () => ({
+    data: { prev: null, next: { id: 'e2', type: 'training', starts_at: '2026-12-21T16:15:00Z' } },
+  }),
 }))
 
 const routes = [{ path: '/anwesenheit/termin/:eventId', element: <AttendancePage /> }]
@@ -73,5 +76,16 @@ describe('AttendancePage', () => {
     expect(screen.queryByRole('button', { name: 'Alle anwesend' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Birke X: anwesend' })).toBeDisabled()
     expect(screen.getByText('Co-Trainer & Betreuer')).toBeInTheDocument()
+  })
+})
+
+describe('AttendancePage – blättern', () => {
+  it('zeigt einen Link zum nächsten Termin, keinen zum vorherigen', () => {
+    mocks.canEdit = true
+    renderRoutes(routes, 'trainer', '/anwesenheit/termin/e1')
+    const nav = screen.getByRole('navigation', { name: 'Termine blättern' })
+    const links = nav.querySelectorAll('a')
+    expect(links).toHaveLength(1)
+    expect(links[0].getAttribute('href')).toBe('/anwesenheit/termin/e2')
   })
 })

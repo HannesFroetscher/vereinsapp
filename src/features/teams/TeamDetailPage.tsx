@@ -6,7 +6,15 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
-import { useCanEditTeam, usePlayers, useSavePlayer, useTeam, type Player } from './api'
+import { ErrorText } from '../../components/ui/form'
+import {
+  useCanEditTeam,
+  useDeletePlayer,
+  usePlayers,
+  useSavePlayer,
+  useTeam,
+  type Player,
+} from './api'
 import { PlayerForm } from './PlayerForm'
 import { groupSquad } from './sortPlayers'
 
@@ -21,6 +29,7 @@ export function TeamDetailPage() {
   const players = usePlayers(teamId)
   const canEdit = useCanEditTeam(teamId)
   const save = useSavePlayer(teamId ?? '')
+  const remove = useDeletePlayer(teamId ?? '')
   const [editing, setEditing] = useState<Player | 'new' | null>(null)
 
   if (team.isLoading || players.isLoading) return <Spinner />
@@ -97,6 +106,21 @@ export function TeamDetailPage() {
               >
                 {p.is_active ? 'Inaktiv setzen' : 'Aktivieren'}
               </Button>
+              <Button
+                variant="ghost"
+                className="text-red-700"
+                disabled={remove.isPending}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `${p.first_name} ${p.last_name} endgültig löschen? Anwesenheit und Notizen dieser Person werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.`,
+                    )
+                  )
+                    remove.mutate(p.id)
+                }}
+              >
+                Löschen
+              </Button>
             </div>
           )}
         </Card>
@@ -120,6 +144,11 @@ export function TeamDetailPage() {
         <p className="mb-3 text-sm text-slate-600">
           Nur lesen – du bist nicht Trainer dieser Mannschaft.
         </p>
+      )}
+      {remove.error && (
+        <div className="mb-3">
+          <ErrorText>Löschen fehlgeschlagen: {remove.error.message}</ErrorText>
+        </div>
       )}
       {editing === 'new' && (
         <Card className="mb-4">

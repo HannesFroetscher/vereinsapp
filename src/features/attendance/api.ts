@@ -48,12 +48,42 @@ export function useEvent(eventId: string | undefined) {
   })
 }
 
+/** Vorheriger und nächster Termin derselben Mannschaft (für die Blätter-Knöpfe). */
+export function useAdjacentEvents(event: EventRow | null | undefined) {
+  return useQuery({
+    queryKey: ['adjacent-events', event?.id, event?.starts_at],
+    enabled: !!event,
+    queryFn: async () => {
+      const [prev, next] = await Promise.all([
+        supabase
+          .from('events')
+          .select('id, type, starts_at')
+          .eq('team_id', event!.team_id)
+          .lt('starts_at', event!.starts_at)
+          .order('starts_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from('events')
+          .select('id, type, starts_at')
+          .eq('team_id', event!.team_id)
+          .gt('starts_at', event!.starts_at)
+          .order('starts_at')
+          .limit(1)
+          .maybeSingle(),
+      ])
+      return { prev: check(prev), next: check(next) }
+    },
+  })
+}
+
 function useInvalidateEvents() {
   const qc = useQueryClient()
   return () => {
     void qc.invalidateQueries({ queryKey: ['events'] })
     void qc.invalidateQueries({ queryKey: ['event'] })
     void qc.invalidateQueries({ queryKey: ['today-events'] })
+    void qc.invalidateQueries({ queryKey: ['adjacent-events'] })
     void qc.invalidateQueries({ queryKey: ['team-stats'] })
     void qc.invalidateQueries({ queryKey: ['matrix'] })
   }

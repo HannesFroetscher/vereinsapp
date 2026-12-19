@@ -138,6 +138,22 @@ export function useSavePlayer(teamId: string) {
   })
 }
 
+/** Löscht eine Person samt Anwesenheit und Notizen (kaskadiert in der Datenbank). */
+export function useDeletePlayer(teamId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (playerId: string) => {
+      check(await supabase.from('players').delete().eq('id', playerId))
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['players', teamId] })
+      void qc.invalidateQueries({ queryKey: ['player-counts'] })
+      void qc.invalidateQueries({ queryKey: ['matrix'] })
+      void qc.invalidateQueries({ queryKey: ['attendance'] })
+    },
+  })
+}
+
 export function useSeason(seasonId: string | undefined) {
   return useQuery({
     queryKey: ['season', seasonId],
