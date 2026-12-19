@@ -86,6 +86,8 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/tests/003_player_notes_rls.test.sql` | pgTAP-Tests Spielernotizen (nur eigene Mannschaft) | 11 Tests | – |
 | `supabase/migrations/20261219210000_events_protect.sql` | Termin-Metadaten schützen, kein Mannschaftswechsel | `protect_event_update()` | Termine-Migration |
 | `supabase/tests/004_events_protect.test.sql` | pgTAP-Tests dazu | 3 Tests | – |
+| `supabase/migrations/20261219220000_explicit_grants.sql` | Explizite Tabellenrechte für authenticated/service_role (+ Default-Privileges) | – | alle Tabellen |
+| `supabase/tests/006_grants.test.sql` | pgTAP-Tests der Tabellenrechte | 3 Tests | – |
 | `.github/workflows/first-admin.yml` | Manuell: Person einladen und zum Admin machen (erster Admin) | Eingaben `email`, `full_name` | Secret `SUPABASE_ACCESS_TOKEN` |
 | `src/config/club.ts` | Vereinsname, Kurzname, App-Titel, Logo-Pfad | `club` | – |
 

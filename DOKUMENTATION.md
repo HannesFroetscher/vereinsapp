@@ -115,6 +115,9 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
 - Oberfläche nur Deutsch; Termine in `Europe/Rome`.
 - Datenbankänderungen nur als Migration (`npx supabase migration new <name>`), nie im Dashboard.
   Jede Rechte-Regel bekommt einen pgTAP-Test in `supabase/tests/`.
+- Tabellenrechte für die Data API werden explizit vergeben (Migration `20261219220000_explicit_grants.sql`,
+  plus Default-Privileges für künftige Tabellen). Neue Supabase-Projekte vergeben sie nicht mehr
+  automatisch; ohne sie antwortet die API mit „permission denied“.
 - Nach Migrationen `npm run db:types` ausführen und `src/lib/database.types.ts` committen.
 - Datenschutz: Echte Vereinsdaten nur im Ordner `data/` (ignoriert), nie committen. Kein
   Service-/Secret-Key im Frontend oder in `.env`-Dateien (CI prüft das).
