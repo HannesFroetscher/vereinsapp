@@ -2357,7 +2357,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-1.6 | Vitest 21, Function per HTTP (401/403/400/200), supabase-js invoke, RLS team_trainers | bestanden | Claude |
 | 2026-12-19 | AP-1.7 | CI auf GitHub (check + database) | bestanden | GitHub Actions |
 | 2026-12-19 | AP-1.8 | Vitest 30 Tests, lint, typecheck, build | bestanden (Browser-Klickpfade nach Deployment) | Claude |
-| | Phase 1 Integration + Regression | | | |
+| 2026-12-19 | Phase 1 Integration + Regression | Playwright lokal: Weiterleitung ohne Login, Login-Fehler, Admin-Seiten, Spieler anlegen, Abmelden, Passwort vergessen | bestanden (lokal; Produktion erst nach Admin-Login durch Nutzer) | Claude |
 | 2026-12-19 | AP-1.rev | Review-Bericht, lint/typecheck/test/build | 0 kritisch, 4 mittel, 8 gering | Review-Agent |
 | 2026-12-19 | AP-1.fix1 | pgTAP 25, Vitest 30, Function lokal 401/403/200 | bestanden | Claude |
 | 2026-12-19 | AP-1.doc | Stichprobe Datei-Map | bestanden | Claude |
@@ -2368,7 +2368,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-2.5 | Vitest exportXlsx 4; Download per Playwright, Datei mit openpyxl gelesen; Build-Chunks geprüft | bestanden | Claude |
 | 2026-12-19 | AP-2.6 | Vitest Parser 7, planImport 2; Playwright-Klickpfad Admin/Trainer; DB-Prüfung C/VC | bestanden | Claude |
 | 2026-12-19 | AP-2.7 | Vitest groupSquad, PlayerNotes 2; Playwright-Klickpfad 390 px | bestanden | Claude |
-| | Phase 2 Integration + Regression | | | |
+| 2026-12-19 | Phase 2 Integration + Regression | db reset; pgTAP 58; Vitest 67; lint, typecheck, build; Playwright: Anwesenheit (Reload-Stand), Serie anlegen/„alle folgenden“ löschen, Leseansicht U13, Auswertung/Matrix, Excel-Download, Admin-Import inkl. Dubletten, Notizen, Co-Trainer/Betreuer; Phase-1-Regression | bestanden | Claude |
 | | AP-2.rev | | | |
 | | AP-2.doc | | | |
 | | AP-3.1 | | | |
