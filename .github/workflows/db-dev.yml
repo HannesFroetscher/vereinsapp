@@ -25,7 +25,7 @@ jobs:
         with:
           version: latest
       - run: supabase link --project-ref "$PROJECT_REF"
-      - run: supabase db push --remote --include-all
-      - run: supabase functions deploy
+      - run: supabase db push --remote --include-all --yes
+      - run: supabase functions deploy --yes
       - name: Auth-Einstellungen
         run: scripts/ci/set-auth-config.sh "$PROJECT_REF" "http://localhost:5173/passwort-setzen" "http://localhost:5173/**,https://*.vereinsapp.pages.dev/**"

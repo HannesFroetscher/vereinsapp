@@ -33,9 +33,9 @@ jobs:
           version: latest
       - run: supabase link --project-ref "$PROJECT_REF"
       - name: Migrationen einspielen
-        run: supabase db push --remote --include-all
+        run: supabase db push --remote --include-all --yes
       - name: Edge Functions veröffentlichen
-        run: supabase functions deploy
+        run: supabase functions deploy --yes
       - name: Auth-Einstellungen (Site-URL, Redirects, keine Selbstregistrierung)
         # Site-URL zeigt auf /passwort-setzen, damit Einladungen aus dem Dashboard dort landen.
         run: scripts/ci/set-auth-config.sh "$PROJECT_REF" "$SITE_URL/passwort-setzen" "$SITE_URL/**,https://*.vereinsapp.pages.dev/**"
