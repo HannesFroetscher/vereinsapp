@@ -1,0 +1,2123 @@
+# Projektplan: Vereinsapp – Version 1 (Trainer-App)
+
+_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19_
+
+## 0. Anweisungen für den ausführenden Agenten
+
+Du arbeitest nach diesem Plan. Er ist die einzige Wahrheitsquelle – du hast
+keinen Zugriff auf das Gespräch, in dem er entstand. Halte dich an diese Regeln:
+
+**Rollen und Modelle:**
+A. Wird die Abarbeitung von einem Orchestrator koordiniert (Opus), gilt:
+   Der Orchestrator delegiert APs an Subagenten und implementiert NIEMALS
+   selbst. Er gibt jedem Subagenten nur dessen AP-Text plus die Abschnitte
+   0–4 dieses Plans als Kontext, prüft jede Rückmeldung gegen die
+   Akzeptanzkriterien des APs, bevor er abhängige APs freigibt, und pflegt
+   die Statustabelle.
+B. Jedes AP nennt sein Ausführungsmodell (**Modell:** sonnet | opus).
+   Subagenten mit genau diesem Modell starten – Sonnet für klar
+   vorgezeichnete Umsetzung, Opus wo Urteilsvermögen gefragt ist.
+C. Unabhängige APs derselben Phase (keine gemeinsamen Abhängigkeiten,
+   disjunkte Dateien) dürfen parallel bearbeitet werden – in Claude Code
+   idealerweise in getrennten Git-Worktrees mit je eigenem Branch.
+   APs, die dieselben Dateien ändern, nie parallel ausführen. Die Spalte
+   „Parallel mit" in Abschnitt 8 nennt erlaubte Kombinationen.
+
+**Arbeitsweise:**
+1. Bearbeite genau EIN Arbeitspaket (AP) pro Auftrag, sofern nicht anders beauftragt.
+2. Prüfe vor Beginn die Abhängigkeiten deines APs in der Statustabelle
+   (Abschnitt 8). Sind sie nicht ☑, brich ab und melde das.
+3. Setze deinen AP-Status auf ◐ (in Arbeit), bevor du beginnst.
+4. Bleibe strikt im Scope des APs. Fällt dir Verbesserungspotenzial außerhalb
+   auf, notiere es in der Übergabenotiz – setze es nicht um.
+5. Beachte die Nicht-Ziele (Abschnitt 2) und Constraints (Abschnitt 3).
+6. APs mit dem Vermerk **Nutzer-Schritt** enthalten Handgriffe, die nur der
+   Projektinhaber (Hannes) erledigen kann (Konten anlegen, Schlüssel
+   hinterlegen). Bereite alles vor, liste die Handgriffe als nummerierte
+   Anleitung in der Übergabenotiz auf und setze den Status auf ✗ mit der
+   Notiz „wartet auf Nutzer", bis die Schritte bestätigt sind. Erfinde nie
+   Zugangsdaten oder Schlüssel.
+
+**Tests (Pflicht, ein AP ohne bestandene Tests ist nicht fertig):**
+7. Nach Abschluss: alle Akzeptanzkriterien einzeln nachweisen + die im AP
+   definierten Tests durchführen. Immer zusätzlich: `npm run lint`,
+   `npm run typecheck`, `npm test` und `npm run build` laufen fehlerfrei
+   (sobald AP-1.1 diese Skripte angelegt hat). Bei APs mit Datenbank-
+   änderungen zusätzlich `npx supabase test db` (siehe Abschnitt 3,
+   Testumgebung).
+8. Sieht das AP TDD vor: Tests zuerst schreiben, Fehlschlag bestätigen,
+   rote Tests committen, dann implementieren bis grün. **Tests niemals
+   abändern, damit sie bestehen.** Hältst du einen Test für inhaltlich
+   falsch, dokumentiere das in der Übergabenotiz und stoppe – die
+   Entscheidung liegt beim Nutzer/Orchestrator.
+9. Ergebnis ins Testprotokoll (Abschnitt 9) eintragen.
+10. Erst dann Status auf ☑. Bei Fehlschlag: Status ✗ (blockiert), Ursache in
+    die Übergabenotiz, nicht mit abhängigen APs weitermachen.
+11. Nach dem letzten Implementierungs-AP einer Phase zusätzlich:
+    Integrationstest der Phase + Regressionscheck aller vorherigen Phasen
+    (deren „lauffähiger Endzustand" muss weiterhin funktionieren).
+    Eintrag ins Testprotokoll.
+12. Danach folgt das Review-AP (`AP-<N>.rev`): Es wird von einem frischen
+    Agenten ausgeführt, der KEINES der APs dieser Phase implementiert hat.
+    Der Review-Agent arbeitet ausschließlich lesend und verändert keine
+    Datei. Kritische Befunde führen zu Korrektur-APs (siehe Regel 17);
+    die Phase ist erst danach abgeschlossen.
+
+**Übergabe:**
+13. Fülle die Übergabenotiz deines APs aus: was geändert wurde, getroffene
+    Entscheidungen, was für Folge-APs relevant ist.
+14. Hat dein AP Dateien angelegt, verschoben oder wesentlich geändert:
+    aktualisiere deren Zeilen in `reference_file_map.md` (Datei | Zweck |
+    wichtige Funktionen | Abhängigkeiten). Die umfassende Projekt-
+    dokumentation (`DOKUMENTATION.md`) wird im Dokumentations-AP am
+    Phasenende (`AP-<N>.doc`) nachgezogen.
+15. Aktualisiere „Letzte Aktualisierung" im Dateikopf.
+16. Git: mindestens ein Commit mit AP-ID im Text, z. B.
+    `AP-1.2: Supabase-Client eingerichtet`. Arbeite auf dem Phasen-Branch
+    `phase-<N>-<kurzname>` (z. B. `phase-1-fundament`); existiert er nicht,
+    lege ihn vom Hauptbranch `main` an. Nach jedem abgeschlossenen AP den
+    Phasen-Branch pushen (`git push -u origin <branch>`). Phasen-Branches
+    erst nach bestandenem Integrationstest UND Review in `main` mergen,
+    danach `main` pushen. Ein Push auf `main` löst das Deployment aus.
+
+**Umplanung:**
+17. Zeigt sich während der Ausführung, dass der Plan nicht trägt (Review-
+    Befunde, blockierte APs, falsche Annahmen), werden Korrektur-APs mit
+    fortlaufender Nummer ergänzt (`AP-<N>.fix1`, …) und in Statustabelle
+    und Testprotokoll aufgenommen. Bestehende APs und Übergabenotizen
+    werden nie gelöscht, nur ergänzt – der Plan bleibt nachvollziehbare
+    Historie.
+
+**Datenschutz (gilt für jedes AP):**
+18. Die App verarbeitet Namen und Geburtsdaten minderjähriger Spieler.
+    Echte Personendaten (Excel-Dateien des Vereins, Exporte, Dumps) werden
+    **niemals** committet. Sie liegen nur lokal im Ordner `data/`, der in
+    `.gitignore` steht. Testdaten und `supabase/seed.sql` enthalten
+    ausschließlich erfundene Namen.
+19. Geheimnisse (Supabase Service-Role-Key, Datenbank-Passwort) gehören nie
+    ins Repository und nie in Frontend-Code. Im Frontend ist nur der
+    öffentliche Anon-Key erlaubt. Die Zugriffsregeln werden immer in der
+    Datenbank (Row Level Security) durchgesetzt, nie nur in der Oberfläche.
+
+## 1. Projektziel
+
+Eine Progressive Web App für die Trainer des Fußballvereins, die am
+Smartphone (auf dem Homescreen installierbar) und im PC-Browser läuft.
+Angemeldete Trainer können (1) die Anwesenheit ihrer eigenen Mannschaft
+erfassen und die aller anderen Mannschaften lesen, (2) die Feldeinteilung
+der Anlagen Mortin und Moos einsehen, (3) die Trainingsphilosophie des
+Vereins lesen und (4) Trainingsübungen nach Kategorien durchsuchen.
+Ein Admin pflegt Trainer, Mannschaften, Feldeinteilung und Inhalte.
+
+## 2. Nicht-Ziele
+
+- Kein Zugang für Spieler, Eltern, Vorstand oder Öffentlichkeit (das
+  Rollenmodell muss aber später um Rollen erweiterbar sein).
+- Keine native App und keine Veröffentlichung in App Store / Play Store.
+- Keine Push-Benachrichtigungen, kein Chat, keine Nachrichtenfunktion.
+- Keine Spielerbewertungen, Leistungsdaten, Verletzungs- oder Gesundheitsdaten.
+- Keine Mitglieder- oder Beitragsverwaltung, keine Zahlungen.
+- Kein automatischer Abgleich mit Verbands-Spielplänen (Spiele werden
+  manuell oder per einmaligem Excel-Import erfasst).
+- Keine Trainingsplanung (Zusammenstellen von Übungen zu Einheiten) –
+  kommt in einer späteren Version.
+- Keine Busreservierung und keine Patenschafts-Verwaltung (stehen in der
+  Excel-Planung des Vereins, sind aber nicht Teil von Version 1).
+- Keine Selbstregistrierung: Konten entstehen nur per Einladung durch einen Admin.
+- Keine Mehrsprachigkeit: Oberfläche nur auf Deutsch.
+
+## 3. Kontext & Constraints
+
+- **Verein & Fachbegriffe:** Fußballverein in Südtirol mit zwei Anlagen:
+  *Mortin* (Plätze „Rasen Nord", „Rasen Süd", „KR Nord", „KR Süd";
+  KR = Kunstrasen) und *Moos* (Plätze „Naturrasen", „Kunstrasen").
+  Kabinen sind nummeriert (1, 2, 3 …). Mannschaften laut aktueller Planung
+  u. a.: Bambini, KG, U6, U7, U8, U9, U9/U10, U10, U11, U12 blau, U12 weiß,
+  U13, B-Jugend, A-Jugend, Junioren, Erste M., Reserve, Altherren. Die
+  Liste wird vom Admin in der App gepflegt, nicht im Code fest verdrahtet.
+- **Bisherige Arbeitsweise (Excel, liegt NICHT im Repo):**
+  - *Anwesenheitsliste*: eine Tabelle pro Mannschaft. Spalte A Name, Spalte B
+    Geburtsdatum, ab Spalte C eine Spalte pro Termin (Zeile 1 Datum, Zeile 2
+    Terminart: `T` Training, `MS` Meisterschaft, `FS` Freundschaftsspiel,
+    `TN` Turnier, `HAT` Hallentraining). Zellwerte je Spieler: `1` anwesend,
+    `E` entschuldigt abwesend, `U` unentschuldigt abwesend, leer = kein
+    Eintrag. Kapitän `C`, Vizekapitän `VC`. Auswertung: Anzahl anwesend,
+    Prozent, Anzahl unentschuldigt.
+  - *Gesamtplan (Feldeinteilung)*: pro Wochentag ein Raster in
+    30-Minuten-Schritten von 15:00 bis 21:00, Zeilen = Plätze, Zellen =
+    Mannschaft + Kabinennummer. Es gibt einen Standard-Wochenplan und einen
+    tagesgenauen Plan mit Abweichungen (Heimspiele, Turniere, Sonstiges).
+  - *Meisterschaftsspiele*: Spalten = Mannschaften, Zeilen = Datum, Zelle
+    z. B. `15.00 in St. Martin VS Terlan`.
+- **Zeitzone:** Alle Termine in `Europe/Rome`. In der DB als `timestamptz`
+  bzw. `date` + `time` speichern; Anzeige immer in `Europe/Rome`.
+- **Umgebung:**
+  - Frontend: Node.js 22 LTS, npm, Vite 6, React 19, TypeScript 5 (strict),
+    React Router 7 (Library-Modus, `createBrowserRouter`), TanStack Query 5,
+    Tailwind CSS 4, `vite-plugin-pwa` (Workbox), `@supabase/supabase-js` 2.
+    Versionen beim Anlegen auf die jeweils aktuelle stabile Version setzen
+    und in `package.json` fixieren (kein `^` bei Hauptabhängigkeiten
+    nötig, aber `package-lock.json` immer committen).
+  - Backend: Supabase (gehostet, Region Frankfurt `eu-central-1`, Gratis-Stufe):
+    PostgreSQL, Supabase Auth, Supabase Storage, Edge Functions (Deno).
+    Datenbankänderungen ausschließlich als Migrationen in
+    `supabase/migrations/` (Supabase CLI, `npx supabase migration new <name>`).
+    Nie Schema-Änderungen per Hand im Dashboard.
+  - Hosting Frontend: Cloudflare Pages (Gratis-Stufe), Build aus `main`
+    über eine GitHub Action. (GitHub Pages scheidet aus: für private
+    Repositories ist es nur mit kostenpflichtigem GitHub-Plan verfügbar.)
+- **Harte Grenzen:**
+  - Mobile first: jede Ansicht muss ab 360 px Breite ohne horizontales
+    Scrollen bedienbar sein (Ausnahme: das Feldeinteilungs-Raster darf
+    horizontal scrollen). Touch-Ziele mindestens 44 × 44 px.
+  - Kein eigener Backend-Server. Logik, die Rechte braucht, steckt in
+    Postgres (RLS, Funktionen) oder in Supabase Edge Functions.
+  - Kein CSS-Framework außer Tailwind, keine UI-Komponentenbibliothek mit
+    eigenem Design-System (Headless-Helfer wie `@headlessui/react` erlaubt).
+  - Datenschutz-Regeln 18 und 19 aus Abschnitt 0.
+- **Testumgebung:**
+  - Frontend-Unit- und Komponententests: Vitest + `@testing-library/react`
+    + `jsdom` (`npm test`).
+  - Datenbank-Tests (RLS, Funktionen): pgTAP über `npx supabase test db`
+    gegen die lokale Supabase-Instanz (`npx supabase start`, benötigt
+    Docker). Ist in der Ausführungsumgebung kein Docker verfügbar, das in
+    der Übergabenotiz vermerken und die Tests gegen das Supabase-Projekt
+    `vereinsapp-dev` ausführen (`npx supabase link` auf dieses Projekt,
+    dann `npx supabase db push` und `npx supabase test db --linked`).
+    Niemals Tests gegen das Produktivprojekt `vereinsapp` ausführen.
+  - Manuelle Klickpfade: im lokalen Dev-Server (`npm run dev`) mit
+    Browser-Breite 390 px (Handy) und 1280 px (PC); Browser-Konsole muss
+    frei von Errors sein.
+- **Git-Strategie:** Hauptbranch `main` (geschützt durch Konvention: nur
+  Merges fertiger Phasen). Branch pro Phase `phase-<N>-<kurzname>`.
+  Commit pro AP mit AP-ID. Push nach jedem AP.
+- **Remote-Repository:** https://github.com/HannesFroetscher/vereinsapp
+  (privat, bereits angelegt, enthält `README.md` und diese `PLAN.md`).
+
+## 4. Architekturentscheidungen
+
+| Entscheidung | Begründung | Verworfene Alternative |
+|---|---|---|
+| PWA statt nativer App | Ein Code für Handy und PC, keine Store-Freigaben, Updates sofort für alle | React Native / Flutter: doppelter Aufwand für Stores, für Listen und Tabellen kein Mehrwert |
+| Supabase (Postgres) als Backend | Datenbank, Login, Dateiablage aus einer Hand; Daten in der EU; Rechte per Row Level Security direkt in der DB; Gratis-Stufe reicht | Firebase: dokumentenbasiert, passt schlecht zu tabellarischen Daten; PHP/MySQL auf Webspace: Login/Rechte selbst bauen |
+| Rechte über RLS mit Hilfsfunktionen `public.is_admin()` und `public.is_trainer_of(team_id)` | Eine zentrale Stelle für die Regel „eigene Mannschaft schreiben, alle lesen", testbar mit pgTAP | Rechteprüfung nur im Frontend: unsicher |
+| Rollen in Tabelle `profiles.role` (`'trainer'`, `'admin'`) als Postgres-Enum `app_role` | Einfach, später um `'spieler'`, `'eltern'`, `'vorstand'` erweiterbar | Supabase Custom Claims im JWT: komplexer, Rollenwechsel erst nach Token-Refresh wirksam |
+| Login E-Mail + Passwort, nur per Einladung (Signup im Supabase-Projekt deaktiviert); Einladungen über Edge Function `invite-trainer` | Nur Vereinstrainer erhalten Zugriff; Admin braucht kein Dashboard-Wissen | Magic-Link-only: unpraktisch am Platz bei schlechtem Empfang; offene Registrierung: unsicher |
+| Feldeinteilung = Standard-Wochenplan (`field_slots`) + tagesgenaue Ausnahmen (`field_exceptions`) + Heimspiele aus `events` mit `field_id` | Entspricht der bisherigen Excel-Logik; Spiele werden nur einmal gepflegt | Ein Eintrag pro Tag und Platz: unpflegbar, jede Woche neu |
+| Belegung eines Tages wird im Frontend aus den drei Quellen berechnet (reine Funktion `computeOccupancy` in `src/features/fields/occupancy.ts`) | Gut testbar (Vitest), keine komplexe DB-Logik | Postgres-View: schwer testbar, Zeitzonen-Fallen |
+| Termine (`events`) gehören zu genau einer Mannschaft; wiederkehrende Trainings werden als einzelne Termine erzeugt (Generator im Frontend) | Anwesenheit hängt immer an einem konkreten Termin; Absagen = einzelnen Termin löschen | Wiederholungsregeln (RRULE) in der DB: Ausnahmen kompliziert |
+| Inhalte (Philosophie, Übungsbeschreibungen) als Markdown in der DB, gerendert mit `react-markdown` | Admin kann ohne Entwickler pflegen; sicher (kein rohes HTML, `skipHtml`) | Inhalte als Dateien im Repo: jede Änderung braucht einen Entwickler |
+| Server-State mit TanStack Query, kein globaler Store | Caching, Neuladen, Offline-Persistenz (Phase 5) eingebaut | Redux/Zustand: unnötig für diese Größe |
+| Hosting Cloudflare Pages | Gratis auch für private Repos, EU-Edge, SPA-Fallback automatisch | GitHub Pages: privat nur kostenpflichtig; Vercel/Netlify: ebenfalls möglich, kein Vorteil |
+| Ordnerstruktur nach Features: `src/features/<feature>/` | Neue Module (später z. B. Spieler-Zugang) fügen sich ohne Umbau ein | Ordner nach Typ (`components/`, `hooks/`): wird bei vielen Modulen unübersichtlich |
+
+## 5. Risiken & Rollback
+
+| Risiko | Wahrscheinlichkeit | Auswirkung | Gegenmaßnahme / Rollback |
+|---|---|---|---|
+| RLS-Lücke: Trainer kann fremde Anwesenheit ändern oder Nicht-Angemeldete lesen Daten | mittel | hoch (Kinderdaten) | pgTAP-Tests für jede Policy (Pflicht in AP-1.3, 2.1, 3.1, 4.1); Review-APs prüfen RLS explizit |
+| Gratis-Projekt wird nach 7 Tagen Inaktivität pausiert (z. B. Sommerpause) | hoch | mittel (App offline bis Reaktivierung) | In DOKUMENTATION.md Abschnitt 7 beschreiben, wie man reaktiviert; Upgrade auf Pro (ca. 25 USD/Monat) als Option |
+| Datenverlust in Produktion | gering | hoch | Gratis-Stufe hat keine Backups: AP-1.7 richtet eine wöchentliche GitHub Action ein, die einen `pg_dump` als verschlüsseltes Artefakt ablegt (siehe AP-1.7); vor jeder Migration in Produktion manueller Dump |
+| Fehlerhafte Migration in Produktion | mittel | hoch | Migrationen erst lokal/dev testen; Produktion nur über `supabase db push` aus der CI nach Merge in `main`; Rollback per neuer Gegen-Migration + Dump |
+| Excel-Import liest unordentliche Tabellen falsch | hoch | mittel | Import-Skripte haben einen Trockenlauf (`--dry-run`), der eine Vorschau ausgibt; Import nur in leere Saison |
+| Echte Personendaten landen versehentlich im Repo | mittel | hoch | `data/` und `*.xlsx` in `.gitignore`; Review-APs prüfen `git ls-files` auf `.xlsx`/`.csv` |
+| Inhalte (Philosophie, Übungen) kommen später als geplant | hoch | gering | Phase 4 baut Struktur mit Beispieldaten; Import-AP 4.6 ist bis zur Lieferung blockiert, alles andere läuft |
+
+**Generelle Rollback-Strategie:** Git-Branch pro Phase; `main` enthält nur
+geprüfte Phasen. Frontend-Rollback: in Cloudflare Pages die vorherige
+Bereitstellung aktivieren. Datenbank-Rollback: Gegen-Migration schreiben
+oder letzten Dump einspielen.
+
+## 6. Phasenübersicht
+
+Jede Phase endet mit `AP-<N>.rev` (unabhängiges Review) und `AP-<N>.doc` (Dokumentation) – in dieser Reihenfolge nach den Implementierungs-APs.
+
+| Phase | Ziel | Lauffähiger Endzustand | APs |
+|---|---|---|---|
+| 1 | Fundament | Eingeladene Trainer melden sich an, sehen ihre Mannschaft(en) und pflegen deren Spielerliste; Admin lädt Trainer ein und verwaltet Mannschaften; App ist online und installierbar | AP-1.1 … AP-1.8, AP-1.rev, AP-1.doc |
+| 2 | Anwesenheit | Trainer legen Termine an, erfassen Anwesenheit am Handy, sehen Auswertungen; andere Mannschaften nur lesend; Export und Import aus Excel | AP-2.1 … AP-2.6, AP-2.rev, AP-2.doc |
+| 3 | Feldeinteilung | Wochenplan je Anlage mit Ausnahmen und Heimspielen sichtbar; Admin pflegt Plan mit Kollisionswarnung; Trainer sehen „meine Trainingszeiten" | AP-3.1 … AP-3.6, AP-3.rev, AP-3.doc |
+| 4 | Trainingsphilosophie & -inhalte | Philosophie lesbar; Übungen nach Kategorien mit Suche, Filter, Medien und Favoriten; Admin pflegt Inhalte | AP-4.1 … AP-4.6, AP-4.rev, AP-4.doc |
+| 5 | Feinschliff & Einführung | Offline-Lesen, Installationshinweise, Datenschutzseite, Pilottest-Checkliste abgearbeitet | AP-5.1 … AP-5.4, AP-5.rev, AP-5.doc |
+
+## 7. Arbeitspakete
+
+### Phase 1: Fundament
+
+Branch: `phase-1-fundament`
+
+### AP-1.1: Projektgerüst und Werkzeuge
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** keine
+
+**Ziel & Kontext:**
+Das Repository https://github.com/HannesFroetscher/vereinsapp enthält bisher
+nur `README.md` und `PLAN.md`. Dieses AP legt das lauffähige Frontend-Gerüst
+mit allen Werkzeugen an, auf dem alle weiteren APs aufbauen. Noch keine
+Fachlogik, kein Supabase.
+
+**Betroffene Dateien:**
+- `package.json`, `package-lock.json` (neu)
+- `vite.config.ts`, `tsconfig.json`, `tsconfig.node.json` (neu)
+- `index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css` (neu)
+- `eslint.config.js`, `.prettierrc` (neu)
+- `vitest.config.ts`, `src/test/setup.ts`, `src/App.test.tsx` (neu)
+- `.gitignore`, `.nvmrc`, `.editorconfig` (neu)
+- `README.md` (ändern)
+- `reference_file_map.md` (neu)
+
+**Vorgehen:**
+1. Branch `phase-1-fundament` von `main` anlegen.
+2. Vite-Projekt mit Template `react-ts` im Repo-Root erzeugen (vorhandene
+   `README.md` und `PLAN.md` nicht überschreiben).
+3. Tailwind CSS 4 über `@tailwindcss/vite` einbinden; `src/index.css`
+   enthält `@import "tailwindcss";`.
+4. ESLint (Flat Config, `typescript-eslint`, `eslint-plugin-react-hooks`)
+   und Prettier einrichten.
+5. Vitest mit `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`
+   einrichten; `src/test/setup.ts` importiert `@testing-library/jest-dom/vitest`.
+6. npm-Skripte: `dev`, `build` (`tsc -b && vite build`), `preview`, `lint`,
+   `typecheck` (`tsc -b --noEmit`), `test` (`vitest run`), `test:watch`,
+   `format`.
+7. `.gitignore`: Node-Standard plus `.env`, `.env.*` (außer `.env.example`),
+   `data/`, `*.xlsx`, `*.xls`, `*.csv`, `supabase/.temp/`, `dist/`.
+8. `.nvmrc` mit `22`.
+9. `src/App.tsx` zeigt vorerst eine Überschrift „Vereinsapp" in `<h1>`.
+10. Test `src/App.test.tsx`: rendert `<App />` und erwartet die Überschrift.
+11. `README.md`: Kurzbeschreibung, Voraussetzungen (Node 22), Befehle.
+12. `reference_file_map.md` nach folgendem Format anlegen und alle neuen
+    Dateien eintragen:
+    `| Datei | Zweck | Wichtige Funktionen/Inhalte | Hängt ab von |`.
+    Generierte Ordner (`node_modules/`, `dist/`) als eine Sammelzeile.
+
+**Akzeptanzkriterien:**
+- [ ] `npm ci && npm run lint && npm run typecheck && npm test && npm run build` laufen ohne Fehler.
+- [ ] `npm run dev` zeigt im Browser „Vereinsapp"; Konsole ohne Errors.
+- [ ] Eine Tailwind-Klasse (z. B. `text-2xl` an der Überschrift) wirkt sichtbar.
+- [ ] `git check-ignore data/test.xlsx .env` meldet beide Pfade als ignoriert.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Smoke-Test: `npm run build` erzeugt `dist/index.html`.
+- Vitest: `src/App.test.tsx` grün.
+
+**Übergabenotiz:**
+
+---
+
+### AP-1.2: Supabase-Projekte und Client-Anbindung (Nutzer-Schritt)
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-1.1
+
+**Ziel & Kontext:**
+Die App nutzt Supabase. Es braucht zwei gehostete Projekte – `vereinsapp`
+(Produktion) und `vereinsapp-dev` (Entwicklung/Tests) – beide in Region
+Frankfurt, sowie die lokale Supabase-CLI-Konfiguration im Repo und einen
+typisierten Client im Frontend. Konten anlegen kann nur der Nutzer.
+
+**Betroffene Dateien:**
+- `supabase/config.toml` (neu, via `npx supabase init`)
+- `.env.example` (neu)
+- `src/lib/supabase.ts` (neu)
+- `src/lib/database.types.ts` (neu, generiert)
+- `package.json` (ändern: Abhängigkeit `@supabase/supabase-js`, devDependency `supabase`, Skript `db:types`)
+- `README.md`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Nutzer-Anleitung in die Übergabenotiz schreiben: Konto auf
+   supabase.com anlegen; zwei Projekte `vereinsapp` und `vereinsapp-dev`
+   in Region „Central EU (Frankfurt)" erstellen; je Projekt unter
+   *Authentication → Sign In / Providers* „Allow new users to sign up"
+   deaktivieren und „Confirm email" aktiviert lassen; Projekt-URL und
+   Anon-Key beider Projekte sowie die Project-Refs dem Agenten mitteilen
+   (NICHT den Service-Role-Key in den Chat kopieren).
+2. `npx supabase init` ausführen; in `supabase/config.toml` unter `[auth]`
+   `enable_signup = false` setzen, `site_url = "http://localhost:5173"`.
+3. `.env.example` mit `VITE_SUPABASE_URL=` und `VITE_SUPABASE_ANON_KEY=`.
+4. `src/lib/supabase.ts`: exportiert `supabase` =
+   `createClient<Database>(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY)`;
+   wirft beim Laden einen klaren Fehler, wenn eine der Variablen fehlt.
+5. Skript `db:types`: `supabase gen types typescript --local > src/lib/database.types.ts`
+   (vorerst leeres Schema generieren und committen).
+
+**Akzeptanzkriterien:**
+- [ ] `npx supabase start` startet lokal ohne Fehler (oder Docker-Hinweis gemäß Abschnitt 3 dokumentiert).
+- [ ] Mit `.env.local` aus den Dev-Werten startet `npm run dev` ohne Fehler; ohne `.env.local` erscheint die klare Fehlermeldung.
+- [ ] Kein Schlüssel ist committet (`git grep -n "eyJ"` liefert nichts).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Smoke-Test: `npm run build` mit gesetzten Variablen erfolgreich.
+- Nutzer-Bestätigung, dass Signup in beiden Projekten deaktiviert ist.
+
+**Übergabenotiz:**
+
+---
+
+### AP-1.3: Datenmodell Basis mit Rechten (RLS)
+
+**Status:** ☐ offen
+**Umfang:** L
+**Modell:** opus
+**Abhängigkeiten:** AP-1.2
+
+**Ziel & Kontext:**
+Grundtabellen für Saisonen, Mannschaften, Trainerprofile, Trainer-
+Zuordnungen und Spieler inklusive Row Level Security. Kernregel der App:
+Jeder angemeldete Trainer darf alles LESEN; SCHREIBEN darf er nur Daten
+der Mannschaften, denen er in `team_trainers` zugeordnet ist; Admins
+dürfen alles. Nicht angemeldete Nutzer sehen nichts.
+
+**Betroffene Dateien:**
+- `supabase/migrations/<timestamp>_base_schema.sql` (neu)
+- `supabase/tests/001_base_rls.test.sql` (neu)
+- `supabase/seed.sql` (neu)
+- `src/lib/database.types.ts` (neu generieren)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen (TDD):**
+1. Zuerst `supabase/tests/001_base_rls.test.sql` mit pgTAP schreiben
+   (Testfälle unten), `npx supabase test db` → rot bestätigen, committen.
+2. Migration anlegen mit:
+   - Enum `app_role` = (`'trainer'`, `'admin'`).
+   - `seasons(id uuid pk default gen_random_uuid(), name text not null unique, starts_on date not null, ends_on date not null, is_current boolean not null default false)`;
+     partieller Unique-Index: höchstens eine Zeile mit `is_current = true`.
+   - `teams(id uuid pk, season_id uuid not null references seasons on delete cascade, name text not null, sort_order int not null default 0, unique(season_id, name))`.
+   - `profiles(id uuid pk references auth.users on delete cascade, full_name text not null default '', role app_role not null default 'trainer', created_at timestamptz not null default now())`.
+   - Trigger `on_auth_user_created` auf `auth.users` (after insert), der eine
+     `profiles`-Zeile anlegt (`full_name` aus `raw_user_meta_data->>'full_name'`).
+   - `team_trainers(team_id uuid references teams on delete cascade, profile_id uuid references profiles on delete cascade, primary key(team_id, profile_id))`.
+   - `players(id uuid pk, team_id uuid not null references teams on delete cascade, first_name text not null, last_name text not null, birth_date date, captain_role text check (captain_role in ('C','VC')), is_active boolean not null default true, created_at timestamptz not null default now())`.
+   - Funktionen (`security definer`, `stable`, `set search_path = ''`):
+     `public.is_admin() returns boolean` (Profil von `auth.uid()` hat Rolle admin);
+     `public.is_trainer_of(p_team_id uuid) returns boolean` (Zeile in
+     `team_trainers` für `auth.uid()` oder `is_admin()`).
+   - RLS auf allen fünf Tabellen aktivieren. Policies:
+     - SELECT auf allen Tabellen: `to authenticated using (true)`.
+     - `seasons`, `teams`, `team_trainers`: INSERT/UPDATE/DELETE nur `is_admin()`.
+     - `profiles`: UPDATE der eigenen Zeile nur Spalte `full_name`
+       (Rollenänderung nur durch Admin; per Trigger verhindern, dass ein
+       Nicht-Admin `role` ändert); Admin darf alles.
+     - `players`: INSERT/UPDATE/DELETE nur `is_trainer_of(team_id)`.
+   - Kein Zugriff für Rolle `anon` (keine Policy für anon).
+3. `supabase/seed.sql`: eine Saison „2026/27" (aktuell), drei Mannschaften
+   (U11, U13, Erste M.), zwei Test-Trainer und ein Test-Admin in
+   `auth.users` (feste UUIDs, Passwort `test1234`, E-Mails
+   `trainer1@example.test`, `trainer2@example.test`, `admin@example.test`),
+   Trainer 1 → U11, Trainer 2 → U13, je 5 erfundene Spieler.
+4. `npm run db:types` ausführen, Typen committen.
+
+**Testfälle (pgTAP, je mit `set local role authenticated` und gesetztem `request.jwt.claims`):**
+- anon: `select count(*) from players` → 0 Zeilen bzw. Fehler; kein Insert möglich.
+- Trainer 1 liest Spieler von U13 → erlaubt (> 0 Zeilen).
+- Trainer 1 fügt Spieler in U11 ein → erfolgreich.
+- Trainer 1 fügt Spieler in U13 ein → schlägt fehl (RLS-Verletzung).
+- Trainer 1 ändert Spieler von U13 → 0 betroffene Zeilen.
+- Trainer 1 setzt eigene `profiles.role` auf admin → schlägt fehl.
+- Trainer 1 legt Mannschaft an → schlägt fehl.
+- Admin legt Mannschaft an und ändert Spieler von U13 → erfolgreich.
+- Neuer `auth.users`-Eintrag erzeugt automatisch `profiles`-Zeile mit Rolle trainer.
+
+**Akzeptanzkriterien:**
+- [ ] Alle pgTAP-Tests grün (`npx supabase test db`).
+- [ ] `npx supabase db reset` läuft durch (Migration + Seed).
+- [ ] Alle Tabellen haben RLS aktiviert (`select relname from pg_class where relrowsecurity = false and relnamespace = 'public'::regnamespace and relkind = 'r'` liefert keine der fünf Tabellen).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Siehe Testfälle; zusätzlich `npm run typecheck` mit neuen Typen.
+
+**Übergabenotiz:**
+
+---
+
+### AP-1.4: Anmeldung, Passwort setzen und Sitzung
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** AP-1.3
+
+**Ziel & Kontext:**
+Trainer melden sich mit E-Mail und Passwort an. Eingeladene Trainer kommen
+über den Einladungslink (Supabase sendet ihn, AP-1.6) auf eine Seite zum
+Passwort-Setzen. Alle Seiten außer Login/Passwort sind nur angemeldet
+erreichbar.
+
+**Betroffene Dateien:**
+- `src/features/auth/AuthProvider.tsx` (neu) – Context mit `session`, `profile`, `isAdmin`, `signOut()`
+- `src/features/auth/useAuth.ts` (neu)
+- `src/features/auth/LoginPage.tsx` (neu)
+- `src/features/auth/SetPasswordPage.tsx` (neu) – auch für „Passwort vergessen"
+- `src/features/auth/ForgotPasswordPage.tsx` (neu)
+- `src/features/auth/RequireAuth.tsx` (neu) – Route-Wächter, optional `adminOnly`
+- `src/router.tsx` (neu), `src/main.tsx` (ändern), `src/App.tsx` (ändern oder löschen)
+- `src/features/auth/*.test.tsx` (neu)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. `AuthProvider` hört auf `supabase.auth.onAuthStateChange`, lädt nach
+   Anmeldung das eigene Profil aus `profiles`.
+2. Routen: `/login`, `/passwort-vergessen`, `/passwort-setzen` öffentlich;
+   alle anderen hinter `RequireAuth`. Nicht angemeldet → Weiterleitung auf
+   `/login?weiter=<ursprünglicher Pfad>`.
+3. Login-Formular: E-Mail, Passwort, Button „Anmelden"; Fehlermeldung
+   „E-Mail oder Passwort falsch." bei Fehlschlag (keine technische Meldung).
+4. Passwort vergessen: `supabase.auth.resetPasswordForEmail(email, { redirectTo: <origin>/passwort-setzen })`;
+   immer dieselbe Erfolgsmeldung anzeigen (kein Hinweis, ob die E-Mail existiert).
+5. Passwort setzen: zwei Felder, mindestens 10 Zeichen, gleich;
+   `supabase.auth.updateUser({ password })`; danach Weiterleitung auf `/`.
+6. Abmelden-Funktion im Context.
+
+**Akzeptanzkriterien:**
+- [ ] Klickpfad: `/` ohne Anmeldung → Weiterleitung auf `/login`.
+- [ ] Klickpfad: Anmeldung mit `trainer1@example.test` / `test1234` (lokal, Seed) → Weiterleitung auf `/`, Profilname sichtbar.
+- [ ] Falsches Passwort → Meldung „E-Mail oder Passwort falsch."
+- [ ] Nach Abmelden ist `/` nicht mehr erreichbar.
+- [ ] `RequireAuth adminOnly` leitet Trainer 1 auf `/` um, Admin sieht die Seite.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest: `RequireAuth` mit gemocktem Context (nicht angemeldet → Redirect; Trainer + adminOnly → Redirect; Admin → Inhalt).
+- Vitest: Passwort-Validierung (zu kurz, ungleich, gültig).
+- Manuell: Klickpfade oben bei 390 px und 1280 px.
+
+**Übergabenotiz:**
+
+---
+
+### AP-1.5: App-Rahmen, Navigation und PWA
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-1.4
+
+**Ziel & Kontext:**
+Einheitlicher Rahmen für alle Seiten und Installierbarkeit als App.
+Navigation mit fünf Bereichen: „Start" (`/`), „Anwesenheit"
+(`/anwesenheit`), „Felder" (`/felder`), „Training" (`/training`),
+„Mehr" (`/mehr`; enthält Profil, Abmelden, für Admins „Verwaltung"
+`/admin`). Noch nicht gebaute Bereiche zeigen „Kommt bald".
+
+**Betroffene Dateien:**
+- `src/components/layout/AppLayout.tsx` (neu)
+- `src/components/layout/BottomNav.tsx`, `src/components/layout/SideNav.tsx` (neu)
+- `src/components/ui/` (neu: `Button.tsx`, `Card.tsx`, `PageHeader.tsx`, `EmptyState.tsx`, `Spinner.tsx`)
+- `src/pages/ComingSoonPage.tsx`, `src/pages/MorePage.tsx` (neu)
+- `src/router.tsx` (ändern)
+- `vite.config.ts` (ändern: `vite-plugin-pwa`)
+- `public/icons/` (neu: Platzhalter-Icons 192, 512, maskable 512, apple-touch-icon 180)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. `AppLayout`: unter 768 px Navigation unten fixiert (`BottomNav`), ab
+   768 px links (`SideNav`). Aktiver Bereich hervorgehoben.
+2. Basis-UI-Komponenten mit Tailwind, Vereinsfarben als CSS-Variablen in
+   `src/index.css` (`--color-primary`, Platzhalter `#1d4ed8`, später
+   anpassbar).
+3. `vite-plugin-pwa` mit `registerType: 'autoUpdate'`, Manifest:
+   `name: "Vereinsapp"`, `short_name: "Verein"`, `lang: "de"`,
+   `display: "standalone"`, `start_url: "/"`, Icons aus `public/icons/`.
+   Workbox: nur App-Shell vorcachen; Supabase-Anfragen NICHT cachen
+   (Offline kommt in AP-5.1).
+4. `MorePage`: Name, E-Mail, Button „Abmelden", Link „Verwaltung" nur für Admin.
+
+**Akzeptanzkriterien:**
+- [ ] Bei 390 px Navigation unten, bei 1280 px links; alle fünf Bereiche erreichbar.
+- [ ] Chrome DevTools → Application → Manifest ohne Fehler; „Installieren" wird angeboten (`npm run build && npm run preview`).
+- [ ] Lighthouse (Kategorie PWA bzw. „Installable") ohne Fehler.
+- [ ] „Verwaltung" ist für Trainer 1 unsichtbar, für Admin sichtbar.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest: `BottomNav` rendert fünf Links mit korrekten Zielen.
+- Manuell: Klickpfade oben, Konsole ohne Errors.
+
+**Übergabenotiz:**
+
+---
+
+### AP-1.6: Verwaltung: Trainer einladen, Saison und Mannschaften
+
+**Status:** ☐ offen
+**Umfang:** L
+**Modell:** opus
+**Abhängigkeiten:** AP-1.5
+
+**Ziel & Kontext:**
+Der Admin braucht eine Oberfläche, um Saisonen und Mannschaften anzulegen,
+Trainer per E-Mail einzuladen und Trainern Mannschaften zuzuordnen. Weil
+Einladungen den Service-Role-Key brauchen, läuft das Einladen über eine
+Supabase Edge Function, die selbst prüft, dass der Aufrufer Admin ist.
+
+**Betroffene Dateien:**
+- `supabase/functions/invite-trainer/index.ts` (neu)
+- `src/features/admin/AdminPage.tsx` (neu) – Übersicht mit Links
+- `src/features/admin/SeasonsAdmin.tsx`, `TeamsAdmin.tsx`, `TrainersAdmin.tsx` (neu)
+- `src/features/admin/api.ts` (neu) – Query-/Mutations-Hooks
+- `src/router.tsx` (ändern: `/admin/*` mit `adminOnly`)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Edge Function `invite-trainer` (POST, JSON `{ email: string, full_name: string, team_ids: string[], role?: 'trainer' | 'admin' }`):
+   - JWT des Aufrufers aus dem `Authorization`-Header mit einem Client
+     prüfen, der den Anon-Key und diesen Header nutzt; `profiles.role`
+     des Aufrufers muss `admin` sein, sonst HTTP 403.
+   - Eingaben validieren (E-Mail-Format, `full_name` nicht leer, max. 100 Zeichen).
+   - Mit Service-Role-Client `auth.admin.inviteUserByEmail(email, { data: { full_name }, redirectTo: <SITE_URL>/passwort-setzen })`.
+   - Danach `profiles.role` setzen und `team_trainers`-Zeilen anlegen.
+   - Antwort `{ user_id }`, Fehler als `{ error: string }` mit passendem Status.
+   - Service-Role-Key nur aus `Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')`.
+2. `SeasonsAdmin`: Saisonen anlegen/bearbeiten, eine als aktuell markieren.
+3. `TeamsAdmin`: Mannschaften der aktuellen Saison anlegen, umbenennen,
+   sortieren, löschen (mit Bestätigung „Alle Spieler und Termine dieser
+   Mannschaft werden gelöscht").
+4. `TrainersAdmin`: Liste aller Profile mit Rolle und Mannschaften;
+   Formular „Trainer einladen" (ruft `supabase.functions.invoke('invite-trainer', …)`);
+   Zuordnung Trainer ↔ Mannschaften per Checkboxen ändern; Rolle ändern.
+
+**Akzeptanzkriterien:**
+- [ ] Aufruf der Function ohne Anmeldung → 401; als Trainer 1 → 403; als Admin mit gültigen Daten → 200 und Einladungsmail in Inbucket/Mailpit der lokalen Instanz (`http://localhost:54324`).
+- [ ] Eingeladener Nutzer setzt über den Link ein Passwort und sieht danach seine zugeordnete Mannschaft (nach AP-1.8) bzw. ist angemeldet.
+- [ ] Trainer 1 kann `/admin` nicht öffnen und per direktem DB-Aufruf keine `team_trainers`-Zeile anlegen (durch RLS aus AP-1.3 abgedeckt; im Klickpfad prüfen).
+- [ ] Im Function-Code und im Frontend-Bundle kommt kein Service-Role-Key vor (`grep -r service_role dist/` leer).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Deno-Test `supabase/functions/invite-trainer/index.test.ts` für die Eingabevalidierung (gültig, leere E-Mail, ungültige E-Mail, zu langer Name).
+- Manuell: Klickpfade oben mit `npx supabase functions serve`.
+
+**Übergabenotiz:**
+
+---
+
+### AP-1.7: CI, Deployment und Datensicherung (Nutzer-Schritt)
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-1.1, AP-1.2 (kann parallel zu AP-1.3 bis AP-1.6 laufen, berührt nur `.github/` und Doku)
+
+**Ziel & Kontext:**
+Jeder Push wird automatisch geprüft. Ein Push auf `main` veröffentlicht
+das Frontend auf Cloudflare Pages und spielt neue Migrationen und Edge
+Functions ins Produktivprojekt `vereinsapp` ein. Eine wöchentliche
+Sicherung der Produktivdatenbank wird erstellt.
+
+**Betroffene Dateien:**
+- `.github/workflows/ci.yml` (neu) – bei Push/PR: `npm ci`, lint, typecheck, test, build
+- `.github/workflows/deploy.yml` (neu) – bei Push auf `main`
+- `.github/workflows/backup.yml` (neu) – wöchentlich (Sonntag 03:00 UTC) + manuell
+- `README.md`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. `ci.yml` mit Node aus `.nvmrc`, npm-Cache.
+2. `deploy.yml`: Job 1 `supabase db push` und `supabase functions deploy`
+   gegen das Projekt aus `SUPABASE_PROJECT_REF` (Secrets:
+   `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`, `SUPABASE_PROJECT_REF`);
+   Job 2 (nach Job 1) Build mit `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY`
+   aus Repository-Variablen und Deployment über
+   `cloudflare/wrangler-action` (`pages deploy dist --project-name=vereinsapp`;
+   Secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
+3. `backup.yml`: `supabase db dump --linked` (Schema und Daten getrennt),
+   Ergebnis mit `gpg --symmetric` und Secret `BACKUP_PASSPHRASE`
+   verschlüsseln, als Workflow-Artefakt mit 30 Tagen Aufbewahrung ablegen.
+4. Nutzer-Anleitung in die Übergabenotiz: Cloudflare-Konto anlegen,
+   Pages-Projekt `vereinsapp` (Direct Upload) erstellen, API-Token mit
+   Recht „Cloudflare Pages: Edit" erzeugen; alle oben genannten Secrets
+   und Variablen in GitHub unter *Settings → Secrets and variables →
+   Actions* eintragen; in Supabase (Produktion) unter *Authentication →
+   URL Configuration* die Site-URL `https://vereinsapp.pages.dev` und
+   Redirect-URL `https://vereinsapp.pages.dev/**` eintragen.
+
+**Akzeptanzkriterien:**
+- [ ] CI läuft auf dem Phasen-Branch grün.
+- [ ] Nach Nutzer-Schritten: manueller Lauf von `deploy.yml` veröffentlicht die App unter `https://vereinsapp.pages.dev`; Direktaufruf von `/felder` lädt die App (SPA-Fallback).
+- [ ] Manueller Lauf von `backup.yml` erzeugt ein verschlüsseltes Artefakt.
+- [ ] Keine Secrets im Repo oder in Logs (Workflow-Logs stichprobenartig prüfen).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Smoke-Test: Produktions-URL öffnen, Login-Seite erscheint.
+
+**Übergabenotiz:**
+
+---
+
+### AP-1.8: Startseite „Meine Mannschaft" und Spielerliste
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-1.6
+
+**Ziel & Kontext:**
+Nach der Anmeldung sieht ein Trainer auf `/` seine Mannschaft(en) der
+aktuellen Saison und kann deren Spielerliste pflegen. Andere Mannschaften
+sind unter `/mannschaften` lesbar. Schreibrechte setzt die DB per RLS
+(AP-1.3: `is_trainer_of(team_id)`) durch; die Oberfläche blendet
+Bearbeiten-Knöpfe für fremde Mannschaften zusätzlich aus.
+
+**Betroffene Dateien:**
+- `src/features/teams/api.ts` (neu) – `useCurrentSeason()`, `useTeams()`, `useMyTeamIds()`, `usePlayers(teamId)`, Mutationen für Spieler
+- `src/features/teams/HomePage.tsx` (neu)
+- `src/features/teams/TeamsPage.tsx`, `TeamDetailPage.tsx` (neu) – `/mannschaften`, `/mannschaften/:teamId`
+- `src/features/teams/PlayerForm.tsx` (neu)
+- `src/features/teams/canEditTeam.ts` (neu) – `canEditTeam(teamId: string, myTeamIds: string[], isAdmin: boolean): boolean`
+- `src/router.tsx` (ändern)
+- Tests: `src/features/teams/*.test.ts(x)` (neu)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. `HomePage`: Karte pro eigener Mannschaft (Name, Anzahl aktiver Spieler,
+   Link zur Detailseite). Trainer ohne Mannschaft: Hinweis „Dir ist noch
+   keine Mannschaft zugeordnet. Wende dich an die Vereinsleitung."
+2. `TeamDetailPage`: Spielerliste sortiert nach Nachname; C/VC-Abzeichen;
+   inaktive Spieler ausgegraut am Ende. Bei Bearbeitungsrecht:
+   „Spieler hinzufügen", Bearbeiten, auf inaktiv setzen (kein Löschen in
+   der Oberfläche, damit Anwesenheitshistorie erhalten bleibt).
+3. `PlayerForm`: Vorname, Nachname (Pflicht), Geburtsdatum (optional),
+   Kapitän/Vize (Auswahl). Höchstens ein `C` und ein `VC` je Mannschaft
+   (im Formular prüfen und Hinweis zeigen).
+
+**Akzeptanzkriterien:**
+- [ ] Trainer 1 sieht U11 auf der Startseite, kann einen Spieler anlegen, bearbeiten, inaktiv setzen.
+- [ ] Trainer 1 öffnet U13: Liste sichtbar, keine Bearbeiten-Knöpfe.
+- [ ] Admin kann in jeder Mannschaft bearbeiten.
+- [ ] Datei-Map aktualisiert.
+
+**Tests (TDD für `canEditTeam`):**
+- `canEditTeam('a', ['a'], false)` → true; `canEditTeam('b', ['a'], false)` → false; `canEditTeam('b', [], true)` → true.
+- Komponententest `TeamDetailPage` mit gemockten Hooks: ohne Recht keine Bearbeiten-Knöpfe.
+- Manuell: Klickpfade oben bei 390 px.
+
+**Übergabenotiz:**
+
+---
+
+### AP-1.rev: Unabhängiges Review Phase 1
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** AP-1.1 bis AP-1.8 (inkl. Phasen-Integrationstest)
+
+**Ziel & Kontext:**
+Unabhängige Qualitätsprüfung der Phase 1 durch einen Agenten, der an
+keiner Implementierung beteiligt war. Nur lesend arbeiten (Dateien
+ansehen, Tests ausführen ist erlaubt) – KEINE Datei verändern.
+
+**Vorgehen:**
+1. Für jedes Implementierungs-AP der Phase: Code gegen dessen
+   Akzeptanzkriterien prüfen (Stichproben im Quelltext, nicht nur
+   Übergabenotizen glauben).
+2. Phasen-Endzustand prüfen (Abschnitt 6, Zeile Phase 1).
+3. Scope-Check gegen Abschnitt 2 (Nicht-Ziele).
+4. Sicherheits-Check: jede Tabelle hat RLS; keine Policy erlaubt `anon`;
+   `security definer`-Funktionen setzen `search_path`; Edge Function prüft
+   Admin-Rolle serverseitig; kein Service-Role-Key im Repo oder Bundle;
+   `git ls-files | grep -Ei '\.(xlsx|xls|csv)$'` ist leer.
+5. Befunde als Review-Bericht in die Übergabenotiz: je Befund
+   Schweregrad (kritisch / mittel / gering), betroffenes AP, Datei
+   und Fundstelle.
+
+**Akzeptanzkriterien:**
+- [ ] Jedes Implementierungs-AP der Phase wurde gegen seine Akzeptanzkriterien geprüft.
+- [ ] Alle Befunde mit Schweregrad, Datei und Fundstelle dokumentiert.
+- [ ] Keine Datei wurde verändert.
+
+**Tests:**
+- entfällt (Review-AP; das Ergebnis ist der Bericht).
+
+**Übergabenotiz:**
+
+---
+
+### AP-1.doc: Dokumentation Phase 1 aktualisieren
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-1.rev (und ggf. Korrektur-APs)
+
+**Ziel & Kontext:**
+`DOKUMENTATION.md` und `reference_file_map.md` auf den Stand nach Phase 1
+bringen, damit das Projekt ohne Kenntnis dieses Plans erweiterbar bleibt.
+
+**Betroffene Dateien:**
+- `DOKUMENTATION.md` (neu)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. `DOKUMENTATION.md` mit diesen Abschnitten anlegen: 1 Überblick,
+   2 Architektur (Browser → React-App → supabase-js → Postgres mit RLS /
+   Edge Functions; als ASCII-Diagramm), 3 Datenmodell, 4 Komponenten im
+   Detail, 5 Konventionen (Feature-Ordner, Migrationen nur per CLI,
+   Datenschutz-Regeln), 6 Erweiterungspunkte (z. B. „Neue Rolle
+   hinzufügen", „Neuen Bereich in der Navigation hinzufügen"), 7 Setup &
+   Betrieb (lokal starten, Deployment, Reaktivieren eines pausierten
+   Supabase-Projekts, Backup einspielen), 8 Offene Punkte.
+2. Alle Übergabenotizen der Phase 1 durchgehen und einarbeiten.
+3. Datei-Map gegen den tatsächlichen Dateibestand abgleichen.
+4. „Stand"-Datum in beiden Dateien setzen.
+
+**Akzeptanzkriterien:**
+- [ ] Jede in Phase 1 neue/geänderte Datei hat eine aktuelle Zeile in der Datei-Map.
+- [ ] Erweiterungspunkte (Abschnitt 6) decken die neue Funktionalität ab.
+- [ ] Kein Verweis in der Dokumentation zeigt auf nicht existierende Dateien/Funktionen.
+
+**Tests:**
+- Stichprobe: Zwei zufällige Zeilen der Datei-Map gegen den echten Dateiinhalt prüfen.
+
+**Übergabenotiz:**
+
+---
+
+### Phase 2: Anwesenheit
+
+Branch: `phase-2-anwesenheit`
+
+### AP-2.1: Datenmodell Termine und Anwesenheit
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** Phase 1 abgeschlossen
+
+**Ziel & Kontext:**
+Anwesenheit hängt an Terminen einer Mannschaft. Terminarten wie in der
+bisherigen Excel-Liste: Training (`T`), Meisterschaft (`MS`),
+Freundschaftsspiel (`FS`), Turnier (`TN`), Hallentraining (`HAT`).
+Status: anwesend (`1`), entschuldigt (`E`), unentschuldigt (`U`).
+Rechte wie bei `players`: lesen alle Angemeldeten, schreiben nur
+`public.is_trainer_of(team_id)` (Funktion aus AP-1.3).
+
+**Betroffene Dateien:**
+- `supabase/migrations/<timestamp>_events_attendance.sql` (neu)
+- `supabase/tests/002_attendance_rls.test.sql` (neu)
+- `supabase/seed.sql` (ändern: je Seed-Mannschaft 6 Termine, teils mit Anwesenheit)
+- `src/lib/database.types.ts` (neu generieren)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen (TDD):**
+1. pgTAP-Tests zuerst (Testfälle unten), rot bestätigen, committen.
+2. Migration:
+   - Enum `event_type` = (`'training'`, `'meisterschaft'`, `'freundschaftsspiel'`, `'turnier'`, `'hallentraining'`).
+   - Enum `attendance_status` = (`'anwesend'`, `'entschuldigt'`, `'unentschuldigt'`).
+   - `events(id uuid pk, team_id uuid not null references teams on delete cascade, type event_type not null, starts_at timestamptz not null, ends_at timestamptz, location text, opponent text, is_home boolean, note text, created_by uuid references profiles, created_at timestamptz default now(), check (ends_at is null or ends_at > starts_at))`; Index auf `(team_id, starts_at)`.
+   - `attendance(event_id uuid references events on delete cascade, player_id uuid references players on delete cascade, status attendance_status not null, updated_by uuid references profiles default auth.uid(), updated_at timestamptz not null default now(), primary key (event_id, player_id))`.
+   - Trigger auf `attendance`: Spieler muss zur Mannschaft des Termins gehören, sonst Exception.
+   - View `player_attendance_stats` (`security_invoker = true`): je `player_id`
+     und `season_id` die Spalten `events_total` (Termine der Mannschaft in der
+     Saison bis heute), `present`, `excused`, `unexcused`, `present_pct`
+     (numeric, 0–100, 1 Nachkommastelle; 0 wenn keine Termine).
+   - RLS: SELECT `to authenticated using (true)`; INSERT/UPDATE/DELETE auf
+     `events` mit `is_trainer_of(team_id)`; auf `attendance` mit
+     `is_trainer_of((select team_id from events where id = event_id))`.
+
+**Testfälle (pgTAP):**
+- Trainer 1 legt Termin für U11 an → ok; für U13 → Fehler.
+- Trainer 1 setzt Anwesenheit für Spieler aus U11 bei U11-Termin → ok.
+- Trainer 1 setzt Anwesenheit bei U13-Termin → Fehler.
+- Anwesenheit eines U13-Spielers bei U11-Termin (als Admin) → Exception aus Trigger.
+- Trainer 1 liest Anwesenheit von U13 → erlaubt.
+- `player_attendance_stats`: 4 Termine, 3 anwesend, 1 unentschuldigt → `present_pct = 75.0`, `unexcused = 1`.
+- anon liest `events` → keine Zeilen.
+
+**Akzeptanzkriterien:**
+- [ ] Alle pgTAP-Tests grün; `npx supabase db reset` läuft durch.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Siehe Testfälle.
+
+**Übergabenotiz:**
+
+---
+
+### AP-2.2: Termine anlegen und Trainingsserien erzeugen
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-2.1
+
+**Ziel & Kontext:**
+Trainer legen Termine für ihre Mannschaft an – einzeln oder als
+Trainingsserie (z. B. „jeden Montag und Mittwoch 17:15–18:45 vom
+14.09. bis 30.11."). Tabelle `events` aus AP-2.1.
+
+**Betroffene Dateien:**
+- `src/features/attendance/recurrence.ts` (neu) – `generateSeries(input: SeriesInput): { starts_at: string; ends_at: string }[]`
+- `src/features/attendance/recurrence.test.ts` (neu)
+- `src/features/attendance/api.ts` (neu) – `useEvents(teamId, from, to)`, `useCreateEvents()`, `useUpdateEvent()`, `useDeleteEvent()`
+- `src/features/attendance/EventForm.tsx`, `SeriesForm.tsx` (neu)
+- `src/features/attendance/EventListPage.tsx` (neu) – `/anwesenheit/:teamId`
+- `src/features/attendance/eventLabels.ts` (neu) – Anzeige-Namen und Kürzel (T, MS, FS, TN, HAT)
+- `src/router.tsx` (ändern), `reference_file_map.md` (ändern)
+
+**Vorgehen (TDD für `generateSeries`):**
+1. `SeriesInput = { weekdays: number[] /* 1=Mo … 7=So */, startTime: 'HH:MM', endTime: 'HH:MM', from: 'YYYY-MM-DD', to: 'YYYY-MM-DD', skipDates?: string[] }`.
+   Ergebnis in UTC-ISO-Strings, berechnet in Zeitzone `Europe/Rome`
+   (Bibliothek `date-fns` + `date-fns-tz` oder `@date-fns/tz`).
+2. Testfälle zuerst (unten), rot committen, dann implementieren.
+3. `EventListPage`: Termine der Mannschaft, neueste zuerst, gruppiert nach
+   Monat; Kürzel und Farbe je Terminart; bei Schreibrecht Buttons
+   „Termin" und „Trainingsserie".
+4. Formulare: Terminart, Datum, Beginn, Ende, Ort, Gegner (nur bei
+   Spielarten), Heim/Auswärts, Notiz. Löschen mit Bestätigung
+   („Anwesenheit dieses Termins wird ebenfalls gelöscht").
+
+**Testfälle `generateSeries`:**
+- Mo+Mi, 17:15–18:45, 2026-09-14 bis 2026-09-27 → 4 Termine; erster `2026-09-14T15:15:00.000Z`.
+- Zeitumstellung: Mo 17:00–18:00 vom 2026-10-19 bis 2026-11-02 → `…T15:00Z`, `2026-10-26T16:00Z`, `2026-11-02T16:00Z`.
+- `skipDates: ['2026-09-16']` entfernt genau diesen Termin.
+- `from > to` → leeres Array; `endTime <= startTime` → wirft Fehler.
+
+**Akzeptanzkriterien:**
+- [ ] Alle Vitest-Tests grün.
+- [ ] Klickpfad: Trainer 1 legt Serie Mo+Mi für 4 Wochen an → 8 Termine erscheinen; einen löschen → 7.
+- [ ] Trainer 1 sieht bei U13 keine Anlegen-Buttons.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Siehe Testfälle; Klickpfad bei 390 px.
+
+**Übergabenotiz:**
+
+---
+
+### AP-2.3: Anwesenheit am Handy erfassen
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-2.2
+
+**Ziel & Kontext:**
+Kernfunktion am Trainingsplatz: Trainer öffnet den heutigen Termin und
+tippt pro Spieler den Status. Muss mit einer Hand am Handy in unter einer
+Minute für 20 Spieler gehen.
+
+**Betroffene Dateien:**
+- `src/features/attendance/AttendancePage.tsx` (neu) – `/anwesenheit/termin/:eventId`
+- `src/features/attendance/AttendanceRow.tsx` (neu)
+- `src/features/attendance/api.ts` (ändern) – `useAttendance(eventId)`, `useSetAttendance()` (Upsert), `useSetAllPresent(eventId)`
+- `src/features/attendance/toggleStatus.ts` (neu) – `toggleStatus(current: AttendanceStatus | null, pressed: AttendanceStatus): AttendanceStatus | null` (liefert `pressed`, wenn verschieden von `current`, sonst `null`)
+- `src/features/attendance/*.test.ts(x)` (neu)
+- `src/features/teams/HomePage.tsx` (ändern) – Karte „Heute" mit direktem Link auf den heutigen Termin
+- `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Liste aller aktiven Spieler der Mannschaft, sortiert nach Nachname.
+   Pro Zeile drei große Knöpfe „✓" (anwesend, grün), „E" (gelb),
+   „U" (rot); aktiver Status ausgefüllt. Erneutes Tippen auf aktiven
+   Status entfernt den Eintrag.
+2. Knopf „Alle anwesend" setzt für alle Spieler ohne Eintrag `anwesend`.
+3. Optimistische Aktualisierung mit TanStack Query; bei Fehler Rücksetzen
+   und Hinweis „Speichern fehlgeschlagen – bitte erneut tippen".
+4. Kopfzeile: Datum, Terminart, Zähler „14 / 18 anwesend".
+5. Ohne Schreibrecht: gleiche Ansicht, Knöpfe deaktiviert (nur Anzeige).
+
+**Akzeptanzkriterien:**
+- [ ] Klickpfad: Trainer 1 öffnet heutigen U11-Termin von der Startseite, „Alle anwesend", dann zwei Spieler auf „E" → Zähler stimmt; Neuladen zeigt denselben Stand.
+- [ ] Trainer 1 öffnet U13-Termin: Status sichtbar, Knöpfe nicht bedienbar.
+- [ ] Knöpfe mind. 44 × 44 px bei 360 px Breite, kein horizontales Scrollen.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest `toggleStatus`: `(null, 'anwesend')` → `'anwesend'`; `('anwesend', 'entschuldigt')` → `'entschuldigt'`; `('anwesend', 'anwesend')` → `null`.
+- Komponententest: „Alle anwesend" ruft Mutation mit allen Spielern ohne Eintrag auf.
+
+**Übergabenotiz:**
+
+---
+
+### AP-2.4: Auswertung und Leseansicht aller Mannschaften
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-2.3
+
+**Ziel & Kontext:**
+Wie die bisherige Excel-Auswertung: pro Spieler Anzahl anwesend, Prozent,
+Anzahl unentschuldigt (View `player_attendance_stats` aus AP-2.1).
+Zusätzlich die Matrix-Ansicht (Spieler × Termine) wie in Excel und ein
+Einstieg für alle Mannschaften.
+
+**Betroffene Dateien:**
+- `src/features/attendance/AttendanceOverviewPage.tsx` (neu) – `/anwesenheit`: Liste aller Mannschaften, eigene oben
+- `src/features/attendance/TeamStatsPage.tsx` (neu) – `/anwesenheit/:teamId/auswertung`
+- `src/features/attendance/AttendanceMatrix.tsx` (neu)
+- `src/features/attendance/api.ts` (ändern) – `useTeamStats(teamId, seasonId)`, `useAttendanceMatrix(teamId, from, to)`
+- `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. `/anwesenheit`: Karten pro Mannschaft der aktuellen Saison; eigene
+   Mannschaften zuerst und markiert „bearbeitbar".
+2. Auswertung: Tabelle Spieler | Anwesend | % | Entschuldigt |
+   Unentschuldigt; sortierbar nach % und Name; Filter nach Terminart
+   (alle / nur Training / nur Spiele) – Filter im Frontend aus den
+   Rohdaten berechnet, wenn die View ihn nicht hergibt.
+3. Matrix: Zeilen Spieler, Spalten Termine (Datum + Kürzel), Zellen
+   1 / E / U farbig; erste Spalte fixiert, horizontal scrollbar.
+
+**Akzeptanzkriterien:**
+- [ ] Werte der Auswertung stimmen für die Seed-Daten mit einer Handrechnung überein (in Übergabenotiz festhalten).
+- [ ] Trainer 1 sieht Auswertung und Matrix von U13 ohne Bearbeitungsmöglichkeit.
+- [ ] Matrix bei 390 px bedienbar (horizontal scrollbar, Namen bleiben sichtbar).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest für die Filterfunktion nach Terminart (alle / Training / Spiele) mit 5 Beispielterminen.
+- Manuell: Klickpfade oben.
+
+**Übergabenotiz:**
+
+---
+
+### AP-2.5: Export nach Excel
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-2.4
+
+**Ziel & Kontext:**
+Trainer und Vereinsleitung wollen die Anwesenheit weiterhin als Excel
+haben (z. B. für Berichte). Export der Matrix einer Mannschaft im
+bisherigen Format.
+
+**Betroffene Dateien:**
+- `src/features/attendance/exportXlsx.ts` (neu) – `buildAttendanceWorkbook(data: MatrixData): WorkBook`
+- `src/features/attendance/exportXlsx.test.ts` (neu)
+- `src/features/attendance/TeamStatsPage.tsx` (ändern: Button „Als Excel herunterladen")
+- `package.json` (ändern: `xlsx` von `https://cdn.sheetjs.com` in aktueller Version, NICHT das veraltete npm-Paket)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Blatt „Anwesenheit": Zeile 1 `Name`, `Geburtsdatum`, dann Datum je
+   Termin (TT.MM.JJJJ); Zeile 2 Kürzel der Terminart; ab Zeile 3 je
+   Spieler `1`/`E`/`U`/leer; am Ende Spalten `Anwesend`, `Prozent`,
+   `Unentschuldigt`.
+2. Dateiname `Anwesenheit_<Mannschaft>_<Saison>.xlsx`.
+3. `xlsx` per dynamischem `import()` laden, damit es nicht im Haupt-Bundle landet.
+
+**Akzeptanzkriterien:**
+- [ ] Exportierte Datei öffnet sich in Excel/LibreOffice; Layout wie beschrieben.
+- [ ] Haupt-Bundle wächst um weniger als 10 kB (Vergleich `npm run build` vorher/nachher).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest: Workbook für 2 Spieler × 3 Termine; Zellen A1, C1, C2, C3 und Prozentspalte prüfen.
+
+**Übergabenotiz:**
+
+---
+
+### AP-2.6: Import der bestehenden Anwesenheitslisten
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-2.1 (kann parallel zu AP-2.2 bis AP-2.5 laufen; berührt nur `scripts/`)
+
+**Ziel & Kontext:**
+Die Saison 2026/27 läuft bereits; die Anwesenheit ab 10.08.2026 steht in
+Excel. Ein Kommandozeilen-Skript übernimmt eine Excel-Anwesenheitsliste
+(Format siehe Abschnitt 3, „Anwesenheitsliste") in eine Mannschaft.
+Die Excel-Dateien liegen nur lokal in `data/` (nicht im Repo).
+
+**Betroffene Dateien:**
+- `scripts/import/parseAttendanceSheet.ts` (neu) – reine Parse-Funktion
+- `scripts/import/parseAttendanceSheet.test.ts` (neu)
+- `scripts/import/test-fixtures/attendance-sample.xlsx` (neu, mit erfundenen Namen; per Ausnahme in `.gitignore` erlaubt: `!scripts/import/test-fixtures/*.xlsx`)
+- `scripts/import/importAttendance.ts` (neu) – CLI
+- `package.json` (ändern: Skript `import:attendance`, devDependency `tsx`)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen (TDD für den Parser):**
+1. `parseAttendanceSheet(rows: unknown[][]): { players: { name: string; birthDate: string | null; captainRole: 'C' | 'VC' | null }[]; events: { date: string; type: EventType }[]; marks: { playerIndex: number; eventIndex: number; status: AttendanceStatus }[]; warnings: string[] }`.
+   Regeln: Spalte A Name (Format „Nachname Vorname" oder nur Vorname → als
+   `last_name` übernehmen, `first_name` leer lassen und Warnung), Spalte B
+   Geburtsdatum; Termin-Spalten ab C, solange Zeile 1 ein Datum enthält;
+   Zeile 2 Kürzel `T`/`MS`/`FS`/`TN`/`HAT` (unbekannt → `training` +
+   Warnung); Zellen `1`/`E`/`U`; leer oder `-` → kein Eintrag; Zeilen ohne
+   Namen, Summenzeilen und Legenden (Texte wie „Anwesend",
+   „Entschuldigt abwesend", „Gesamt Einheiten:") überspringen; Spalten
+   nach den Terminen (Anwesend, Prozent, Unentschuldigt) ignorieren;
+   `C`/`VC` werden aus einer Spalte oder Zelle neben dem Namen erkannt,
+   falls vorhanden.
+2. Testfälle mit dem Fixture: Anzahl Spieler, Anzahl Termine, Typ-Erkennung,
+   ein `E` und ein `U` an bekannter Stelle, Legendenzeilen übersprungen,
+   Formelfehler (`#REF!`) erzeugt Warnung statt Abbruch.
+3. CLI `npm run import:attendance -- --file data/<datei>.xlsx --team "<Mannschaftsname>" --season "2026/27" [--dry-run]`:
+   liest mit Service-Role-Key aus Umgebungsvariable `SUPABASE_SERVICE_ROLE_KEY`
+   und `SUPABASE_URL`; `--dry-run` gibt nur eine Zusammenfassung und die
+   Warnungen aus; ohne `--dry-run` bricht es ab, wenn die Mannschaft
+   bereits Termine im Zeitraum hat; legt Spieler, Termine (Startzeit
+   17:00, wenn keine Uhrzeit bekannt; in Übergabenotiz dokumentieren) und
+   Anwesenheit in einer Transaktion (RPC oder sequenziell mit Aufräumen
+   bei Fehler) an.
+
+**Akzeptanzkriterien:**
+- [ ] Parser-Tests grün.
+- [ ] `--dry-run` mit dem Fixture zeigt korrekte Zahlen.
+- [ ] Import gegen lokale DB in eine leere Mannschaft: Auswertung in der App entspricht den Prozentwerten des Fixtures.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Siehe Testfälle; Smoke-Test des CLI gegen lokale Instanz.
+
+**Übergabenotiz:**
+
+---
+
+### AP-2.rev: Unabhängiges Review Phase 2
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** AP-2.1 bis AP-2.6 (inkl. Phasen-Integrationstest)
+
+**Ziel & Kontext:**
+Unabhängige Qualitätsprüfung der Phase 2 durch einen Agenten, der an
+keiner Implementierung beteiligt war. Nur lesend arbeiten – KEINE Datei verändern.
+
+**Vorgehen:**
+1. Jedes Implementierungs-AP gegen seine Akzeptanzkriterien prüfen (Stichproben im Code).
+2. Phasen-Endzustand prüfen (Abschnitt 6, Phase 2) und Regressionscheck Phase 1.
+3. Scope-Check gegen Abschnitt 2.
+4. Sicherheits-Check: RLS auf `events`/`attendance`; View mit `security_invoker`; Import-Skript nutzt Service-Role-Key nur aus Umgebungsvariable; keine echten Personendaten im Repo (`git ls-files | grep -Ei '\.(xlsx|xls|csv)$'` zeigt nur das Fixture mit erfundenen Namen).
+5. Befunde mit Schweregrad, AP, Datei und Fundstelle in die Übergabenotiz.
+
+**Akzeptanzkriterien:**
+- [ ] Jedes Implementierungs-AP geprüft.
+- [ ] Alle Befunde dokumentiert.
+- [ ] Keine Datei verändert.
+
+**Tests:**
+- entfällt (Review-AP).
+
+**Übergabenotiz:**
+
+---
+
+### AP-2.doc: Dokumentation Phase 2 aktualisieren
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-2.rev (und ggf. Korrektur-APs)
+
+**Ziel & Kontext:**
+`DOKUMENTATION.md` und `reference_file_map.md` auf den Stand nach Phase 2 bringen.
+
+**Betroffene Dateien:**
+- `DOKUMENTATION.md`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Übergabenotizen der Phase 2 durchgehen.
+2. Abschnitte 3 (Termine, Anwesenheit, View), 4 (Feature `attendance`), 6 (z. B. „Neue Terminart hinzufügen"), 7 (Import-Anleitung) ergänzen.
+3. Datei-Map abgleichen, „Stand"-Datum setzen.
+
+**Akzeptanzkriterien:**
+- [ ] Jede in Phase 2 neue/geänderte Datei hat eine aktuelle Zeile in der Datei-Map.
+- [ ] Erweiterungspunkte decken die neue Funktionalität ab.
+- [ ] Keine toten Verweise.
+
+**Tests:**
+- Stichprobe: zwei Zeilen der Datei-Map gegen echten Dateiinhalt prüfen.
+
+**Übergabenotiz:**
+
+---
+
+### Phase 3: Feldeinteilung
+
+Branch: `phase-3-felder`
+
+### AP-3.1: Datenmodell Anlagen, Plätze und Belegung
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** Phase 2 abgeschlossen
+
+**Ziel & Kontext:**
+Abbild der bisherigen Excel-Feldeinteilung: Anlagen (Mortin, Moos) mit
+Plätzen; ein Standard-Wochenplan je Saison (Mannschaft X trainiert montags
+17:00–18:30 auf KR Nord, Kabine 2); tagesgenaue Ausnahmen (Heimspiel,
+Turnier, Platzsperre, Sonstiges); Heimspiele aus `events` belegen einen
+Platz über die neue Spalte `events.field_id`. Lesen alle Angemeldeten,
+schreiben nur Admins (`public.is_admin()` aus AP-1.3) – Ausnahme:
+`events.field_id` darf der Trainer der Mannschaft setzen (gilt über die
+bestehende `events`-Policy).
+
+**Betroffene Dateien:**
+- `supabase/migrations/<timestamp>_fields.sql` (neu)
+- `supabase/tests/003_fields_rls.test.sql` (neu)
+- `supabase/seed.sql` (ändern: beide Anlagen mit ihren Plätzen, 6 Wochenplan-Einträge, 2 Ausnahmen)
+- `src/lib/database.types.ts` (neu generieren)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen (TDD):**
+1. pgTAP-Tests zuerst, rot bestätigen, committen.
+2. Migration:
+   - `venues(id uuid pk, name text unique not null, sort_order int default 0)`.
+   - Enum `surface` = (`'naturrasen'`, `'kunstrasen'`, `'halle'`).
+   - `fields(id uuid pk, venue_id uuid not null references venues on delete cascade, name text not null, surface surface not null, sort_order int default 0, unique(venue_id, name))`.
+   - `field_slots(id uuid pk, season_id uuid not null references seasons on delete cascade, field_id uuid not null references fields on delete cascade, team_id uuid not null references teams on delete cascade, weekday smallint not null check (weekday between 1 and 7), start_time time not null, end_time time not null, cabin text, share text, valid_from date, valid_to date, check (end_time > start_time))`.
+     `share` = Teilbelegung als Text (z. B. „1/2 Platz"), optional.
+   - Enum `field_exception_kind` = (`'spiel'`, `'turnier'`, `'sperre'`, `'sonstiges'`).
+   - `field_exceptions(id uuid pk, field_id uuid not null references fields on delete cascade, date date not null, start_time time not null, end_time time not null, kind field_exception_kind not null, team_id uuid references teams on delete set null, replaces_slot_id uuid references field_slots on delete set null, note text, check (end_time > start_time))`.
+     `replaces_slot_id` gesetzt = dieser Wochenplan-Eintrag entfällt an diesem Tag.
+   - `alter table events add column field_id uuid references fields on delete set null`.
+   - RLS: SELECT `to authenticated using (true)` auf allen neuen Tabellen;
+     INSERT/UPDATE/DELETE nur `is_admin()`.
+
+**Testfälle (pgTAP):**
+- Trainer 1 liest `field_slots` → erlaubt; legt `field_slots`-Zeile an → Fehler.
+- Admin legt `field_slots`- und `field_exceptions`-Zeile an → ok.
+- `end_time <= start_time` → Check-Verletzung.
+- Trainer 1 setzt `field_id` auf eigenem U11-Termin → ok; auf U13-Termin → keine Zeile geändert.
+
+**Akzeptanzkriterien:**
+- [ ] pgTAP grün; `npx supabase db reset` läuft durch.
+- [ ] Seed enthält Mortin (Rasen Nord, Rasen Süd, KR Nord, KR Süd) und Moos (Naturrasen, Kunstrasen).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Siehe Testfälle.
+
+**Übergabenotiz:**
+
+---
+
+### AP-3.2: Belegungslogik (reine Funktion)
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-3.1
+
+**Ziel & Kontext:**
+Aus Wochenplan (`field_slots`), Ausnahmen (`field_exceptions`) und
+Heimspielen (`events` mit `field_id`) wird die tatsächliche Belegung
+eines Tages berechnet und auf Überschneidungen geprüft. Rein im Frontend,
+ohne Supabase-Abhängigkeit, vollständig testbar.
+
+**Betroffene Dateien:**
+- `src/features/fields/occupancy.ts` (neu)
+- `src/features/fields/occupancy.test.ts` (neu)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen (TDD):**
+1. Typen: `Slot` (Felder wie `field_slots`), `FieldException` (wie
+   `field_exceptions`), `GameEvent` (`id, team_id, field_id, starts_at, ends_at, type, opponent`).
+   Ergebnis `Booking = { fieldId: string; start: 'HH:MM'; end: 'HH:MM'; teamId: string | null; source: 'slot' | 'exception' | 'event'; kind: 'training' | 'spiel' | 'turnier' | 'sperre' | 'sonstiges'; cabin?: string; label: string; refId: string }`.
+2. `computeOccupancy(date: 'YYYY-MM-DD', slots: Slot[], exceptions: FieldException[], events: GameEvent[]): Booking[]`:
+   Slots mit passendem Wochentag (ISO, 1 = Montag) und Gültigkeitszeitraum;
+   Slots entfernen, die von einer Ausnahme per `replaces_slot_id` ersetzt
+   werden; Ausnahmen und Events des Tages hinzufügen (Event-Zeiten in
+   `Europe/Rome`; fehlt `ends_at`, Dauer 2 Stunden annehmen); sortiert
+   nach Platz und Beginn.
+3. `findConflicts(bookings: Booking[]): [Booking, Booking][]`: Paare auf
+   demselben Platz mit zeitlicher Überschneidung (Ende = Beginn ist keine
+   Überschneidung). Zwei Buchungen mit gesetztem Feld `share` (Teilbelegung)
+   gelten NICHT als Konflikt – dafür `Booking` um `share?: string` erweitern.
+4. Testfälle zuerst (unten), rot committen, dann implementieren.
+
+**Testfälle:**
+- Montag mit 2 Slots, kein Ausnahme → 2 Buchungen.
+- Gleicher Montag, Ausnahme `replaces_slot_id` auf Slot 1 mit `kind: 'spiel'` → Slot 1 weg, Spiel da.
+- Slot außerhalb `valid_from`/`valid_to` → nicht enthalten.
+- Heimspiel 18:00 ohne Ende → Buchung 18:00–20:00.
+- Konflikt: 17:00–18:30 und 18:00–19:00 auf demselben Platz → 1 Paar; 17:00–18:00 und 18:00–19:00 → kein Paar; verschiedene Plätze → kein Paar; beide mit `share` → kein Paar.
+- Termin am 2026-10-25 (Zeitumstellung) wird korrekt in Ortszeit umgerechnet.
+
+**Akzeptanzkriterien:**
+- [ ] Alle Testfälle grün, Abdeckung von `occupancy.ts` ≥ 90 % (`vitest run --coverage`).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Siehe Testfälle.
+
+**Übergabenotiz:**
+
+---
+
+### AP-3.3: Wochenansicht je Anlage
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-3.2
+
+**Ziel & Kontext:**
+Trainer sehen unter `/felder` die Belegung wie im bisherigen Excel-Raster:
+pro Tag Zeilen = Plätze, Spalten = 30-Minuten-Schritte 15:00–21:00.
+Datenquelle: `computeOccupancy` aus `src/features/fields/occupancy.ts` (AP-3.2).
+
+**Betroffene Dateien:**
+- `src/features/fields/api.ts` (neu) – `useVenuesWithFields()`, `useFieldSlots(seasonId)`, `useFieldExceptions(from, to)`, `useHomeGames(from, to)`
+- `src/features/fields/FieldsPage.tsx` (neu) – `/felder`
+- `src/features/fields/DayGrid.tsx` (neu)
+- `src/features/fields/teamColors.ts` (neu) – stabile Farbe pro Mannschaft aus deren ID
+- `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Oben: Umschalter Anlage (Mortin / Moos), Datumsauswahl mit „Heute",
+   Vor/Zurück (Tag am Handy, Woche am PC).
+2. `DayGrid`: Raster mit Buchungsblöcken über die Spalten ihrer Dauer;
+   Block zeigt Mannschaft, Kabine, ggf. Gegner; Farbe je Mannschaft;
+   Spiele/Turniere/Sperren mit eigenem Muster oder Rahmen; Konflikte rot umrandet.
+3. Am Handy: ein Tag, horizontal scrollbar mit fixierter Platzspalte. Am
+   PC (≥ 1024 px): sieben Tage untereinander.
+4. Tippen auf Block zeigt Details (Mannschaft, Zeit, Kabine, Notiz).
+
+**Akzeptanzkriterien:**
+- [ ] Seed-Daten erscheinen am richtigen Tag, Platz und Zeitraum.
+- [ ] Ausnahme mit `replaces_slot_id` blendet den Wochenplan-Eintrag an diesem Tag aus.
+- [ ] Bei 390 px bedienbar; Konsole ohne Errors.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Komponententest `DayGrid`: Buchung 17:00–18:30 überspannt 3 Spalten.
+- Manuell: Klickpfade bei 390 px und 1280 px.
+
+**Übergabenotiz:**
+
+---
+
+### AP-3.4: „Meine Trainingszeiten" auf der Startseite
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-3.3
+
+**Ziel & Kontext:**
+Ein Trainer will auf einen Blick wissen, wann und wo seine Mannschaft in
+den nächsten 7 Tagen trainiert oder spielt. Nutzt die Hooks aus
+`src/features/fields/api.ts` und `computeOccupancy` (AP-3.2).
+
+**Betroffene Dateien:**
+- `src/features/fields/MySchedule.tsx` (neu)
+- `src/features/fields/mySchedule.ts` (neu) – `upcomingForTeams(days: Booking[][], teamIds: string[]): …`
+- `src/features/teams/HomePage.tsx` (ändern: Karte „Meine Woche")
+- Test `src/features/fields/mySchedule.test.ts` (neu)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Für die nächsten 7 Tage die Belegungen berechnen und auf die eigenen
+   Mannschaften filtern.
+2. Liste: Wochentag, Datum, Uhrzeit, Anlage + Platz, Kabine, Art (Training/Spiel).
+3. Abweichung vom Wochenplan (Ausnahme oder entfallener Slot) mit Hinweis
+   „Geändert" hervorheben.
+
+**Akzeptanzkriterien:**
+- [ ] Trainer 1 sieht die U11-Termine der Seed-Daten der nächsten 7 Tage, keine fremden.
+- [ ] Entfallener Slot erscheint als „Entfällt" mit Grund aus der Ausnahme.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest `upcomingForTeams` mit Normalfall, entfallenem Slot und fremder Mannschaft.
+
+**Übergabenotiz:**
+
+---
+
+### AP-3.5: Verwaltung: Wochenplan und Ausnahmen pflegen
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-3.3 (kann parallel zu AP-3.4 laufen)
+
+**Ziel & Kontext:**
+Der Admin pflegt Anlagen, Plätze, den Standard-Wochenplan und tagesgenaue
+Ausnahmen. Beim Speichern wird mit `findConflicts` (AP-3.2) gewarnt; das
+Speichern trotz Konflikt ist nach Bestätigung erlaubt (Teilbelegung kommt vor).
+
+**Betroffene Dateien:**
+- `src/features/admin/FieldsAdmin.tsx` (neu) – Anlagen/Plätze
+- `src/features/admin/SlotsAdmin.tsx` (neu) – Wochenplan je Tag und Platz
+- `src/features/admin/ExceptionsAdmin.tsx` (neu)
+- `src/features/admin/AdminPage.tsx` (ändern: Links)
+- `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Wochenplan als Formular-Liste je Wochentag: Platz, Mannschaft,
+   Beginn, Ende (30-Minuten-Raster vorbelegen), Kabine, Teilbelegung,
+   gültig von/bis.
+2. „Ausnahme anlegen": Datum, Platz, Zeit, Art, Mannschaft, optional
+   „ersetzt Wochenplan-Eintrag" (Auswahl der Slots dieses Tages und Platzes), Notiz.
+3. Vor dem Speichern Belegung des betroffenen Tages (bzw. eines
+   Beispieltages des Wochentags) mit dem neuen Eintrag berechnen;
+   Konflikte im Dialog auflisten: „Überschneidung mit U13 17:15–18:45 auf
+   KR Nord. Trotzdem speichern?"
+4. Wochenplan einer Saison in eine neue Saison kopieren (Button).
+
+**Akzeptanzkriterien:**
+- [ ] Admin legt einen überschneidenden Slot an → Warnung erscheint; nach Bestätigung gespeichert.
+- [ ] Ausnahme mit Ersetzung erscheint sofort in `/felder` korrekt.
+- [ ] Trainer 1 erreicht die Seiten nicht.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Komponententest: Konfliktdialog erscheint bei gemocktem Konflikt.
+- Manuell: Klickpfade oben.
+
+**Übergabenotiz:**
+
+---
+
+### AP-3.6: Import Wochenplan und Spiele aus Excel
+
+**Status:** ☐ offen
+**Umfang:** L
+**Modell:** opus
+**Abhängigkeiten:** AP-3.1 (kann parallel zu AP-3.2 bis AP-3.5 laufen; berührt nur `scripts/`)
+
+**Ziel & Kontext:**
+Einmalige Übernahme (a) des Standard-Wochenplans aus der Excel-Datei
+„Gesamtplan" (Blatt mit Standard-Trainings, Raster je Wochentag: Spalte A
+Anlage, Spalte B Platz, ab Spalte C 30-Minuten-Spalten 15:00–20:30; in
+belegten Zellen steht die Kabinennummer, in der Nachbarzelle die
+Mannschaft; verbundene Zellen und `#VALUE!`-Fehler kommen vor) und
+(b) der Meisterschaftsspiele aus „Meisterschaftsspiele" (Blatt
+„Alle Spiele": Zeile 1 Mannschaftsnamen ab Spalte B, Spalte A Datum, Zelle
+z. B. `15.00 in St. Martin VS Terlan` oder `16.00 in Schluderns` oder
+`Turnier`). Die Layouts sind unregelmäßig – deshalb Opus, Trockenlauf
+und Vorschau sind Pflicht.
+
+**Betroffene Dateien:**
+- `scripts/import/parseGameCell.ts` + Test (neu) – `parseGameCell(text: string): { time: 'HH:MM' | null; place: string | null; opponent: string | null; isHome: boolean; isTournament: boolean } | null`
+- `scripts/import/parseWeeklyPlan.ts` + Test (neu)
+- `scripts/import/importFields.ts` (neu) – CLI
+- `scripts/import/test-fixtures/weekly-plan-sample.xlsx`, `games-sample.xlsx` (neu, erfundene Daten im Originallayout)
+- `package.json` (ändern: Skripte `import:weekly-plan`, `import:games`)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen (TDD für die Parser):**
+1. `parseGameCell`-Testfälle: `"15.00 in St. Martin VS Terlan"` → 15:00, St. Martin, Terlan, Heim;
+   `"17.00  in St. Martin VS Lana rot"` (doppeltes Leerzeichen) → Gegner „Lana rot";
+   `"17.00 in Moos gegen Lana weiss"` → Heim, Gegner „Lana weiss";
+   `"16.00 in Schluderns"` → auswärts, Ort Schluderns, Gegner null;
+   `"09.30 in Eppan VS Überetsch"` → auswärts (Heimorte sind „St. Martin" und „Moos"; als Konstante konfigurierbar);
+   `"Turnier"` → `isTournament: true`; `"Heim"`/`"Auswärts"` ohne Zeit → `time: null` mit passendem `isHome`; leer → `null`.
+2. `parseWeeklyPlan` liefert `{ weekday, venue, field, start, end, team, cabin }[]` plus Warnungen; aufeinanderfolgende 30-Minuten-Zellen derselben Mannschaft werden zu einem Eintrag zusammengefasst.
+3. CLI mit `--dry-run` (Vorschau-Tabelle + Warnungen) und Zuordnung der
+   Excel-Mannschaftsnamen zu `teams.name` (exakter Vergleich, sonst
+   Abbruch mit Liste der unbekannten Namen). Spiele werden als `events`
+   (`meisterschaft` bzw. `turnier`) der jeweiligen Mannschaft angelegt;
+   Heimspiele erhalten KEIN `field_id` automatisch (Platz vergibt der
+   Admin), aber `is_home = true` und `location`.
+
+**Akzeptanzkriterien:**
+- [ ] Parser-Tests grün.
+- [ ] Trockenlauf mit den Fixtures zeigt plausible Vorschau ohne Absturz.
+- [ ] Import gegen lokale DB: Wochenplan in `/felder` entspricht dem Fixture.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Siehe Testfälle; Smoke-Test des CLI gegen lokale Instanz.
+
+**Übergabenotiz:**
+
+---
+
+### AP-3.rev: Unabhängiges Review Phase 3
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** AP-3.1 bis AP-3.6 (inkl. Phasen-Integrationstest)
+
+**Ziel & Kontext:**
+Unabhängige Qualitätsprüfung der Phase 3 durch einen Agenten, der an
+keiner Implementierung beteiligt war. Nur lesend – KEINE Datei verändern.
+
+**Vorgehen:**
+1. Jedes Implementierungs-AP gegen seine Akzeptanzkriterien prüfen.
+2. Phasen-Endzustand (Abschnitt 6, Phase 3) und Regressionscheck Phasen 1–2.
+3. Scope-Check gegen Abschnitt 2.
+4. Sicherheits-Check: RLS der neuen Tabellen; Zeitzonenbehandlung in `occupancy.ts`; keine echten Daten im Repo.
+5. Befunde mit Schweregrad, AP, Datei und Fundstelle in die Übergabenotiz.
+
+**Akzeptanzkriterien:**
+- [ ] Jedes Implementierungs-AP geprüft.
+- [ ] Alle Befunde dokumentiert.
+- [ ] Keine Datei verändert.
+
+**Tests:**
+- entfällt (Review-AP).
+
+**Übergabenotiz:**
+
+---
+
+### AP-3.doc: Dokumentation Phase 3 aktualisieren
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-3.rev (und ggf. Korrektur-APs)
+
+**Ziel & Kontext:**
+`DOKUMENTATION.md` und `reference_file_map.md` auf den Stand nach Phase 3 bringen.
+
+**Betroffene Dateien:**
+- `DOKUMENTATION.md`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Übergabenotizen der Phase 3 durchgehen.
+2. Abschnitte 3 (Anlagen, Plätze, Wochenplan, Ausnahmen), 4 (Feature `fields`, Belegungslogik), 6 (z. B. „Neue Anlage hinzufügen", „Saisonwechsel des Wochenplans"), 7 (Import-Anleitung) ergänzen.
+3. Datei-Map abgleichen, „Stand"-Datum setzen.
+
+**Akzeptanzkriterien:**
+- [ ] Jede in Phase 3 neue/geänderte Datei hat eine aktuelle Zeile in der Datei-Map.
+- [ ] Erweiterungspunkte decken die neue Funktionalität ab.
+- [ ] Keine toten Verweise.
+
+**Tests:**
+- Stichprobe: zwei Zeilen der Datei-Map gegen echten Dateiinhalt prüfen.
+
+**Übergabenotiz:**
+
+---
+
+### Phase 4: Trainingsphilosophie und Trainingsinhalte
+
+Branch: `phase-4-inhalte`
+
+### AP-4.1: Datenmodell Inhalte und Medienablage
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** Phase 3 abgeschlossen
+
+**Ziel & Kontext:**
+Struktur für die Trainingsphilosophie (eine oder mehrere Textseiten) und
+die Übungsdatenbank mit Kategorien (z. B. „1 gegen 1", „Überzahl",
+„Torschussübungen"). Bilder/Skizzen/PDFs liegen in Supabase Storage.
+Lesen: alle Angemeldeten. Schreiben: nur Admins (`public.is_admin()`).
+Favoriten: jeder Trainer nur seine eigenen.
+
+**Betroffene Dateien:**
+- `supabase/migrations/<timestamp>_content.sql` (neu)
+- `supabase/tests/004_content_rls.test.sql` (neu)
+- `supabase/seed.sql` (ändern: 1 Philosophie-Seite, 4 Kategorien, 8 Beispielübungen mit Platzhaltertext)
+- `src/lib/database.types.ts` (neu generieren)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen (TDD):**
+1. pgTAP-Tests zuerst, rot bestätigen, committen.
+2. Migration:
+   - `content_pages(id uuid pk, slug text unique not null, title text not null, body_md text not null default '', sort_order int default 0, updated_at timestamptz default now(), updated_by uuid references profiles)`.
+   - `exercise_categories(id uuid pk, name text unique not null, slug text unique not null, description text, sort_order int default 0)`.
+   - `exercises(id uuid pk, category_id uuid not null references exercise_categories on delete restrict, title text not null, summary text, description_md text not null default '', age_groups text[] not null default '{}', duration_min int, players_min int, players_max int, material text, media jsonb not null default '[]', video_url text, created_at timestamptz default now(), updated_at timestamptz default now())`.
+     `media` = Liste `{ path: string, type: 'image' | 'pdf', caption?: string }`; `age_groups` Werte aus `U7`…`U19`, `Erwachsene`.
+   - Volltextsuche: generierte Spalte `search tsvector` aus `title`, `summary`, `description_md` mit Konfiguration `german`, GIN-Index.
+   - `exercise_favorites(profile_id uuid references profiles on delete cascade default auth.uid(), exercise_id uuid references exercises on delete cascade, primary key(profile_id, exercise_id))`.
+   - Storage-Bucket `exercise-media` (privat). Storage-Policies: SELECT für `authenticated`; INSERT/UPDATE/DELETE nur `public.is_admin()`.
+   - RLS: SELECT für `authenticated` auf allen Inhaltstabellen; Schreiben nur `is_admin()`; `exercise_favorites` alle Operationen nur `profile_id = auth.uid()`.
+
+**Testfälle (pgTAP):**
+- Trainer 1 liest Übungen → ok; legt Übung an → Fehler.
+- Trainer 1 legt eigenen Favoriten an → ok; liest Favoriten von Trainer 2 → 0 Zeilen.
+- Admin legt Kategorie und Übung an → ok.
+- Volltextsuche `search @@ websearch_to_tsquery('german', 'Torschuss')` findet die Seed-Übung mit „Torschüsse" im Text.
+- anon liest `exercises` → keine Zeilen.
+
+**Akzeptanzkriterien:**
+- [ ] pgTAP grün; `npx supabase db reset` läuft durch.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Siehe Testfälle.
+
+**Übergabenotiz:**
+
+---
+
+### AP-4.2: Trainingsphilosophie anzeigen und pflegen
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-4.1
+
+**Ziel & Kontext:**
+Die Trainingsphilosophie des Vereins wird als gut lesbare Seite unter
+`/training/philosophie` angezeigt (Tabelle `content_pages`, Slug
+`philosophie`; weitere Seiten mit eigenem Slug möglich). Admins bearbeiten
+den Markdown-Text direkt in der App.
+
+**Betroffene Dateien:**
+- `src/components/ui/Markdown.tsx` (neu) – `react-markdown` + `remark-gfm`, `skipHtml`, Links mit `rel="noopener noreferrer"`
+- `src/features/content/api.ts` (neu) – `useContentPage(slug)`, `useSaveContentPage()`
+- `src/features/content/ContentPage.tsx` (neu) – `/training/seite/:slug`, Alias `/training/philosophie`
+- `src/features/content/ContentEditor.tsx` (neu) – Textfeld + Vorschau (nur Admin)
+- `src/features/training/TrainingHomePage.tsx` (neu) – `/training`: Kacheln „Philosophie" und „Übungen"
+- `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Lesbare Typografie (max. ~70 Zeichen Zeilenlänge, Überschriften-Navigation bei langen Texten).
+2. Editor mit Umschalter „Bearbeiten / Vorschau", Speichern setzt `updated_at`/`updated_by`.
+3. Unter dem Text: „Zuletzt aktualisiert am …".
+
+**Akzeptanzkriterien:**
+- [ ] Seed-Philosophie erscheint formatiert (Überschriften, Listen, Tabellen).
+- [ ] HTML im Markdown (z. B. `<script>`) wird nicht ausgeführt und nicht gerendert.
+- [ ] Admin speichert Änderung; Trainer sieht sie nach Neuladen; Trainer sieht keinen Bearbeiten-Knopf.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Komponententest `Markdown`: `<script>alert(1)</script>` erscheint nicht im DOM; `# Titel` wird `<h1>`.
+
+**Übergabenotiz:**
+
+---
+
+### AP-4.3: Übungsliste mit Kategorien, Suche und Filter
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-4.1 (kann parallel zu AP-4.2 laufen, gemeinsame Datei nur `src/router.tsx` – Änderungen dort nacheinander mergen)
+
+**Ziel & Kontext:**
+Trainer finden Übungen schnell: nach Kategorie, Altersstufe, Spielerzahl,
+Dauer und per Freitextsuche (Spalte `exercises.search`, AP-4.1).
+
+**Betroffene Dateien:**
+- `src/features/exercises/api.ts` (neu) – `useCategories()`, `useExercises(filter: ExerciseFilter)`
+- `src/features/exercises/ExerciseListPage.tsx` (neu) – `/training/uebungen`, Query-Parameter `kategorie`, `alter`, `spieler`, `q`
+- `src/features/exercises/ExerciseCard.tsx`, `FilterBar.tsx` (neu)
+- `src/features/exercises/filter.ts` + Test (neu) – `filterToQueryParams()`, `queryParamsToFilter()`
+- `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Kategorien als horizontale Chips (am Handy scrollbar), „Alle" zuerst.
+2. Filter: Altersstufe (Mehrfachauswahl), Spielerzahl (Zahl; Übung passt,
+   wenn `players_min <= n <= players_max` oder Grenzen leer), Suchfeld
+   (Supabase `.textSearch('search', q, { type: 'websearch', config: 'german' })`).
+3. Filter im URL-Query halten, damit Links teilbar sind.
+4. Karten: Titel, Kategorie, Kurzbeschreibung, Altersstufen, Dauer, Spielerzahl, Favoriten-Stern.
+
+**Akzeptanzkriterien:**
+- [ ] Klickpfad: Kategorie „Überzahl" wählen → nur deren Übungen; Suche „Torschuss" → passende Übung.
+- [ ] Neuladen mit Filter in der URL stellt den Filter wieder her.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest: Hin- und Rückumwandlung Filter ↔ Query-Parameter (leer, alle Felder, Sonderzeichen in `q`).
+
+**Übergabenotiz:**
+
+---
+
+### AP-4.4: Übungsdetail mit Medien und Favoriten
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-4.3
+
+**Ziel & Kontext:**
+Detailseite einer Übung mit Beschreibung (Markdown via
+`src/components/ui/Markdown.tsx` aus AP-4.2), Bildern/Skizzen/PDFs aus
+dem privaten Bucket `exercise-media` und optionalem Video-Link.
+Favoriten (Tabelle `exercise_favorites`) für schnellen Zugriff am Platz.
+
+**Betroffene Dateien:**
+- `src/features/exercises/ExerciseDetailPage.tsx` (neu) – `/training/uebungen/:id`
+- `src/features/exercises/MediaGallery.tsx` (neu) – signierte URLs (`createSignedUrl`, 1 Stunde)
+- `src/features/exercises/api.ts` (ändern) – `useExercise(id)`, `useFavorites()`, `useToggleFavorite()`
+- `src/features/exercises/FavoritesPage.tsx` (neu) – `/training/favoriten`
+- `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Kopf: Titel, Kategorie, Eckdaten (Dauer, Spielerzahl, Altersstufen, Material).
+2. Galerie: Bilder antippen → Vollbild; PDFs als Link „PDF öffnen".
+3. Video-Link nur als externer Link (kein Einbetten, keine Drittanbieter-Cookies).
+4. Favoriten-Stern auf Detail und Karte; Favoritenseite mit Liste.
+
+**Akzeptanzkriterien:**
+- [ ] Seed-Übung mit Bild zeigt das Bild; URL ohne Anmeldung (z. B. im privaten Fenster) liefert nach Ablauf bzw. ohne Signatur keinen Zugriff.
+- [ ] Favorit setzen/entfernen wirkt sofort und bleibt nach Neuladen.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Komponententest Favoriten-Stern mit gemockter Mutation (an/aus).
+- Manuell: Klickpfade bei 390 px.
+
+**Übergabenotiz:**
+
+---
+
+### AP-4.5: Verwaltung: Kategorien und Übungen pflegen
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-4.4
+
+**Ziel & Kontext:**
+Der Admin legt Kategorien an und erstellt/bearbeitet Übungen inklusive
+Bild- und PDF-Upload in den Bucket `exercise-media` (Pfad
+`<exercise_id>/<uuid>.<ext>`).
+
+**Betroffene Dateien:**
+- `src/features/admin/CategoriesAdmin.tsx` (neu)
+- `src/features/admin/ExerciseEditor.tsx` (neu) – `/admin/uebungen/neu`, `/admin/uebungen/:id`
+- `src/features/admin/uploadMedia.ts` + Test (neu) – Validierung `validateUpload(file: { type: string; size: number }): string | null`
+- `src/features/admin/AdminPage.tsx`, `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Kategorien: anlegen, umbenennen, sortieren; Löschen nur, wenn keine Übungen zugeordnet sind (sonst Hinweis).
+2. Übungseditor: alle Felder aus `exercises` (AP-4.1), Markdown mit Vorschau, Uploads (JPEG, PNG, WebP, PDF; max. 10 MB), Reihenfolge und Bildunterschrift der Medien; Bilder vor dem Upload im Browser auf max. 1600 px Kantenlänge verkleinern.
+3. Beim Löschen einer Übung auch ihre Dateien im Bucket löschen.
+
+**Akzeptanzkriterien:**
+- [ ] Admin legt Übung mit 2 Bildern und 1 PDF an; sie erscheint in Liste und Detail.
+- [ ] Datei > 10 MB oder `.exe` wird mit verständlicher Meldung abgelehnt.
+- [ ] Trainer 1 erreicht den Editor nicht; ein direkter Upload-Versuch mit Trainer-Sitzung scheitert (Storage-Policy).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest `validateUpload`: gültiges JPEG, zu groß, falscher Typ.
+
+**Übergabenotiz:**
+
+---
+
+### AP-4.6: Übernahme der gelieferten Philosophie und Übungen
+
+**Status:** ☐ offen (blockiert, bis der Nutzer die Inhalte liefert)
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** AP-4.5; Inhalte vom Nutzer (Datei zur Trainingsphilosophie, Übungssammlung)
+
+**Ziel & Kontext:**
+Der Verein liefert die Trainingsphilosophie als Datei und die
+Übungsinhalte, sortiert nach Kategorien. Format ist noch unbekannt
+(z. B. Word, PDF, Excel, Bilder). Ziel: Inhalte vollständig und sauber
+in `content_pages` und `exercises` übernehmen.
+
+**Betroffene Dateien:**
+- `scripts/import/importContent.ts` (neu, falls ein Skript sinnvoll ist)
+- `reference_file_map.md` (ändern)
+- Die gelieferten Dateien selbst liegen nur in `data/` (nicht committen).
+
+**Vorgehen:**
+1. Gelieferte Dateien sichten; Zuordnung zu Feldern (`title`, `summary`, `description_md`, Altersstufen, Spielerzahl, Dauer, Material, Medien) als Tabelle in der Übergabenotiz vorschlagen und vom Nutzer bestätigen lassen, bevor importiert wird.
+2. Philosophie in Markdown umwandeln (Überschriften, Listen erhalten).
+3. Übungen per Skript oder über den Admin-Editor (AP-4.5) einpflegen; Medien hochladen.
+4. Stichprobe von 5 Übungen gemeinsam mit dem Nutzer prüfen.
+
+**Akzeptanzkriterien:**
+- [ ] Alle gelieferten Kategorien und Übungen sind in der App (Anzahl in Übergabenotiz).
+- [ ] Philosophie vollständig, Formatierung lesbar am Handy.
+- [ ] Nutzer hat die Stichprobe bestätigt.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Zählung Quelle vs. DB; Stichprobe.
+
+**Übergabenotiz:**
+
+---
+
+### AP-4.rev: Unabhängiges Review Phase 4
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** AP-4.1 bis AP-4.5 (AP-4.6 darf bei fehlenden Inhalten noch offen sein; dann Kurz-Review nach AP-4.6 nachholen)
+
+**Ziel & Kontext:**
+Unabhängige Qualitätsprüfung der Phase 4 durch einen Agenten, der an
+keiner Implementierung beteiligt war. Nur lesend – KEINE Datei verändern.
+
+**Vorgehen:**
+1. Jedes Implementierungs-AP gegen seine Akzeptanzkriterien prüfen.
+2. Phasen-Endzustand (Abschnitt 6, Phase 4) und Regressionscheck Phasen 1–3.
+3. Scope-Check gegen Abschnitt 2.
+4. Sicherheits-Check: Markdown rendert kein HTML; Storage-Bucket privat mit korrekten Policies; Upload-Validierung; Favoriten-RLS.
+5. Befunde mit Schweregrad, AP, Datei und Fundstelle in die Übergabenotiz.
+
+**Akzeptanzkriterien:**
+- [ ] Jedes Implementierungs-AP geprüft.
+- [ ] Alle Befunde dokumentiert.
+- [ ] Keine Datei verändert.
+
+**Tests:**
+- entfällt (Review-AP).
+
+**Übergabenotiz:**
+
+---
+
+### AP-4.doc: Dokumentation Phase 4 aktualisieren
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-4.rev (und ggf. Korrektur-APs)
+
+**Ziel & Kontext:**
+`DOKUMENTATION.md` und `reference_file_map.md` auf den Stand nach Phase 4 bringen.
+
+**Betroffene Dateien:**
+- `DOKUMENTATION.md`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Übergabenotizen der Phase 4 durchgehen.
+2. Abschnitte 3 (Inhalte, Storage), 4 (Features `content`, `exercises`), 6 (z. B. „Neue Kategorie", „Neues Übungsfeld hinzufügen", „Trainingsplanung später anbauen") ergänzen.
+3. Datei-Map abgleichen, „Stand"-Datum setzen.
+
+**Akzeptanzkriterien:**
+- [ ] Jede in Phase 4 neue/geänderte Datei hat eine aktuelle Zeile in der Datei-Map.
+- [ ] Erweiterungspunkte decken die neue Funktionalität ab.
+- [ ] Keine toten Verweise.
+
+**Tests:**
+- Stichprobe: zwei Zeilen der Datei-Map gegen echten Dateiinhalt prüfen.
+
+**Übergabenotiz:**
+
+---
+
+### Phase 5: Feinschliff und Einführung
+
+Branch: `phase-5-einfuehrung`
+
+### AP-5.1: Offline-Lesen der zuletzt geladenen Daten
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** Phase 4 abgeschlossen (AP-4.6 darf offen sein)
+
+**Ziel & Kontext:**
+Auf dem Sportplatz ist der Empfang oft schlecht. Zuletzt geladene Daten
+(Spielerlisten, Termine, Feldeinteilung, Übungen, Philosophie) sollen
+offline lesbar sein. Schreiben (Anwesenheit) offline ist NICHT Ziel;
+stattdessen klarer Hinweis.
+
+**Betroffene Dateien:**
+- `src/lib/queryClient.ts` (neu oder ändern) – TanStack Query mit `@tanstack/query-sync-storage-persister` bzw. IndexedDB-Persister (`idb-keyval`), `maxAge` 7 Tage
+- `src/components/layout/OfflineBanner.tsx` (neu)
+- `vite.config.ts` (ändern: Workbox-Laufzeit-Cache für Bilder aus Storage, `CacheFirst`, max. 200 Einträge, 30 Tage)
+- `src/features/auth/AuthProvider.tsx` (ändern: beim Abmelden persistierten Cache löschen)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Query-Cache persistieren; beim Start aus dem Speicher laden.
+2. `OfflineBanner` bei `navigator.onLine === false`: „Offline – du siehst den zuletzt geladenen Stand."
+3. Schreibende Knöpfe (z. B. Anwesenheit) offline deaktivieren mit Hinweis.
+4. Beim Abmelden alle gespeicherten Daten löschen (Datenschutz auf geteilten Geräten).
+
+**Akzeptanzkriterien:**
+- [ ] Klickpfad: Seiten online öffnen, DevTools → Network „Offline", App neu laden → Inhalte sichtbar, Banner sichtbar.
+- [ ] Anwesenheitsknöpfe offline deaktiviert.
+- [ ] Nach Abmelden ist IndexedDB/LocalStorage der App leer (DevTools → Application).
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest: Abmelden ruft das Löschen des Persisters auf (gemockt).
+- Manuell: Klickpfad oben.
+
+**Übergabenotiz:**
+
+---
+
+### AP-5.2: Installationshinweis für iPhone und Android
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** Phase 4 abgeschlossen (parallel zu AP-5.1 möglich; berührt andere Dateien)
+
+**Ziel & Kontext:**
+Viele Trainer kennen PWAs nicht. Ein Hinweis zeigt, wie man die App auf
+den Homescreen legt.
+
+**Betroffene Dateien:**
+- `src/components/layout/InstallHint.tsx` (neu)
+- `src/lib/platform.ts` + Test (neu) – `detectPlatform(userAgent: string, isStandalone: boolean): 'ios' | 'android' | 'desktop' | 'installed'`
+- `src/pages/MorePage.tsx` (ändern: Eintrag „App installieren")
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Android/Chrome: Event `beforeinstallprompt` abfangen, Knopf „App installieren".
+2. iOS Safari: Anleitung mit Teilen-Symbol → „Zum Home-Bildschirm".
+3. Hinweis einmalig auf der Startseite (schließbar, Merker in `localStorage`), dauerhaft unter „Mehr".
+4. In installierter App (standalone) nicht anzeigen.
+
+**Akzeptanzkriterien:**
+- [ ] Hinweis erscheint im mobilen Browser, nicht in der installierten App.
+- [ ] Nach Schließen erscheint er auf der Startseite nicht erneut.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Vitest `detectPlatform` mit je einem iPhone-, Android-, Desktop-User-Agent und `isStandalone = true`.
+
+**Übergabenotiz:**
+
+---
+
+### AP-5.3: Datenschutzhinweis und Impressum
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** Phase 4 abgeschlossen
+
+**Ziel & Kontext:**
+Die App verarbeitet Daten Minderjähriger (Name, Geburtsdatum,
+Anwesenheit). Es braucht eine Datenschutzseite und ein Impressum, die
+ohne Anmeldung erreichbar sind. Den Rechtstext liefert der Verein; dieses
+AP baut Seiten und Platzhalter und listet die technischen Fakten für den
+Text.
+
+**Betroffene Dateien:**
+- `src/pages/PrivacyPage.tsx`, `src/pages/ImprintPage.tsx` (neu) – `/datenschutz`, `/impressum`, öffentlich
+- `src/features/auth/LoginPage.tsx`, `src/pages/MorePage.tsx` (ändern: Links)
+- `docs/datenschutz-fakten.md` (neu) – technische Fakten für den Verein
+- `src/router.tsx`, `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Seiten zeigen Inhalt aus `content_pages` mit Slug `datenschutz` bzw. `impressum` (öffentlich lesbar machen: neue Migration, die genau für diese zwei Slugs SELECT für `anon` erlaubt; pgTAP-Test dafür).
+2. `docs/datenschutz-fakten.md`: welche Daten, Zweck, Speicherort (Supabase, Frankfurt), Hosting (Cloudflare), Zugriffsberechtigte, Löschkonzept (Spieler inaktiv/löschen, Saisonende), keine Tracker, keine Cookies außer Sitzung.
+
+**Akzeptanzkriterien:**
+- [ ] `/datenschutz` und `/impressum` ohne Anmeldung erreichbar; alle anderen Inhalte weiterhin nicht.
+- [ ] pgTAP: anon liest `content_pages` mit Slug `philosophie` → 0 Zeilen; `datenschutz` → 1 Zeile.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Siehe Akzeptanzkriterien.
+
+**Übergabenotiz:**
+
+---
+
+### AP-5.4: Pilottest-Checkliste und Qualitätsprüfung
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** sonnet
+**Abhängigkeiten:** AP-5.1, AP-5.2, AP-5.3
+
+**Ziel & Kontext:**
+Vor der Einladung aller Trainer testen 2–3 Trainer die App eine Woche
+lang. Dieses AP erstellt die Testcheckliste, prüft Leistung und
+Barrierefreiheit und behebt kleine Mängel (≤ 1 Stunde je Mangel; größere
+werden als Korrektur-APs angelegt).
+
+**Betroffene Dateien:**
+- `docs/pilottest.md` (neu) – Checkliste für Pilot-Trainer (Anmelden, App installieren, Anwesenheit erfassen, Feldeinteilung, Übung suchen, Offline) mit Feld für Rückmeldungen
+- `docs/einladung-trainer.md` (neu) – kurzer Text für die Einladungs-E-Mail/WhatsApp an alle Trainer
+- beliebige Dateien für kleine Korrekturen (in Übergabenotiz auflisten)
+- `reference_file_map.md` (ändern)
+
+**Vorgehen:**
+1. Lighthouse (mobil) auf Start, Anwesenheit, Felder, Übungen: Performance ≥ 80, Barrierefreiheit ≥ 90, Best Practices ≥ 90.
+2. Tastaturbedienung und Kontraste prüfen; fehlende `aria-label` an Icon-Knöpfen ergänzen.
+3. Checkliste und Einladungstext schreiben.
+
+**Akzeptanzkriterien:**
+- [ ] Lighthouse-Werte erreicht (Ergebnisse in Übergabenotiz).
+- [ ] `docs/pilottest.md` und `docs/einladung-trainer.md` vorhanden.
+- [ ] Datei-Map aktualisiert.
+
+**Tests:**
+- Lighthouse wie oben; Regression aller Klickpfade der Phasen 1–4 (Stichprobe je Phase).
+
+**Übergabenotiz:**
+
+---
+
+### AP-5.rev: Unabhängiges Review Phase 5 und Gesamtprojekt
+
+**Status:** ☐ offen
+**Umfang:** M
+**Modell:** opus
+**Abhängigkeiten:** AP-5.1 bis AP-5.4 (inkl. Phasen-Integrationstest)
+
+**Ziel & Kontext:**
+Unabhängige Qualitätsprüfung der Phase 5 und abschließender Gesamtcheck
+vor dem Start mit allen Trainern. Nur lesend – KEINE Datei verändern.
+
+**Vorgehen:**
+1. Jedes Implementierungs-AP der Phase 5 gegen seine Akzeptanzkriterien prüfen.
+2. Gesamt-Endzustand: alle Zeilen der Phasenübersicht (Abschnitt 6) erfüllt.
+3. Scope-Check gegen Abschnitt 2.
+4. Sicherheits-Gesamtcheck: alle Tabellen mit RLS, `anon` nur für Datenschutz/Impressum; keine Secrets und keine echten Personendaten im Repo; Offline-Cache wird beim Abmelden gelöscht.
+5. Befunde mit Schweregrad, AP, Datei und Fundstelle in die Übergabenotiz.
+
+**Akzeptanzkriterien:**
+- [ ] Jedes Implementierungs-AP geprüft.
+- [ ] Alle Befunde dokumentiert.
+- [ ] Keine Datei verändert.
+
+**Tests:**
+- entfällt (Review-AP).
+
+**Übergabenotiz:**
+
+---
+
+### AP-5.doc: Abschlussdokumentation Version 1
+
+**Status:** ☐ offen
+**Umfang:** S
+**Modell:** sonnet
+**Abhängigkeiten:** AP-5.rev (und ggf. Korrektur-APs)
+
+**Ziel & Kontext:**
+`DOKUMENTATION.md` und `reference_file_map.md` auf den Endstand von
+Version 1 bringen; Grundlage für spätere Erweiterungen (z. B.
+Spieler-/Eltern-Zugang, Trainingsplanung).
+
+**Betroffene Dateien:**
+- `DOKUMENTATION.md`, `reference_file_map.md`, `README.md` (ändern)
+
+**Vorgehen:**
+1. Übergabenotizen der Phase 5 durchgehen.
+2. Abschnitte 4, 6, 7 ergänzen (Offline, Installation, Datenschutzseiten, Betrieb: Saisonwechsel, Trainer hinzufügen/entfernen, Backup einspielen).
+3. Abschnitt 8 „Offene Punkte": alle Nicht-Ziele und gesammelten Ideen aus Übergabenotizen.
+4. Datei-Map abgleichen, „Stand"-Datum setzen.
+
+**Akzeptanzkriterien:**
+- [ ] Jede Datei des Projekts (außer Sammelzeilen) hat eine aktuelle Zeile in der Datei-Map.
+- [ ] Erweiterungspunkte decken alle Module ab.
+- [ ] Keine toten Verweise.
+
+**Tests:**
+- Stichprobe: drei Zeilen der Datei-Map gegen echten Dateiinhalt prüfen.
+
+**Übergabenotiz:**
+
+## 8. Status
+
+Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · ☑ erledigt · ✗ blockiert
+
+| AP | Titel | Modell | Status | Abhängig von | Parallel mit | Notiz |
+|---|---|---|---|---|---|---|
+| AP-1.1 | Projektgerüst und Werkzeuge | sonnet | ☐ | – | – | |
+| AP-1.2 | Supabase-Projekte und Client (Nutzer-Schritt) | sonnet | ☐ | AP-1.1 | – | |
+| AP-1.3 | Datenmodell Basis mit RLS | opus | ☐ | AP-1.2 | AP-1.7 | |
+| AP-1.4 | Anmeldung und Sitzung | opus | ☐ | AP-1.3 | AP-1.7 | |
+| AP-1.5 | App-Rahmen, Navigation, PWA | sonnet | ☐ | AP-1.4 | AP-1.7 | |
+| AP-1.6 | Verwaltung: Trainer, Saison, Mannschaften | opus | ☐ | AP-1.5 | AP-1.7 | |
+| AP-1.7 | CI, Deployment, Datensicherung (Nutzer-Schritt) | sonnet | ☐ | AP-1.1, AP-1.2 | AP-1.3 – AP-1.6 | |
+| AP-1.8 | Startseite und Spielerliste | sonnet | ☐ | AP-1.6 | – | |
+| AP-1.rev | Review Phase 1 | opus | ☐ | AP-1.1 – AP-1.8 | – | |
+| AP-1.doc | Doku Phase 1 | sonnet | ☐ | AP-1.rev | – | |
+| AP-2.1 | Datenmodell Termine und Anwesenheit | opus | ☐ | Phase 1 | – | |
+| AP-2.2 | Termine und Trainingsserien | sonnet | ☐ | AP-2.1 | AP-2.6 | |
+| AP-2.3 | Anwesenheit am Handy erfassen | sonnet | ☐ | AP-2.2 | AP-2.6 | |
+| AP-2.4 | Auswertung und Leseansicht | sonnet | ☐ | AP-2.3 | AP-2.6 | |
+| AP-2.5 | Export nach Excel | sonnet | ☐ | AP-2.4 | AP-2.6 | |
+| AP-2.6 | Import Anwesenheitslisten | sonnet | ☐ | AP-2.1 | AP-2.2 – AP-2.5 | |
+| AP-2.rev | Review Phase 2 | opus | ☐ | AP-2.1 – AP-2.6 | – | |
+| AP-2.doc | Doku Phase 2 | sonnet | ☐ | AP-2.rev | – | |
+| AP-3.1 | Datenmodell Anlagen, Plätze, Belegung | opus | ☐ | Phase 2 | – | |
+| AP-3.2 | Belegungslogik | sonnet | ☐ | AP-3.1 | AP-3.6 | |
+| AP-3.3 | Wochenansicht je Anlage | sonnet | ☐ | AP-3.2 | AP-3.6 | |
+| AP-3.4 | Meine Trainingszeiten | sonnet | ☐ | AP-3.3 | AP-3.5, AP-3.6 | |
+| AP-3.5 | Verwaltung Wochenplan und Ausnahmen | sonnet | ☐ | AP-3.3 | AP-3.4, AP-3.6 | |
+| AP-3.6 | Import Wochenplan und Spiele | opus | ☐ | AP-3.1 | AP-3.2 – AP-3.5 | |
+| AP-3.rev | Review Phase 3 | opus | ☐ | AP-3.1 – AP-3.6 | – | |
+| AP-3.doc | Doku Phase 3 | sonnet | ☐ | AP-3.rev | – | |
+| AP-4.1 | Datenmodell Inhalte und Medien | opus | ☐ | Phase 3 | – | |
+| AP-4.2 | Trainingsphilosophie | sonnet | ☐ | AP-4.1 | AP-4.3 | |
+| AP-4.3 | Übungsliste, Suche, Filter | sonnet | ☐ | AP-4.1 | AP-4.2 | |
+| AP-4.4 | Übungsdetail und Favoriten | sonnet | ☐ | AP-4.3 | – | |
+| AP-4.5 | Verwaltung Kategorien und Übungen | sonnet | ☐ | AP-4.4 | – | |
+| AP-4.6 | Übernahme gelieferter Inhalte | opus | ✗ | AP-4.5 | – | wartet auf Inhalte vom Verein |
+| AP-4.rev | Review Phase 4 | opus | ☐ | AP-4.1 – AP-4.5 | – | |
+| AP-4.doc | Doku Phase 4 | sonnet | ☐ | AP-4.rev | – | |
+| AP-5.1 | Offline-Lesen | opus | ☐ | Phase 4 | AP-5.2 | |
+| AP-5.2 | Installationshinweis | sonnet | ☐ | Phase 4 | AP-5.1, AP-5.3 | |
+| AP-5.3 | Datenschutz und Impressum | sonnet | ☐ | Phase 4 | AP-5.2 | |
+| AP-5.4 | Pilottest und Qualitätsprüfung | sonnet | ☐ | AP-5.1, AP-5.2, AP-5.3 | – | |
+| AP-5.rev | Review Phase 5 und Gesamt | opus | ☐ | AP-5.1 – AP-5.4 | – | |
+| AP-5.doc | Abschlussdokumentation | sonnet | ☐ | AP-5.rev | – | |
+
+## 9. Testprotokoll
+
+Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und pro Phasenabschluss.
+
+| Datum | AP / Phase | Getestet | Ergebnis | Getestet von |
+|---|---|---|---|---|
+| | AP-1.1 | | | |
+| | AP-1.2 | | | |
+| | AP-1.3 | | | |
+| | AP-1.4 | | | |
+| | AP-1.5 | | | |
+| | AP-1.6 | | | |
+| | AP-1.7 | | | |
+| | AP-1.8 | | | |
+| | Phase 1 Integration + Regression | | | |
+| | AP-1.rev | | | |
+| | AP-1.doc | | | |
+| | AP-2.1 | | | |
+| | AP-2.2 | | | |
+| | AP-2.3 | | | |
+| | AP-2.4 | | | |
+| | AP-2.5 | | | |
+| | AP-2.6 | | | |
+| | Phase 2 Integration + Regression | | | |
+| | AP-2.rev | | | |
+| | AP-2.doc | | | |
+| | AP-3.1 | | | |
+| | AP-3.2 | | | |
+| | AP-3.3 | | | |
+| | AP-3.4 | | | |
+| | AP-3.5 | | | |
+| | AP-3.6 | | | |
+| | Phase 3 Integration + Regression | | | |
+| | AP-3.rev | | | |
+| | AP-3.doc | | | |
+| | AP-4.1 | | | |
+| | AP-4.2 | | | |
+| | AP-4.3 | | | |
+| | AP-4.4 | | | |
+| | AP-4.5 | | | |
+| | AP-4.6 | | | |
+| | Phase 4 Integration + Regression | | | |
+| | AP-4.rev | | | |
+| | AP-4.doc | | | |
+| | AP-5.1 | | | |
+| | AP-5.2 | | | |
+| | AP-5.3 | | | |
+| | AP-5.4 | | | |
+| | Phase 5 Integration + Regression | | | |
+| | AP-5.rev | | | |
+| | AP-5.doc | | | |
+
+## 10. Dokumentation
+
+- **Projektdokumentation:** `DOKUMENTATION.md` (Repo-Root) – umfassende
+  Beschreibung von Architektur, Datenmodell, Komponenten, Konventionen und
+  Erweiterungspunkten. Wird in AP-1.doc angelegt und je Phase im
+  AP-<N>.doc aktualisiert.
+- **Datei-Map:** `reference_file_map.md` (Repo-Root) – tabellarische
+  Übersicht aller projektrelevanten Dateien (Datei | Zweck | Wichtige
+  Funktionen/Inhalte | Hängt ab von). Wird in AP-1.1 angelegt und von
+  jedem AP gepflegt, das Dateien anlegt oder wesentlich ändert.
