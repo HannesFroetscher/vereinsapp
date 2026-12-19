@@ -96,13 +96,22 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
   Alle/Training/Spiele, Excel-Export mit Zeile „Gesamt Einheiten“). Startseite: Karte „Heute“. Zeitrechnung ohne Zusatzbibliothek
   in `src/lib/zonedTime.ts` (Europe/Rome, Zeitumstellung getestet). Serien erzeugt
   `generateSeries` (max. 300 Termine), Uhrzeitänderungen `applyTimeChange`.
+- **„Alle anwesend“** in `AttendancePage`: sind alle markiert, wird der Knopf zu „Alle entmarkieren“
+  und setzt alle Einträge zurück (Rückfrage nur, wenn E/U dabei sind).
+- **Kalender** (`src/features/calendar/`, `/kalender`, eigener Reiter): Monatsraster Mo–So
+  (`monthGrid`), Filter meine / alle / eine Mannschaft, Punkte am Handy und Zeit+Mannschaft am PC,
+  Tagesliste mit Link zur Anwesenheit. `useCalendarEvents` nutzt den Query-Schlüssel `events`, damit
+  Änderungen an Terminen den Kalender automatisch auffrischen.
 - **Excel-Export** (`exportXlsx.ts`): Layout der bisherigen Vereinslisten (Datumszeile, Kürzelzeile,
   1/E/U, Anwesend/Prozent/Unentschuldigt); `write-excel-file` wird erst beim Klick geladen.
 - **Import** (`src/features/import/`, `/admin/import`): nur Admins (Route `adminOnly`). Excel wird
   mit `read-excel-file` nur im Browser gelesen, `parseAttendanceSheet` erkennt das Vereinsformat,
-  Vorschau mit editierbaren Namen; `planImport` verhindert doppelte Spieler. Optional werden Termine
-  (17:00, Notiz „aus Excel übernommen“) und Anwesenheit übernommen, aber nur wenn die Mannschaft im
-  Zeitraum noch keine Termine hat. Die Datenbank erlaubt die gleichen Schreibzugriffe auch Trainern
+  Vorschau mit editierbaren Namen; `planImport` verhindert doppelte Spieler. Saison und Mannschaft
+  sind wählbar, also auch frühere Saisonen. Optional wird die Anwesenheit übernommen: `matchEvents`
+  ordnet jede Excel-Spalte einem vorhandenen Termin am selben Tag (Rom-Zeit, gleiche Art bevorzugt)
+  zu; nur fehlende Termine werden neu angelegt (17:00, Notiz „aus Excel übernommen“). Anwesenheit wird
+  mit `ignoreDuplicates` geschrieben, vorhandene Einträge bleiben unverändert; ein erneuter Import
+  ist damit harmlos. Bei einem Fehler werden die neu angelegten Termine wieder entfernt. Die Datenbank erlaubt die gleichen Schreibzugriffe auch Trainern
   für ihre eigene Mannschaft – der Import gibt also niemandem zusätzliche Rechte.
 - **Verwaltung** (`src/features/admin/`): `/admin`, `/admin/trainer` (einladen, zuordnen, Rollen),
   `/admin/mannschaften`, `/admin/saisonen`. Einladen ruft die Edge Function `invite-trainer`.
@@ -196,7 +205,8 @@ backup/schema.sql -f backup/data.sql` (nur in ein leeres Projekt).
 ## 8. Offene Punkte / bekannte Einschränkungen
 
 - Spielerlisten-Import: Namen werden als „Nachname Vorname“ gelesen (erstes Wort = Nachname);
-  Doppelnamen bitte in der Vorschau korrigieren. Importierte Termine haben 17:00 als Startzeit.
+  Doppelnamen bitte in der Vorschau korrigieren. Neu angelegte Termine aus dem Import haben 17:00 als
+  Startzeit; Termine am selben Tag werden ergänzt statt doppelt angelegt.
 - Bei einem Teilfehler des Imports bleiben bereits angelegte Spieler bestehen (ein erneuter Import
   legt sie nicht doppelt an).
 

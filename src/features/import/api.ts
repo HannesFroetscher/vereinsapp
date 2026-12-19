@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { toUtcIso, addDays } from '../../lib/zonedTime'
 import type { ParsedSheet } from './parseAttendanceSheet'
+import { matchEvents } from './matchEvents'
 import { nameKey, planImport } from './planImport'
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
@@ -14,7 +15,8 @@ export interface ImportResult {
   existing: number
   events: number
   marks: number
-  attendanceSkipped: boolean
+  /** Excel-Termine, die einem vorhandenen Termin zugeordnet wurden */
+  matchedEvents: number
 }
 
 /** Startzeit für importierte Termine ohne bekannte Uhrzeit. */
@@ -77,59 +79,76 @@ export function useImportSquad() {
         existing: Object.keys(existingIds).length,
         events: 0,
         marks: 0,
-        attendanceSkipped: false,
+        matchedEvents: 0,
       }
       if (!withAttendance || sheet.events.length === 0) return result
 
+      // Vorhandene Termine im Zeitraum laden und nach Tag zuordnen (alte Listen ergänzen)
       const dates = sheet.events.map((e) => e.date).sort()
       const from = toUtcIso(dates[0], '00:00')
       const to = toUtcIso(addDays(dates.at(-1)!, 1), '00:00')
-      const { count, error: countError } = await supabase
+      const existingRes = await supabase
         .from('events')
-        .select('id', { count: 'exact', head: true })
+        .select('id, starts_at, type')
         .eq('team_id', teamId)
         .gte('starts_at', from)
         .lt('starts_at', to)
-      if (countError)
-        throw new Error(
-          `Spieler übernommen, Prüfung der Termine fehlgeschlagen: ${countError.message}`,
-        )
-      if ((count ?? 0) > 0) return { ...result, attendanceSkipped: true }
-
-      const events = sheet.events.map((e) => ({
-        id: crypto.randomUUID(),
-        team_id: teamId,
-        type: e.type,
-        starts_at: toUtcIso(e.date, IMPORT_START_TIME),
-        note: 'aus Excel übernommen',
-      }))
-      const evRes = await supabase.from('events').insert(events)
-      if (evRes.error)
-        throw new Error(
-          `Spieler übernommen, Termine nicht: ${evRes.error.message}. Ein erneuter Import legt keine doppelten Spieler an.`,
-        )
+      if (existingRes.error)
+        throw new Error(`Spieler übernommen, Termine nicht geprüft: ${existingRes.error.message}`)
+      const matched = matchEvents(sheet.events, existingRes.data ?? [])
+      const eventIds = matched.map((id) => id ?? crypto.randomUUID())
+      const newEvents = sheet.events
+        .map((e, i) => ({
+          id: eventIds[i],
+          team_id: teamId,
+          type: e.type,
+          starts_at: toUtcIso(e.date, IMPORT_START_TIME),
+          note: 'aus Excel übernommen',
+        }))
+        .filter((_e, i) => matched[i] === null)
+      if (newEvents.length) {
+        const evRes = await supabase.from('events').insert(newEvents)
+        if (evRes.error)
+          throw new Error(
+            `Spieler übernommen, Termine nicht: ${evRes.error.message}. Ein erneuter Import legt keine doppelten Spieler an.`,
+          )
+      }
       const marks = sheet.marks
         .filter((m) => idByIndex[m.playerIndex])
         .map((m) => ({
-          event_id: events[m.eventIndex].id,
+          event_id: eventIds[m.eventIndex],
           player_id: idByIndex[m.playerIndex],
           status: m.status,
         }))
+      // Vorhandene Einträge bleiben unverändert, nur fehlende werden ergänzt
       if (marks.length) {
-        const res = await supabase.from('attendance').insert(marks)
+        const res = await supabase
+          .from('attendance')
+          .upsert(marks, { onConflict: 'event_id,player_id', ignoreDuplicates: true })
         if (res.error) {
-          // Aufräumen: angelegte Termine wieder entfernen (Anwesenheit kaskadiert)
-          await supabase
-            .from('events')
-            .delete()
-            .in(
-              'id',
-              events.map((e) => e.id),
-            )
-          throw new Error(`Anwesenheit nicht übernommen: ${res.error.message}`)
+          const cleanup = newEvents.length
+            ? await supabase
+                .from('events')
+                .delete()
+                .in(
+                  'id',
+                  newEvents.map((e) => e.id),
+                )
+            : { error: null }
+          throw new Error(
+            `Spieler übernommen, Anwesenheit nicht: ${res.error.message}.` +
+              (cleanup.error
+                ? ' Bitte die neuen Termine („aus Excel übernommen“) von Hand löschen.'
+                : ''),
+          )
         }
       }
-      return { ...result, events: events.length, marks: marks.length }
+      return {
+        ...result,
+        events: newEvents.length,
+        matchedEvents: matched.filter(Boolean).length,
+        marks: marks.length,
+      }
     },
     onSuccess: () => {
       void qc.invalidateQueries()

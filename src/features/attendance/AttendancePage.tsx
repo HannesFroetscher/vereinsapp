@@ -44,6 +44,7 @@ export function AttendancePage() {
   const { players: squad, staff } = groupSquad(people)
   const { present, total } = countPresent(people, marks)
   const open = missingPlayers(people, marks)
+  const allMarked = open.length === 0 && squad.length > 0
   const ev = event.data
   const start = toZoned(ev.starts_at).time
 
@@ -110,12 +111,24 @@ export function AttendancePage() {
         </p>
         {canEdit && (
           <Button
-            disabled={open.length === 0 || setAttendance.isPending}
-            onClick={() =>
-              setAttendance.mutate(open.map((id) => ({ playerId: id, status: 'anwesend' })))
-            }
+            variant={allMarked ? 'secondary' : 'primary'}
+            disabled={squad.length === 0 || setAttendance.isPending}
+            onClick={() => {
+              if (!allMarked) {
+                setAttendance.mutate(open.map((id) => ({ playerId: id, status: 'anwesend' })))
+                return
+              }
+              // Zweites Tippen: alle Spieler wieder entmarkieren (Rückfrage, wenn E/U dabei sind)
+              const hasAbsences = squad.some((p) => marks[p.id] && marks[p.id] !== 'anwesend')
+              if (
+                hasAbsences &&
+                !window.confirm('Alle Einträge der Spieler entfernen, auch E und U?')
+              )
+                return
+              setAttendance.mutate(squad.map((p) => ({ playerId: p.id, status: null })))
+            }}
           >
-            Alle anwesend
+            {allMarked ? 'Alle entmarkieren' : 'Alle anwesend'}
           </Button>
         )}
       </div>

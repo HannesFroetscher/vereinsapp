@@ -5,7 +5,7 @@ import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { BackToAdmin } from '../admin/AdminPage'
-import { useTeams } from '../teams/api'
+import { useSeasons, useTeamsOfSeason } from '../admin/api'
 import { useImportSquad, type ImportResult } from './api'
 import { parseAttendanceSheet, type ParsedSheet } from './parseAttendanceSheet'
 
@@ -13,7 +13,11 @@ type Sheets = { sheet: string; data: unknown[][] }[]
 
 /** Admin: Spielerliste (optional mit bisheriger Anwesenheit) aus Excel übernehmen. */
 export function ImportPage() {
-  const { teams, season } = useTeams()
+  const seasons = useSeasons()
+  const [seasonId, setSeasonId] = useState('')
+  const currentSeasonId = seasons.data?.find((s) => s.is_current)?.id ?? ''
+  const activeSeasonId = seasonId || currentSeasonId
+  const teams = useTeamsOfSeason(activeSeasonId || undefined).data ?? []
   const importSquad = useImportSquad()
   const [teamId, setTeamId] = useState('')
   const [sheets, setSheets] = useState<Sheets | null>(null)
@@ -61,13 +65,32 @@ export function ImportPage() {
   return (
     <Page>
       <BackToAdmin />
-      <PageHeader title="Spielerliste importieren" />
+      <PageHeader title="Excel-Import: Spieler und Anwesenheit" />
       <p className="mb-4 text-sm text-slate-600">
         Die Excel-Datei wird nur in deinem Browser gelesen. Übernommen werden ausschließlich die
-        Zeilen, die du unten bestätigst. Trainer können einzelne Spieler weiterhin selbst anlegen.
+        Zeilen, die du unten bestätigst. Auch alte Anwesenheitslisten früherer Saisonen lassen sich
+        übernehmen: Termine am selben Tag werden ergänzt, vorhandene Einträge bleiben unverändert.
+        Trainer können einzelne Spieler weiterhin selbst anlegen.
       </p>
       <Card className="mb-4 space-y-3">
-        <Field label={`Mannschaft (${season?.name ?? 'aktuelle Saison'})`}>
+        <Field label="Saison">
+          <select
+            className={inputClass}
+            value={activeSeasonId}
+            onChange={(e) => {
+              setSeasonId(e.target.value)
+              setTeamId('')
+            }}
+          >
+            {(seasons.data ?? []).map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+                {s.is_current ? ' (aktuell)' : ''}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Mannschaft">
           <select className={inputClass} value={teamId} onChange={(e) => setTeamId(e.target.value)}>
             <option value="">Bitte wählen …</option>
             {teams.map((t) => (
@@ -131,7 +154,7 @@ export function ImportPage() {
                   checked={withAttendance}
                   onChange={(e) => setWithAttendance(e.target.checked)}
                 />
-                Bisherige Anwesenheit mitübernehmen (Termine mit Startzeit 17:00)
+                Anwesenheit mitübernehmen (fehlende Termine werden mit Startzeit 17:00 angelegt)
               </label>
             )}
           </Card>
@@ -209,15 +232,9 @@ export function ImportPage() {
           <p className="font-semibold">Import abgeschlossen</p>
           <p className="text-sm">
             {result.created} Spieler neu angelegt, {result.existing} bereits vorhanden.
-            {result.events > 0 &&
-              ` ${result.events} Termine und ${result.marks} Anwesenheitseinträge übernommen.`}
+            {result.marks > 0 &&
+              ` ${result.marks} Anwesenheitseinträge verarbeitet (vorhandene blieben unverändert); ${result.events} Termine neu angelegt, ${result.matchedEvents} vorhandenen Terminen zugeordnet.`}
           </p>
-          {result.attendanceSkipped && (
-            <p className="mt-1 text-sm text-amber-900">
-              Die Anwesenheit wurde nicht übernommen, weil die Mannschaft in diesem Zeitraum schon
-              Termine hat.
-            </p>
-          )}
         </Card>
       )}
     </Page>

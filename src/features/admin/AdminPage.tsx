@@ -9,8 +9,8 @@ const sections = [
   { to: '/admin/saisonen', title: 'Saisonen', text: 'Saisonen anlegen, aktuelle Saison festlegen' },
   {
     to: '/admin/import',
-    title: 'Spielerliste importieren',
-    text: 'Spieler und bisherige Anwesenheit aus Excel übernehmen',
+    title: 'Excel-Import',
+    text: 'Spielerlisten und alte Anwesenheitslisten (.xlsx) übernehmen',
   },
 ]
 

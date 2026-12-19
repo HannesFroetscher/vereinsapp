@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { BottomNav } from './BottomNav'
 
 describe('BottomNav', () => {
-  it('zeigt fünf Bereiche mit den richtigen Zielen', () => {
+  it('zeigt sechs Bereiche mit den richtigen Zielen', () => {
     render(
       <MemoryRouter initialEntries={['/felder']}>
         <BottomNav />
@@ -13,6 +13,7 @@ describe('BottomNav', () => {
     expect(links.map((l) => l.getAttribute('href'))).toEqual([
       '/',
       '/anwesenheit',
+      '/kalender',
       '/felder',
       '/training',
       '/mehr',

@@ -3,7 +3,11 @@ import { vi } from 'vitest'
 import { renderRoutes } from '../../test/renderWithAuth'
 import { AttendancePage } from './AttendancePage'
 
-const mocks = vi.hoisted(() => ({ canEdit: true, mutate: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  canEdit: true,
+  mutate: vi.fn(),
+  marks: { a: 'entschuldigt' } as Record<string, string>,
+}))
 const person = (id: string, last: string, squad_role = 'spieler') => ({
   id,
   team_id: 't1',
@@ -40,7 +44,7 @@ vi.mock('./api', () => ({
       ends_at: null,
     },
   }),
-  useAttendance: () => ({ isLoading: false, data: { a: 'entschuldigt' } }),
+  useAttendance: () => ({ isLoading: false, data: mocks.marks }),
   useSetAttendance: () => ({ isPending: false, isError: false, mutate: mocks.mutate }),
   useAdjacentEvents: () => ({
     data: { prev: null, next: { id: 'e2', type: 'training', starts_at: '2026-12-21T16:15:00Z' } },
@@ -87,5 +91,21 @@ describe('AttendancePage – blättern', () => {
     const links = nav.querySelectorAll('a')
     expect(links).toHaveLength(1)
     expect(links[0].getAttribute('href')).toBe('/anwesenheit/termin/e2')
+  })
+})
+
+describe('AttendancePage – Alle entmarkieren', () => {
+  it('zweites Tippen entfernt alle Spieler-Einträge', () => {
+    mocks.canEdit = true
+    mocks.marks = { a: 'anwesend', b: 'anwesend', c: 'anwesend' }
+    mocks.mutate.mockClear()
+    renderRoutes(routes, 'trainer', '/anwesenheit/termin/e1')
+    fireEvent.click(screen.getByRole('button', { name: 'Alle entmarkieren' }))
+    expect(mocks.mutate).toHaveBeenCalledWith([
+      { playerId: 'a', status: null },
+      { playerId: 'b', status: null },
+      { playerId: 'c', status: null },
+    ])
+    mocks.marks = { a: 'entschuldigt' }
   })
 })

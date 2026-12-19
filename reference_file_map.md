@@ -47,7 +47,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/components/layout/AppLayout.tsx` | Rahmen aller angemeldeten Seiten | `AppLayout` | `BottomNav`, `SideNav` |
 | `src/components/layout/BottomNav.tsx` | Navigation unten (< 768 px) | `BottomNav` | `navItems.tsx` |
 | `src/components/layout/SideNav.tsx` | Navigation links (≥ 768 px) | `SideNav` | `navItems.tsx` |
-| `src/components/layout/navItems.tsx` | Die fünf Hauptbereiche mit Icons | `navItems` | – |
+| `src/components/layout/navItems.tsx` | Die sechs Hauptbereiche mit Icons (inkl. Kalender) | `navItems` | – |
 | `src/components/ui/Button.tsx`, `Card.tsx`, `PageHeader.tsx`, `EmptyState.tsx`, `Spinner.tsx`, `Page.tsx` | Basis-UI-Bausteine (Tailwind) | gleichnamige Komponenten | – |
 | `src/pages/ComingSoonPage.tsx` | Platzhalter für noch nicht gebaute Bereiche | `ComingSoonPage({ title })` | UI-Bausteine |
 | `src/pages/MorePage.tsx` | `/mehr`: Profil, Verwaltung (Admin), Abmelden | `MorePage` | `useAuth.ts` |
@@ -59,7 +59,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/functions/deno.json` | Deno-Einstellungen der Functions | – | – |
 | `src/components/ui/form.tsx` | Formular-Bausteine | `inputClass`, `Field`, `ErrorText` | – |
 | `src/features/admin/api.ts` | Daten-Hooks der Verwaltung | `useSeasons`, `useTeamsOfSeason`, `useTrainers`, `useInviteTrainer`, `useSetTrainerTeams`, `useSetRole` u. a. | `lib/supabase.ts` |
-| `src/features/admin/AdminPage.tsx` | `/admin` Übersicht (inkl. Spielerliste importieren) | `AdminPage`, `BackToAdmin` | – |
+| `src/features/admin/AdminPage.tsx` | `/admin` Übersicht (inkl. Excel-Import) | `AdminPage`, `BackToAdmin` | – |
 | `src/features/admin/SeasonsAdmin.tsx` | `/admin/saisonen` | `SeasonsAdmin` | `api.ts` |
 | `src/features/admin/TeamsAdmin.tsx` | `/admin/mannschaften` | `TeamsAdmin` | `api.ts` |
 | `src/features/admin/TrainersAdmin.tsx` | `/admin/trainer`: einladen, zuordnen, Rollen | `TrainersAdmin` | `api.ts`, `useAuth` |
@@ -118,8 +118,12 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/attendance/exportXlsx.ts` (+ Test) | Excel-Export im Layout der Vereinslisten | `buildAttendanceRows`, `exportFileName`, `downloadAttendanceXlsx` | `write-excel-file` (dynamisch geladen) |
 | `src/features/import/parseAttendanceSheet.ts` (+ Test) | Excel-Anwesenheitsliste lesen (Spieler, Termine, 1/E/U, Warnungen) | `parseAttendanceSheet`, `toIsoDate`, `ParsedSheet` | `attendance/eventLabels` |
 | `src/features/import/planImport.ts` (+ Test) | Neue vs. vorhandene Spieler bestimmen | `planImport`, `nameKey` | – |
-| `src/features/import/api.ts` | Import mit Admin-Rechten (Spieler, Termine, Anwesenheit) | `useImportSquad`, `IMPORT_START_TIME` | `planImport`, `zonedTime` |
-| `src/features/import/ImportPage.tsx` | `/admin/import` – Datei wählen, Vorschau, übernehmen | `ImportPage` | `read-excel-file` (dynamisch), `api` |
+| `src/features/import/matchEvents.ts` (+ Test) | Excel-Spalten vorhandenen Terminen am selben Tag zuordnen | `matchEvents` | `zonedTime` |
+| `src/features/calendar/monthGrid.ts` (+ Test) | Monatsraster Mo–So, Monat blättern, Titel | `monthGrid`, `shiftMonth`, `monthTitle` | `zonedTime` |
+| `src/features/calendar/api.ts` | Termine mehrerer Mannschaften im Zeitraum | `useCalendarEvents` | Supabase |
+| `src/features/calendar/CalendarPage.tsx` | `/kalender` – Monatsansicht mit Filter und Tagesliste | `CalendarPage` | `monthGrid`, `api`, `teams/api` |
+| `src/features/import/api.ts` | Import (Spieler, Termine ergänzen, Anwesenheit ohne Überschreiben) | `useImportSquad`, `IMPORT_START_TIME` | `planImport`, `zonedTime` |
+| `src/features/import/ImportPage.tsx` | `/admin/import` – Saison/Mannschaft, Datei, Vorschau, übernehmen | `ImportPage` | `read-excel-file` (dynamisch), `api` |
 | `src/features/teams/PlayerPage.tsx` | `/mannschaften/:teamId/spieler/:playerId` – Stammdaten, Saisonwerte, Notizen | `PlayerPage` | `api`, `PlayerNotes` |
 | `src/features/teams/PlayerNotes.tsx` (+ Test) | Notizen anlegen/bearbeiten/löschen (nur eigene Mannschaft) | `PlayerNotes` | `api` (`usePlayerNotes`, `useSaveNote`, `useDeleteNote`) |
 | `src/router.tsx` | Alle Routen (öffentlich, angemeldet, `adminOnly`) inkl. Anwesenheit, Spielerseite, Import | `routes`, `createAppRouter()` | Seiten aller Features |
