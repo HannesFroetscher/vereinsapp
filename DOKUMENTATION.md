@@ -48,7 +48,7 @@ Knöpfe nur zusätzlich aus.
 | `venues` | Anlagen (Mortin, Moos) | `name`, `sort_order` |
 | `fields` | Buchbare Plätze | `venue_id`, `name`, `short_name`, `full_field_key` (gleicher Schlüssel = zwei Hälften eines ganzen Feldes; `null` = ganzes Feld) |
 | `field_bookings` | Feldeinteilung tagesgenau im 15-Minuten-Raster | `field_id`, `date`, `start_time`, `end_time` (Vielfache von 15 min), `team_id`, `kind` (`training`/`spiel`/`sperre`/`sonstiges`), `cabin`, `with_buffer` (graues Kästchen 15 min davor, belegt mit), `note`, `event_id`, `created_by` |
-| `field_windows` | Vom Admin freigegebene Zeitfenster für Trainer-Buchungen | `field_id`, `date`, `start_time`, `end_time` |
+| `field_open_weeks` | Vom Admin zur Buchung durch Trainer geöffnete Wochen | `week_start` (Montag), `opened_by`, `opened_at` |
 | `player_notes` | Notizen zu einer Person | `player_id`, `body` (1–2000 Zeichen), `created_by`, `created_at`, `updated_at` |
 
 **View `player_attendance_stats`** (`security_invoker`): je Person und Saison `events_total`
@@ -58,7 +58,7 @@ dieselben Werte im Browser (`matrixStats.ts`), weil sie zusätzlich nach Termina
 
 **Rechte (RLS):** Angemeldete lesen alle Tabellen. Schreiben: `seasons`, `teams`,
 `team_trainers` nur Admins; `players` nur Trainer der Mannschaft (`is_trainer_of(team_id)`) oder
-Admins; `venues`, `fields`, `field_windows` nur Admins; `field_bookings` anlegen Admin oder Trainer der Mannschaft, ändern nur Admin, löschen Admin bzw. Trainer nur Trainings der eigenen Mannschaft; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
+Admins; `venues`, `fields`, `field_open_weeks` nur Admins; `field_bookings` anlegen Admin oder Trainer der Mannschaft, ändern nur Admin, löschen Admin bzw. Trainer nur Trainings der eigenen Mannschaft; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
 `protect_profile_role`). `events` und `attendance`: lesen alle Angemeldeten, schreiben Trainer der
 Mannschaft bzw. Admins. `player_notes` abweichend: lesen und anlegen nur Trainer der Mannschaft und
 Admins, ändern/löschen nur der Verfasser oder ein Admin. Nicht angemeldete (`anon`) sehen nichts.
@@ -67,7 +67,7 @@ Admins, ändern/löschen nur der Verfasser oder ein Admin. Nicht angemeldete (`a
 der Mannschaft des Termins (`check_attendance_team`); Termine behalten `created_by` und können die
 Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser und Datum.
 `check_field_booking` (security definer, mit Advisory-Lock je Platz und Tag): Trainer buchen nur
-Trainings, nur innerhalb einer Freigabe und nur freie Kästchen (Puffer erzwungen, keine Notiz);
+Trainings, nur in einer geöffneten Woche und nur freie Kästchen (Puffer erzwungen, keine Notiz);
 Admins dürfen teilen, aber höchstens 2 Buchungen gleichzeitig; Sperren vertragen keine andere
 Belegung; ein verknüpfter Termin muss zur Mannschaft gehören. Ohne Benutzer-JWT (Seed) bzw. als
 `service_role` gelten Admin-Regeln.
@@ -139,12 +139,12 @@ Belegung; ein verknüpfter Termin muss zur Mannschaft gehören. Ohne Benutzer-JW
 - **Feldeinteilung** (`src/features/fields/`, `/felder`): Raster wie im Excel-Gesamtplan
   (`DayGrid`): Zeilen = Plätze je Anlage, Spalten = 15-Minuten-Kästchen (Mo–Fr 15–21 Uhr, Sa/So ab
   9 Uhr, erweitert auf Buchungen/Freigaben), farbige Blöcke je Mannschaft mit grauem
-  Kabinen-Kästchen davor, geteilte Plätze in zwei Spuren, Anlagen- und Platznamen bleiben beim
-  seitlichen Scrollen sichtbar, Freigaben grün schraffiert. Tag/Woche,
+  Kabinen-Kästchen davor, geteilte Plätze in zwei Spuren, für Trainer buchbare Kästchen hellgrün, Anlagen- und Platznamen bleiben beim
+  seitlichen Scrollen sichtbar, Tag/Woche,
   `?datum=`. Admin-Modi „Buchen“ (`BookingDialog`, Spiele mit Hinweis „ganzes Feld“ und Knopf für
-  die Partnerhälfte; „Platz teilen“ in den Details), „Freigeben“ (`WindowDialog`, wöchentlich bis)
-  und „Woche kopieren“ (`CopyWeekDialog`, überspringt belegte Plätze). Trainer tippen auf
-  freigegebene freie Kästchen (`trainerMaxEnd`) und löschen eigene Trainings. Reine Logik in
+  die Partnerhälfte; „Platz teilen“ in den Details), Knopf „Woche für Trainer öffnen/schließen“
+  (`field_open_weeks`) und „Woche kopieren“ (`CopyWeekDialog`, überspringt belegte Plätze). Trainer tippen in geöffneten Wochen auf
+  freie Kästchen (`trainerMaxEnd`) und löschen eigene Trainings. Reine Logik in
   `grid.ts`. Termin-Ansicht zeigt den Platz (`EventFieldInfo`, Zuordnung über `event_id` oder
   gleiche Mannschaft und Zeit) oder „Noch kein Feld zugewiesen“. Farbe und Feldbedarf je
   Mannschaft pflegt der Admin unter Verwaltung › Mannschaften.

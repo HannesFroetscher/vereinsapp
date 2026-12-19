@@ -2383,6 +2383,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | Import Vereinsliste (A Nachname, B Vorname, C Mannschaft, D Geburtsdatum) (Nutzerwunsch) | Vitest 86 (rosterImport 5), oxlint, tsc, Playwright Admin: neu/vorhanden/doppelt/fehlende Mannschaft, Mannschaft U15 angelegt | bestanden | Claude |
 | 2026-12-19 | Phase 3 Integration + Regression (inkl. AP-3.fix1 nach Review) | pgTAP 88, Vitest 102, oxlint, tsc, Build; Playwright: Admin bucht/teilt/gibt frei/kopiert Woche, Trainer bucht in Freigabe und löscht, Termin zeigt Feld, Regression Phasen 1–2 | bestanden | Claude |
 | 2026-12-20 | Spielberichte (Ergebnis + Bericht im Spiel-Termin, Seite Spielberichte) und Feld-Raster: volle Platznamen, Wochenende ab 9 Uhr, Anlagen beim Scrollen sichtbar (Nutzerwünsche) | pgTAP 95, Vitest 105, Playwright 390 px | bestanden | Claude |
+| 2026-12-20 | Freigabe neu: Admin öffnet ganze Wochen, Trainer buchen dort jedes freie Kästchen (Nutzerentscheidung, ersetzt Zeitfenster) | pgTAP 95, Vitest 105, Playwright Admin öffnet/schließt, Trainer bucht 390 px | bestanden | Claude |
 | 2026-12-19 | AP-3.1 | pgTAP 007 (20), gesamt 84 | bestanden | Claude |
 | 2026-12-19 | AP-3.2 | Vitest grid 14 | bestanden | Claude |
 | 2026-12-19 | AP-3.3 | Vitest DayGrid 2; Playwright 1280 px Admin, 390 px Trainer | bestanden | Claude |

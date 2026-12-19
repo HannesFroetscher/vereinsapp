@@ -2,10 +2,6 @@ import { toZoned, weekdayOf } from '../../lib/zonedTime'
 import type { Tables } from '../../lib/database.types'
 
 export type Booking = Omit<Tables<'field_bookings'>, 'created_at' | 'created_by'>
-export type Window = Pick<
-  Tables<'field_windows'>,
-  'id' | 'field_id' | 'date' | 'start_time' | 'end_time'
->
 export type FieldInfo = Pick<
   Tables<'fields'>,
   'id' | 'name' | 'short_name' | 'full_field_key' | 'venue_id'
@@ -33,21 +29,13 @@ export function occupied(b: Pick<Booking, 'start_time' | 'end_time' | 'with_buff
 const overlap = (a: [number, number], b: [number, number]) => a[0] < b[1] && b[0] < a[1]
 
 /** Sichtbarer Bereich eines Tages: Mo–Fr 15–21 Uhr, Sa/So 9–21 Uhr, erweitert auf Buchungen. */
-export function gridRange(
-  date: string,
-  bookings: Booking[],
-  windows: Pick<Window, 'start_time' | 'end_time'>[] = [],
-): [number, number] {
+export function gridRange(date: string, bookings: Booking[]): [number, number] {
   let start = weekdayOf(date) >= 6 ? 9 * 60 : 15 * 60
   let end = 21 * 60
   for (const b of bookings) {
     const [s, e] = occupied(b)
     start = Math.min(start, Math.floor(s / 60) * 60)
     end = Math.max(end, Math.ceil(e / 60) * 60)
-  }
-  for (const w of windows) {
-    start = Math.min(start, Math.floor(toMin(w.start_time) / 60) * 60)
-    end = Math.max(end, Math.ceil(toMin(w.end_time) / 60) * 60)
   }
   return [start, end]
 }
@@ -82,21 +70,20 @@ export function layoutField<T extends Booking>(bookings: T[]): LaidOut<T>[] {
 }
 
 /**
- * Spätestes Ende (Minuten), bis zu dem ein Trainer ab `start` buchen darf: der Puffer davor und
- * die Einheit müssen in einer Freigabe liegen und frei sein. `null`, wenn ab `start` nicht buchbar.
+ * Spätestes Ende (Minuten), bis zu dem ein Trainer ab `start` buchen darf (Woche geöffnet): das
+ * graue Kästchen davor und die Einheit müssen frei sein; höchstens bis `dayEnd`.
+ * `null`, wenn ab `start` nicht buchbar.
  */
 export function trainerMaxEnd(
   fieldId: string,
   start: number,
   bookings: Booking[],
-  windows: Window[],
+  dayStart: number,
+  dayEnd: number,
 ): number | null {
   const from = start - SLOT_MINUTES
-  const win = windows.find(
-    (w) => w.field_id === fieldId && toMin(w.start_time) <= from && toMin(w.end_time) > start,
-  )
-  if (!win) return null
-  let end = toMin(win.end_time)
+  if (from < dayStart || start >= dayEnd) return null
+  let end = dayEnd
   for (const b of bookings) {
     if (b.field_id !== fieldId) continue
     const [s, e] = occupied(b)

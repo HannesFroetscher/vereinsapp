@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import type { TablesInsert } from '../../lib/database.types'
-import type { Booking, Window } from './grid'
+import type { Booking } from './grid'
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message)
@@ -18,7 +18,7 @@ export type BookingRow = Booking & { teams: BookingTeam | null }
 export const fieldKeys = {
   fields: ['fields'] as const,
   bookings: (from: string, to: string) => ['field-bookings', from, to] as const,
-  windows: (from: string, to: string) => ['field-windows', from, to] as const,
+  openWeeks: (from: string, to: string) => ['field-open-weeks', from, to] as const,
 }
 
 /** Anlagen mit ihren Plätzen, sortiert wie im Excel. */
@@ -53,17 +53,33 @@ export function useBookings(from: string, to: string) {
   })
 }
 
-export function useWindows(from: string, to: string) {
+/** Wochen (Montag), die der Admin zur Buchung durch Trainer geöffnet hat. */
+export function useOpenWeeks(from: string, to: string) {
   return useQuery({
-    queryKey: fieldKeys.windows(from, to),
+    queryKey: fieldKeys.openWeeks(from, to),
     queryFn: async () =>
-      (check(
-        await supabase
-          .from('field_windows')
-          .select('id, field_id, date, start_time, end_time')
-          .gte('date', from)
-          .lte('date', to),
-      ) ?? []) as Window[],
+      new Set(
+        (
+          check(
+            await supabase
+              .from('field_open_weeks')
+              .select('week_start')
+              .gte('week_start', from)
+              .lte('week_start', to),
+          ) ?? []
+        ).map((w) => w.week_start),
+      ),
+  })
+}
+
+export function useSetWeekOpen() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ monday, open }: { monday: string; open: boolean }) => {
+      if (open) check(await supabase.from('field_open_weeks').upsert({ week_start: monday }))
+      else check(await supabase.from('field_open_weeks').delete().eq('week_start', monday))
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['field-open-weeks'] }),
   })
 }
 
@@ -71,7 +87,6 @@ function useInvalidate() {
   const qc = useQueryClient()
   return () => {
     void qc.invalidateQueries({ queryKey: ['field-bookings'] })
-    void qc.invalidateQueries({ queryKey: ['field-windows'] })
   }
 }
 
@@ -104,26 +119,6 @@ export function useDeleteBooking() {
     mutationFn: async (id: string) => {
       const res = check(await supabase.from('field_bookings').delete().eq('id', id).select('id'))
       if (!res?.length) throw new Error('Buchung konnte nicht gelöscht werden.')
-    },
-    onSettled: invalidate,
-  })
-}
-
-export function useSaveWindows() {
-  const invalidate = useInvalidate()
-  return useMutation({
-    mutationFn: async (rows: TablesInsert<'field_windows'>[]) => {
-      check(await supabase.from('field_windows').insert(rows))
-    },
-    onSettled: invalidate,
-  })
-}
-
-export function useDeleteWindow() {
-  const invalidate = useInvalidate()
-  return useMutation({
-    mutationFn: async (id: string) => {
-      check(await supabase.from('field_windows').delete().eq('id', id))
     },
     onSettled: invalidate,
   })

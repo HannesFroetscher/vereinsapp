@@ -11,22 +11,21 @@ import {
   bookingError,
   useBookings,
   useDeleteBooking,
+  useOpenWeeks,
+  useSetWeekOpen,
   useVenues,
-  useWindows,
   type BookingRow,
 } from './api'
 import { BookingDialog } from './BookingDialog'
 import { CopyWeekDialog } from './CopyWeekDialog'
 import { DayGrid } from './DayGrid'
 import { fromMin, gridRange, toMin, trainerMaxEnd, type FieldInfo } from './grid'
-import { WindowDialog } from './WindowDialog'
 
-type Mode = 'view' | 'book' | 'release'
+type Mode = 'view' | 'book'
 type Dialog =
   | { type: 'book'; date: string; fieldId: string; start: number; maxEnd?: number }
   | { type: 'edit'; booking: BookingRow }
   | { type: 'details'; booking: BookingRow }
-  | { type: 'release'; date: string; fieldId: string; start: number }
   | { type: 'copy' }
 
 const KIND_LABEL = {
@@ -55,7 +54,9 @@ export function FieldsPage() {
   const from = days[0]
   const to = days.at(-1)!
   const bookings = useBookings(from, to)
-  const windows = useWindows(from, to)
+  const openWeeks = useOpenWeeks(addDays(from, 1 - weekdayOf(from)), to)
+  const setOpen = useSetWeekOpen()
+  const weekOpen = openWeeks.data?.has(monday) ?? false
 
   const fields: FieldInfo[] = useMemo(
     () => (venues.data ?? []).flatMap((v) => v.fields),
@@ -127,7 +128,6 @@ export function FieldsPage() {
               [
                 ['view', 'Ansehen'],
                 ['book', 'Buchen'],
-                ['release', 'Freigeben'],
               ] as const
             ).map(([m, label]) => (
               <button
@@ -148,29 +148,43 @@ export function FieldsPage() {
             Woche kopieren
           </Button>
         )}
+        {isAdmin && (
+          <Button
+            variant={weekOpen ? 'secondary' : 'primary'}
+            disabled={setOpen.isPending || openWeeks.isLoading}
+            onClick={() => setOpen.mutate({ monday, open: !weekOpen })}
+          >
+            {weekOpen ? 'Woche für Trainer schließen' : 'Woche für Trainer öffnen'}
+          </Button>
+        )}
       </div>
 
-      <p className="mb-3 text-sm text-slate-600">
+      <p
+        className={`mb-3 rounded-lg px-3 py-2 text-sm ${weekOpen ? 'bg-green-50 text-green-900' : 'bg-slate-100 text-slate-700'}`}
+        role="status"
+      >
+        {weekOpen
+          ? 'Diese Woche ist für Trainer zur Buchung geöffnet.'
+          : 'Diese Woche ist für Trainer noch nicht zur Buchung geöffnet.'}{' '}
         {isAdmin
           ? mode === 'book'
-            ? 'Kästchen antippen = Beginn der Buchung. Auch belegte Plätze lassen sich zusätzlich vergeben (geteilt).'
-            : mode === 'release'
-              ? 'Kästchen antippen, um ein Zeitfenster für Trainer freizugeben oder eine Freigabe zu entfernen.'
-              : 'Wähle „Buchen“ oder „Freigeben“, um die Einteilung zu bearbeiten. Buchung antippen für Details.'
-          : myTeams.length > 0
-            ? 'Grün schraffierte Kästchen sind freigegeben: antippen, um für deine Mannschaft zu buchen.'
+            ? 'Kästchen antippen = Beginn der Buchung. Belegte Plätze über „Platz teilen“ in der Buchung zusätzlich vergeben.'
+            : 'Wähle „Buchen“, um die Einteilung zu bearbeiten. Buchung antippen für Details.'
+          : weekOpen && myTeams.length > 0
+            ? 'Freie (hellgrüne) Kästchen antippen, um für deine Mannschaft zu buchen.'
             : 'Buchung antippen für Details.'}
       </p>
+      <ErrorText>{setOpen.error?.message}</ErrorText>
       <ErrorText>{venues.error?.message ?? bookings.error?.message}</ErrorText>
 
       <div className="space-y-6">
         {days.map((d) => {
           const dayBookings = (bookings.data ?? []).filter((b) => b.date === d)
-          const dayWindows = (windows.data ?? []).filter((w) => w.date === d)
-          const range = gridRange(d, dayBookings, dayWindows)
+          const range = gridRange(d, dayBookings)
+          const dayOpen = openWeeks.data?.has(addDays(d, 1 - weekdayOf(d))) ?? false
           const trainerEnd = (fieldId: string, m: number) =>
-            trainerMaxEnd(fieldId, m, dayBookings, dayWindows)
-          const clickable = isAdmin ? mode !== 'view' : myTeams.length > 0
+            trainerMaxEnd(fieldId, m, dayBookings, range[0], range[1])
+          const clickable = isAdmin ? mode !== 'view' : dayOpen && myTeams.length > 0
           return (
             <section key={d}>
               <h2 className="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">
@@ -180,7 +194,6 @@ export function FieldsPage() {
                 date={d}
                 venues={venues.data ?? []}
                 bookings={dayBookings}
-                windows={dayWindows}
                 isClickable={
                   isAdmin
                     ? undefined
@@ -192,9 +205,7 @@ export function FieldsPage() {
                 onCellClick={
                   clickable
                     ? (fieldId, m) => {
-                        if (isAdmin && mode === 'release')
-                          setDialog({ type: 'release', date: d, fieldId, start: m })
-                        else if (isAdmin) setDialog({ type: 'book', date: d, fieldId, start: m })
+                        if (isAdmin) setDialog({ type: 'book', date: d, fieldId, start: m })
                         else
                           setDialog({
                             type: 'book',
@@ -213,23 +224,6 @@ export function FieldsPage() {
               />
               {(() => {
                 if (!dialog || !('date' in dialog) || dialog.date !== d) return null
-                if (dialog.type === 'release')
-                  return (
-                    <WindowDialog
-                      date={d}
-                      fieldId={dialog.fieldId}
-                      start={dialog.start}
-                      fields={fields}
-                      range={range}
-                      existing={dayWindows.filter(
-                        (w) =>
-                          w.field_id === dialog.fieldId &&
-                          toMin(w.start_time) <= dialog.start &&
-                          toMin(w.end_time) > dialog.start,
-                      )}
-                      onClose={() => setDialog(null)}
-                    />
-                  )
                 return (
                   <BookingDialog
                     date={d}

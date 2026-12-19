@@ -224,41 +224,24 @@ export type Database = {
           },
         ]
       }
-      field_windows: {
+      field_open_weeks: {
         Row: {
-          created_by: string | null
-          date: string
-          end_time: string
-          field_id: string
-          id: string
-          start_time: string
+          opened_at: string
+          opened_by: string | null
+          week_start: string
         }
         ComputedFields: never
         Insert: {
-          created_by?: string | null
-          date: string
-          end_time: string
-          field_id: string
-          id?: string
-          start_time: string
+          opened_at?: string
+          opened_by?: string | null
+          week_start: string
         }
         Update: {
-          created_by?: string | null
-          date?: string
-          end_time?: string
-          field_id?: string
-          id?: string
-          start_time?: string
+          opened_at?: string
+          opened_by?: string | null
+          week_start?: string
         }
-        Relationships: [
-          {
-            foreignKeyName: 'field_windows_field_id_fkey'
-            columns: ['field_id']
-            isOneToOne: false
-            referencedRelation: 'fields'
-            referencedColumns: ['id']
-          },
-        ]
+        Relationships: []
       }
       fields: {
         Row: {

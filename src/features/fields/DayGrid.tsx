@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { fromMin, gridRange, layoutField, SLOT_MINUTES, toMin, type Window } from './grid'
+import { fromMin, gridRange, layoutField, SLOT_MINUTES, toMin } from './grid'
 import type { BookingRow } from './api'
 import { DEFAULT_TEAM_COLOR, textOn } from './teamColors'
 
@@ -25,7 +25,6 @@ export function DayGrid({
   date,
   venues,
   bookings,
-  windows,
   selection,
   isClickable,
   onCellClick,
@@ -34,23 +33,18 @@ export function DayGrid({
   date: string
   venues: GridVenue[]
   bookings: BookingRow[]
-  windows: Window[]
   selection?: Selection | null
   isClickable?: (fieldId: string, minute: number) => boolean
   onCellClick?: (fieldId: string, minute: number) => void
   onBookingClick?: (b: BookingRow) => void
 }) {
-  const [start, end] = gridRange(date, bookings, windows)
+  const [start, end] = gridRange(date, bookings)
   const slots = (end - start) / SLOT_MINUTES
   const pct = (m: number) => `${((m - start) / (end - start)) * 100}%`
   const minWidth = `${slots * 28}px`
   // Am Handy zur ersten Belegung/Freigabe scrollen (sonst 15:00), damit nichts versteckt bleibt
   const scroller = useRef<HTMLDivElement>(null)
-  const first = Math.min(
-    ...bookings.map((b) => toMin(b.start_time) - SLOT_MINUTES),
-    ...windows.map((w) => toMin(w.start_time)),
-    15 * 60,
-  )
+  const first = Math.min(...bookings.map((b) => toMin(b.start_time) - SLOT_MINUTES), 15 * 60)
   const firstKey = `${date}|${first}`
   useEffect(() => {
     const el = scroller.current
@@ -91,7 +85,6 @@ export function DayGrid({
             </div>
             {v.fields.map((f) => {
               const fb = bookings.filter((b) => b.field_id === f.id)
-              const fw = windows.filter((w) => w.field_id === f.id)
               const laid = layoutField(fb)
               return (
                 <div
@@ -104,18 +97,6 @@ export function DayGrid({
                     {f.short_name}
                   </div>
                   <div className="relative h-12 flex-1">
-                    {/* freigegebene Fenster */}
-                    {fw.map((w) => (
-                      <div
-                        key={w.id}
-                        aria-hidden="true"
-                        className="absolute inset-y-0 bg-[repeating-linear-gradient(45deg,#dcfce7_0,#dcfce7_6px,#f0fdf4_6px,#f0fdf4_12px)]"
-                        style={{
-                          left: pct(Math.max(start, toMin(w.start_time))),
-                          width: `calc(${pct(Math.min(end, toMin(w.end_time)))} - ${pct(Math.max(start, toMin(w.start_time)))})`,
-                        }}
-                      />
-                    ))}
                     {/* Kästchen */}
                     <div
                       className="absolute inset-0 grid"
@@ -134,7 +115,7 @@ export function DayGrid({
                             key={m}
                             type="button"
                             aria-label={`${f.short_name} ${fromMin(m)}`}
-                            className={`${cls} hover:bg-primary/15`}
+                            className={`${cls} ${isClickable && !selected ? 'bg-green-50' : ''} hover:bg-primary/15`}
                             onClick={() => onCellClick(f.id, m)}
                           />
                         ) : (

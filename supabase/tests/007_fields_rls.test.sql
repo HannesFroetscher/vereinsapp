@@ -25,10 +25,9 @@ insert into public.fields (id, venue_id, name, short_name, full_field_key)
 values
   ('f2000000-0000-0000-0000-000000000001', 'f1000000-0000-0000-0000-000000000001', 'Platz Nord', 'P Nord', 'test'),
   ('f2000000-0000-0000-0000-000000000002', 'f1000000-0000-0000-0000-000000000001', 'Platz Süd', 'P Süd', 'test');
--- Freigabe Platz Nord 2030-09-02 16:00–20:00
-insert into public.field_windows (field_id, date, start_time, end_time)
-values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '16:00', '20:15'),
-       ('f2000000-0000-0000-0000-000000000001', '2030-09-03', '16:00', '20:00');
+-- Testwoche
+-- Woche ab Montag 2030-09-02 ist geöffnet, die Woche ab 2030-09-09 nicht
+insert into public.field_open_weeks (week_start) values ('2030-09-02');
 insert into public.events (id, team_id, type, starts_at)
 values ('e1000000-0000-0000-0000-00000000000b', 'c1000000-0000-0000-0000-00000000000b', 'training', '2030-09-03 17:00+02');
 -- Spiel von Team A (vom Admin vergeben): Trainer darf es nicht löschen
@@ -41,7 +40,7 @@ values ('f3000000-0000-0000-0000-00000000000b', 'f2000000-0000-0000-0000-0000000
 select ok(
   (select bool_and(relrowsecurity) from pg_class
     where relnamespace = 'public'::regnamespace
-      and relname in ('venues', 'fields', 'field_bookings', 'field_windows')),
+      and relname in ('venues', 'fields', 'field_bookings', 'field_open_weeks')),
   'RLS auf allen neuen Tabellen');
 
 -- ---------- Trainer 1 (Team A) ----------
@@ -56,12 +55,12 @@ select throws_ok(
   $$ insert into public.fields (venue_id, name, short_name) values ('f1000000-0000-0000-0000-000000000001', 'X', 'X') $$,
   '42501', null, 'Trainer legt keinen Platz an');
 select throws_ok(
-  $$ insert into public.field_windows (field_id, date, start_time, end_time) values ('f2000000-0000-0000-0000-000000000001', '2030-09-03', '16:00', '18:00') $$,
-  '42501', null, 'Trainer gibt nichts frei');
+  $$ insert into public.field_open_weeks (week_start) values ('2030-09-09') $$,
+  '42501', null, 'Trainer öffnet keine Woche');
 select lives_ok(
   $$ insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id, cabin)
      values ('f3000000-0000-0000-0000-00000000000a', 'f2000000-0000-0000-0000-000000000001', '2030-09-02', '16:30', '18:00', 'c1000000-0000-0000-0000-00000000000a', '2') $$,
-  'Trainer bucht freies, freigegebenes Fenster');
+  'Trainer bucht freies Kästchen in geöffneter Woche');
 select throws_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
      values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '18:15', '18:45', 'c1000000-0000-0000-0000-00000000000a') $$,
@@ -72,8 +71,8 @@ select throws_ok(
   'P0001', 'Platz bereits belegt', 'Puffer der fremden Buchung zählt als belegt');
 select throws_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
-     values ('f2000000-0000-0000-0000-000000000002', '2030-09-02', '17:00', '18:00', 'c1000000-0000-0000-0000-00000000000a') $$,
-  'P0001', 'Dieses Zeitfenster ist nicht zur Buchung freigegeben', 'Trainer bucht nicht außerhalb einer Freigabe');
+     values ('f2000000-0000-0000-0000-000000000002', '2030-09-10', '17:00', '18:00', 'c1000000-0000-0000-0000-00000000000a') $$,
+  'P0001', 'Diese Woche ist nicht zur Buchung geöffnet', 'Trainer bucht nicht in einer geschlossenen Woche');
 select throws_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
      values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '19:45', '20:00', 'c1000000-0000-0000-0000-00000000000b') $$,

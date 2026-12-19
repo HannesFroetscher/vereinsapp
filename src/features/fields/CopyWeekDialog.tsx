@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { occupied } from './grid'
 
 /**
- * Admin: alle Buchungen und Freigaben einer Woche (Mo–So) wöchentlich bis zu einem Datum kopieren.
+ * Admin: alle Buchungen einer Woche (Mo–So) wöchentlich bis zu einem Datum kopieren.
  * Jede Zeile wird einzeln eingefügt; Konflikte werden übersprungen und gemeldet.
  */
 export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: () => void }) {
@@ -23,54 +23,26 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
     setError('')
     try {
       const sunday = addDays(monday, 6)
-      const [b, w] = await Promise.all([
-        supabase
-          .from('field_bookings')
-          .select(
-            'field_id, date, start_time, end_time, team_id, kind, cabin, with_buffer, note, teams(name), fields(short_name)',
-          )
-          .gte('date', monday)
-          .lte('date', sunday),
-        supabase
-          .from('field_windows')
-          .select('field_id, date, start_time, end_time')
-          .gte('date', monday)
-          .lte('date', sunday),
-      ])
-      if (b.error || w.error) throw new Error((b.error ?? w.error)!.message)
+      const b = await supabase
+        .from('field_bookings')
+        .select(
+          'field_id, date, start_time, end_time, team_id, kind, cabin, with_buffer, note, teams(name), fields(short_name)',
+        )
+        .gte('date', monday)
+        .lte('date', sunday)
+      if (b.error) throw new Error(b.error.message)
       // vorhandene Einträge im Zielzeitraum: nichts doppelt anlegen, belegte Plätze nicht teilen
-      const [tb, tw] = await Promise.all([
-        supabase
-          .from('field_bookings')
-          .select('field_id, date, start_time, end_time, with_buffer')
-          .gt('date', sunday)
-          .lte('date', until),
-        supabase
-          .from('field_windows')
-          .select('field_id, date, start_time, end_time')
-          .gt('date', sunday)
-          .lte('date', until),
-      ])
-      if (tb.error || tw.error) throw new Error((tb.error ?? tw.error)!.message)
+      const tb = await supabase
+        .from('field_bookings')
+        .select('field_id, date, start_time, end_time, with_buffer')
+        .gt('date', sunday)
+        .lte('date', until)
+      if (tb.error) throw new Error(tb.error.message)
       // nur gegen vor dem Kopieren vorhandene Buchungen prüfen, damit geteilte Plätze mitkommen
       const taken = tb.data ?? []
-      const winKeys = new Set(
-        (tw.data ?? []).map((x) => `${x.field_id}|${x.date}|${x.start_time}|${x.end_time}`),
-      )
       let ok = 0
       const skipped: string[] = []
       for (let shift = 7; addDays(monday, shift) <= until; shift += 7) {
-        for (const win of w.data ?? []) {
-          const date = addDays(win.date, shift)
-          if (date > until) continue
-          const key = `${win.field_id}|${date}|${win.start_time}|${win.end_time}`
-          if (winKeys.has(key)) continue
-          const r = await supabase.from('field_windows').insert({ ...win, date })
-          if (!r.error) {
-            ok++
-            winKeys.add(key)
-          }
-        }
         for (const { teams, fields, ...row } of b.data ?? []) {
           const date = addDays(row.date, shift)
           if (date > until) continue
@@ -94,7 +66,6 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
       }
       setReport({ ok, skipped })
       void qc.invalidateQueries({ queryKey: ['field-bookings'] })
-      void qc.invalidateQueries({ queryKey: ['field-windows'] })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {
@@ -107,8 +78,8 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
       {!report ? (
         <div className="space-y-3">
           <p className="text-sm text-slate-600">
-            Alle Buchungen und Freigaben der Woche ab {formatDate(toUtcIso(monday, '12:00'))} werden
-            in jede folgende Woche kopiert. Schon belegte Kästchen werden übersprungen.
+            Alle Buchungen der Woche ab {formatDate(toUtcIso(monday, '12:00'))} werden in jede
+            folgende Woche kopiert. Schon belegte Kästchen werden übersprungen.
           </p>
           <Field label="Wöchentlich bis einschließlich">
             <input

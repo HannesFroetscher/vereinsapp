@@ -10,7 +10,6 @@ import {
   trainerMaxEnd,
   type Booking,
   type FieldInfo,
-  type Window,
 } from './grid'
 
 const b = (p: Partial<Booking>): Booking => ({
@@ -26,14 +25,6 @@ const b = (p: Partial<Booking>): Booking => ({
   note: null,
   event_id: p.event_id ?? null,
 })
-const w = (start: string, end: string, field_id = 'f1'): Window => ({
-  id: 'w',
-  field_id,
-  date: '2026-12-21',
-  start_time: start,
-  end_time: end,
-})
-
 describe('Zeit', () => {
   it('rechnet HH:MM(:SS) in Minuten und zurück', () => {
     expect(toMin('17:15:00')).toBe(1035)
@@ -83,19 +74,19 @@ describe('layoutField', () => {
 })
 
 describe('trainerMaxEnd', () => {
-  const ws = [w('16:00:00', '20:00:00')]
-  it('bis zum Ende der Freigabe, wenn frei', () => {
-    expect(trainerMaxEnd('f1', toMin('16:15'), [], ws)).toBe(toMin('20:00'))
+  const [ds, de] = [toMin('15:00'), toMin('21:00')]
+  it('bis zum Ende des Rasters, wenn frei', () => {
+    expect(trainerMaxEnd('f1', toMin('16:15'), [], ds, de)).toBe(toMin('21:00'))
   })
   it('bis zur nächsten Buchung (inkl. deren Puffer)', () => {
     const bs = [b({ start_time: '18:30', end_time: '19:30' })]
-    expect(trainerMaxEnd('f1', toMin('16:15'), bs, ws)).toBe(toMin('18:15'))
+    expect(trainerMaxEnd('f1', toMin('16:15'), bs, ds, de)).toBe(toMin('18:15'))
   })
-  it('null, wenn der Puffer nicht in der Freigabe liegt oder belegt ist', () => {
-    expect(trainerMaxEnd('f1', toMin('16:00'), [], ws)).toBeNull()
+  it('null, wenn das graue Kästchen vor Rasterbeginn läge oder belegt ist', () => {
+    expect(trainerMaxEnd('f1', toMin('15:00'), [], ds, de)).toBeNull()
     const bs = [b({ start_time: '16:00', end_time: '17:00' })]
-    expect(trainerMaxEnd('f1', toMin('16:30'), bs, ws)).toBeNull()
-    expect(trainerMaxEnd('f2', toMin('16:30'), [], ws)).toBeNull()
+    expect(trainerMaxEnd('f1', toMin('16:30'), bs, ds, de)).toBeNull()
+    expect(trainerMaxEnd('f2', toMin('16:30'), bs, ds, de)).toBe(toMin('21:00'))
   })
 })
 

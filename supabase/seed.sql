@@ -110,11 +110,9 @@ insert into public.field_bookings (field_id, date, start_time, end_time, team_id
   ('51000000-0000-0000-0000-000000000001', current_date, '19:30', '21:00', '30000000-0000-0000-0000-000000000099', '1'),
   ('51000000-0000-0000-0000-000000000002', current_date, '19:30', '21:00', '30000000-0000-0000-0000-000000000099', '1');
 
--- Freigaben: morgen und übermorgen 15:00–19:00 auf Moos Naturrasen und Kunstrasen
-insert into public.field_windows (field_id, date, start_time, end_time)
-select f, current_date + d, '15:00', '19:00'
-from unnest(array['51000000-0000-0000-0000-000000000005', '51000000-0000-0000-0000-000000000006']::uuid[]) as f
-cross join generate_series(1, 2) as d;
+-- Diese und nächste Woche sind für Trainer zur Buchung geöffnet
+insert into public.field_open_weeks (week_start)
+select (current_date - (extract(isodow from current_date)::int - 1)) + w * 7 from generate_series(0, 1) as w;
 
 -- ---------- Spielberichte ----------
 update public.events set goals_for = 3, goals_against = 2,

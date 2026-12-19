@@ -91,6 +91,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/migrations/20261220000000_fields_data.sql` | Stammdaten: Anlagen Mortin/Moos und die 6 Plätze (feste IDs, auch in Produktion) | – | `fields.sql` |
 | `supabase/migrations/20261220010000_game_reports.sql` | Ergebnis/Bericht in `events`, Trigger `set_report_meta`, Tabelle `game_report_summaries` | – | `events` |
 | `supabase/migrations/20261220020000_fields_full_names.sql` | Plätze mit vollem Namen im Raster | – | `fields` |
+| `supabase/migrations/20261220030000_open_weeks.sql` | Freigabe ganzer Wochen (`field_open_weeks`) statt Zeitfenstern; `check_field_booking` neu; `field_windows` entfernt | `field_open_weeks` | `fields.sql` |
 | `supabase/tests/006_grants.test.sql` | pgTAP-Tests der Tabellenrechte | 3 Tests | – |
 | `supabase/tests/007_fields_rls.test.sql` | pgTAP: Rechte und Belegungsregeln der Feldeinteilung (20) | – | – |
 | `supabase/tests/008_game_reports.test.sql` | pgTAP: Spielergebnis/-bericht und Zusammenfassungen (7) | – | – |
@@ -127,13 +128,12 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/reports/ReportsPage.tsx` | `/spielberichte` – Spiele einer Woche mit Ergebnis und Bericht | `ReportsPage` | `api`, `WeekSummary` |
 | `src/features/reports/WeekSummary.tsx` | Wochenüberblick (S/U/N, Berichte) und KI-Zusammenfassung | `WeekSummary` | `api` |
 | `src/features/fields/grid.ts` (+ Test) | Raster-Logik Feldeinteilung (15 min, Puffer, Spuren, Trainer-Buchbarkeit, Feldbedarf, Termin-Zuordnung) | `toMin`, `fromMin`, `occupied`, `gridRange`, `layoutField`, `trainerMaxEnd`, `defaultFieldNeed`, `fieldNeedWarning`, `bookingsForEvent`, Typen `Booking`, `Window`, `FieldInfo` | `zonedTime`, DB-Typen |
-| `src/features/fields/api.ts` | Daten-Hooks Feldeinteilung | `useVenues`, `useBookings`, `useWindows`, `useSaveBookings`, `useUpdateBooking`, `useDeleteBooking`, `useSaveWindows`, `useDeleteWindow`, `bookingError`, `BookingRow` | Supabase, `grid` |
+| `src/features/fields/api.ts` | Daten-Hooks Feldeinteilung | `useVenues`, `useBookings`, `useOpenWeeks`, `useSetWeekOpen`, `useSaveBookings`, `useUpdateBooking`, `useDeleteBooking`, `bookingError`, `BookingRow` | Supabase, `grid` |
 | `src/features/fields/teamColors.ts` | Mannschaftsfarben: Fallback, lesbare Schriftfarbe, Vorschläge aus dem Excel | `DEFAULT_TEAM_COLOR`, `textOn`, `SUGGESTED_COLORS` | – |
 | `src/features/fields/DayGrid.tsx` (+ Test) | Raster eines Tages (Plätze × 15-Min-Kästchen, Kabine, geteilt, Freigaben) | `DayGrid`, `GridVenue` | `grid`, `teamColors` |
-| `src/features/fields/FieldsPage.tsx` | `/felder` – Tag/Woche, Modi Ansehen/Buchen/Freigeben, Details, Löschen | `FieldsPage` | `DayGrid`, Dialoge, `api` |
+| `src/features/fields/FieldsPage.tsx` | `/felder` – Tag/Woche, Modi Ansehen/Buchen, Woche für Trainer öffnen/schließen, Details, Löschen | `FieldsPage` | `DayGrid`, Dialoge, `api` |
 | `src/features/fields/BookingDialog.tsx` | Buchung anlegen/bearbeiten (Admin alle Arten, Trainer nur Training in Freigabe) | `BookingDialog` | `api`, `grid` |
-| `src/features/fields/WindowDialog.tsx` | Admin: Zeitfenster freigeben (wöchentlich), Freigabe entfernen | `WindowDialog` | `api` |
-| `src/features/fields/CopyWeekDialog.tsx` | Admin: Woche wöchentlich bis Datum kopieren, belegte überspringen | `CopyWeekDialog` | Supabase, `grid` |
+| `src/features/fields/CopyWeekDialog.tsx` | Admin: Buchungen einer Woche wöchentlich bis Datum kopieren, belegte überspringen | `CopyWeekDialog` | Supabase, `grid` |
 | `src/features/fields/EventFieldInfo.tsx` | Bereich „Feld“ in der Termin-Ansicht | `EventFieldInfo` | `api`, `grid` |
 | `src/features/import/parseAttendanceSheet.ts` (+ Test) | Excel-Anwesenheitsliste lesen (Spieler, Termine, 1/E/U, Warnungen) | `parseAttendanceSheet`, `toIsoDate`, `ParsedSheet` | `attendance/eventLabels` |
 | `src/features/import/planImport.ts` (+ Test) | Neue vs. vorhandene Spieler bestimmen | `planImport`, `nameKey` | – |
