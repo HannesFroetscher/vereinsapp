@@ -72,6 +72,10 @@ Admins; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
 
 ## 5. Konventionen
 
+- Vereinsangaben (Name, Logo) in `src/config/club.ts`, Farben als `--color-primary` (Blau #203a90),
+  `--color-primary-dark`, `--color-accent` (Grün #0aa043) in `src/index.css`. App-Icons werden aus dem
+  Wappen erzeugt (`public/icons/`).
+
 - Ordner nach Features: `src/features/<bereich>/` mit `api.ts` (TanStack-Query-Hooks) und Seiten.
 - Oberfläche nur Deutsch; Termine in `Europe/Rome`.
 - Datenbankänderungen nur als Migration (`npx supabase migration new <name>`), nie im Dashboard.
@@ -135,7 +139,7 @@ backup/schema.sql -f backup/data.sql` (nur in ein leeres Projekt).
 ## 8. Offene Punkte / bekannte Einschränkungen
 
 - Saisonen lassen sich in der Oberfläche nur anlegen, nicht umbenennen (Review-Befund, gering).
-- Icons sind Platzhalter; Vereinswappen und -farben fehlen noch.
+- Das Wappen liegt nur in 205 × 300 px vor; für schärfere App-Icons eine größere Version (ab 512 px) einspielen.
 - E-Mail-Vorlagen (Einladung, Passwort) sind noch Supabase-Standard (englisch).
 - Browser-Klickpfade, Installations- und Lighthouse-Prüfung nach dem ersten Deployment nachholen.
 - Siehe auch die Nicht-Ziele in `PLAN.md`, Abschnitt 2.

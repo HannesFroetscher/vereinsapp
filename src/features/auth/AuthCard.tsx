@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react'
+import { club } from '../../config/club'
 
 /** Rahmen für Login- und Passwortseiten. */
 export function AuthCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="flex min-h-dvh items-center justify-center p-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-primary">
-          Vereinsapp
-        </p>
+        <div className="mb-4 flex flex-col items-center text-center">
+          <img src={club.logo} alt={`Wappen ${club.name}`} className="mb-2 h-24 w-auto" />
+          <p className="text-sm font-semibold uppercase tracking-wide text-primary">{club.name}</p>
+          <p className="text-xs text-slate-500">{club.appTitle}</p>
+        </div>
         <h1 className="mb-6 text-2xl font-bold">{title}</h1>
         {children}
       </div>

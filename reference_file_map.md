@@ -52,7 +52,7 @@ _Stand: 2026-12-19 (Phase 1)_
 | `src/pages/ComingSoonPage.tsx` | Platzhalter für noch nicht gebaute Bereiche | `ComingSoonPage({ title })` | UI-Bausteine |
 | `src/pages/MorePage.tsx` | `/mehr`: Profil, Verwaltung (Admin), Abmelden | `MorePage` | `useAuth.ts` |
 | `src/**/BottomNav.test.tsx`, `MorePage.test.tsx` | Tests Navigation und Mehr-Seite | – | – |
-| `public/icons/*.png` | App-Icons (192, 512, maskable, Apple 180), Platzhalter | – | – |
+| `public/icons/*.png` | App-Icons aus dem Vereinswappen (192, 512, maskable, Apple 180) | – | – |
 | `supabase/functions/invite-trainer/index.ts` | Edge Function: Trainer einladen (nur Admin), ohne externe Abhängigkeiten | `Deno.serve` POST | Auth-/REST-API, `validate.ts` |
 | `supabase/functions/invite-trainer/validate.ts` | Eingabeprüfung der Einladung | `validateInvite(body)` | – |
 | `supabase/functions/invite-trainer/validate.test.ts` | Tests der Eingabeprüfung (Vitest) | – | `validate.ts` |
@@ -82,3 +82,4 @@ _Stand: 2026-12-19 (Phase 1)_
 | `supabase/migrations/20261219170000_set_current_season.sql` | Aktuelle Saison atomar umschalten | `set_current_season(p_season_id)` | Basis-Migration |
 | `supabase/tests/005_set_current_season.test.sql` | pgTAP-Tests dazu | 4 Tests | – |
 | `.github/workflows/first-admin.yml` | Manuell: Person einladen und zum Admin machen (erster Admin) | Eingaben `email`, `full_name` | Secret `SUPABASE_ACCESS_TOKEN` |
+| `src/config/club.ts` | Vereinsname, Kurzname, App-Titel, Logo-Pfad | `club` | – |

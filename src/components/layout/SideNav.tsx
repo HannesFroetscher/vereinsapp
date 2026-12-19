@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router'
+import { club } from '../../config/club'
 import { navItems } from './navItems'
 
 /** Seitliche Navigation ab 768 px Breite. */
@@ -8,7 +9,13 @@ export function SideNav() {
       aria-label="Hauptnavigation"
       className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-slate-200 bg-white p-4 md:flex"
     >
-      <p className="mb-6 px-3 text-lg font-bold text-primary">Vereinsapp</p>
+      <div className="mb-6 flex items-center gap-3 px-2">
+        <img src={club.logo} alt="" className="h-12 w-auto" />
+        <div className="leading-tight">
+          <p className="font-bold text-primary">{club.shortName}</p>
+          <p className="text-xs text-slate-500">{club.appTitle}</p>
+        </div>
+      </div>
       <ul className="space-y-1">
         {navItems.map((item) => (
           <li key={item.to}>

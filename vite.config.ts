@@ -9,17 +9,17 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      includeAssets: ['favicon.png', 'logo.png', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Vereinsapp',
-        short_name: 'Verein',
-        description: 'App für die Trainer des Vereins',
+        name: 'AFC St. Martin Moos – Trainer-App',
+        short_name: 'AFC SMM',
+        description: 'App für die Trainer des AFC St. Martin Moos',
         lang: 'de',
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#f8fafc',
-        theme_color: '#1d4ed8',
+        background_color: '#ffffff',
+        theme_color: '#203a90',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
