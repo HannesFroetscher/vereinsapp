@@ -33,7 +33,8 @@ export function WindowDialog({
   const [until, setUntil] = useState('')
 
   const options: number[] = []
-  for (let m = range[0]; m <= range[1]; m += SLOT_MINUTES) options.push(m)
+  for (let m = Math.min(range[0], 6 * 60); m <= Math.max(range[1], 23 * 60); m += SLOT_MINUTES)
+    options.push(m)
 
   function submit() {
     const dates = [date]

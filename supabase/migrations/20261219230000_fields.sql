@@ -93,7 +93,7 @@ set search_path = ''
 as $$
 declare
   -- Admin oder Systemzugriff (Seed, service_role) ohne Benutzer-JWT
-  v_admin boolean := coalesce(auth.role(), '') <> 'authenticated' or public.is_admin();
+  v_admin boolean := auth.role() is null or auth.role() = 'service_role' or public.is_admin();
   v_from time := public.booking_from(new.start_time, new.with_buffer);
   v_point time;
   v_count int;
@@ -108,6 +108,10 @@ begin
     if new.kind <> 'training' then
       raise exception 'Trainer können nur Trainings buchen';
     end if;
+    -- graues Kästchen (Aufbaupuffer) ist für Trainer Pflicht; Notizen pflegt nur der Admin
+    new.with_buffer := true;
+    new.note := null;
+    v_from := public.booking_from(new.start_time, true);
     if not exists (
       select 1 from public.field_windows w
       where w.field_id = new.field_id and w.date = new.date
@@ -115,6 +119,13 @@ begin
     ) then
       raise exception 'Dieses Zeitfenster ist nicht zur Buchung freigegeben';
     end if;
+  end if;
+
+  -- Verknüpfter Termin muss zur selben Mannschaft gehören
+  if new.event_id is not null and not exists (
+    select 1 from public.events e where e.id = new.event_id and e.team_id = new.team_id
+  ) then
+    raise exception 'Der Termin gehört nicht zu dieser Mannschaft';
   end if;
 
   -- Sperren vertragen keine andere Belegung
@@ -189,8 +200,9 @@ create policy field_bookings_insert on public.field_bookings for insert to authe
   with check (public.is_admin() or public.is_trainer_of(team_id));
 create policy field_bookings_update on public.field_bookings for update to authenticated
   using (public.is_admin()) with check (public.is_admin());
+-- Trainer löschen nur Trainings der eigenen Mannschaft (Spiele und Sperren vergibt der Admin)
 create policy field_bookings_delete on public.field_bookings for delete to authenticated
-  using (public.is_admin() or public.is_trainer_of(team_id));
+  using (public.is_admin() or (kind = 'training' and public.is_trainer_of(team_id)));
 
 grant select, insert, update, delete on
   public.venues, public.fields, public.field_bookings, public.field_windows

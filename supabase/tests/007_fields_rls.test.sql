@@ -1,7 +1,7 @@
 -- AP-3.1: Plätze, Buchungen im 15-Minuten-Raster, Freigabefenster
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(24);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role)
 values
@@ -27,7 +27,13 @@ values
   ('f2000000-0000-0000-0000-000000000002', 'f1000000-0000-0000-0000-000000000001', 'Platz Süd', 'P Süd', 'test');
 -- Freigabe Platz Nord 2030-09-02 16:00–20:00
 insert into public.field_windows (field_id, date, start_time, end_time)
-values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '16:00', '20:00');
+values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '16:00', '20:15'),
+       ('f2000000-0000-0000-0000-000000000001', '2030-09-03', '16:00', '20:00');
+insert into public.events (id, team_id, type, starts_at)
+values ('e1000000-0000-0000-0000-00000000000b', 'c1000000-0000-0000-0000-00000000000b', 'training', '2030-09-03 17:00+02');
+-- Spiel von Team A (vom Admin vergeben): Trainer darf es nicht löschen
+insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id, kind)
+values ('f3000000-0000-0000-0000-0000000000a9', 'f2000000-0000-0000-0000-000000000002', '2030-09-05', '10:00', '12:00', 'c1000000-0000-0000-0000-00000000000a', 'spiel');
 -- Team B belegt 18:30–19:30 (mit Puffer ab 18:15)
 insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id)
 values ('f3000000-0000-0000-0000-00000000000b', 'f2000000-0000-0000-0000-000000000001', '2030-09-02', '18:30', '19:30', 'c1000000-0000-0000-0000-00000000000b');
@@ -44,6 +50,8 @@ set local request.jwt.claims to '{"sub":"a1000000-0000-0000-0000-000000000001","
 
 select is((select count(*)::int from public.fields where venue_id = 'f1000000-0000-0000-0000-000000000001'), 2, 'Trainer liest Plätze');
 select is((select count(*)::int from public.field_bookings where date = '2030-09-02'), 1, 'Trainer liest fremde Buchungen');
+delete from public.field_bookings where id = 'f3000000-0000-0000-0000-0000000000a9';
+select is((select count(*)::int from public.field_bookings where id = 'f3000000-0000-0000-0000-0000000000a9'), 1, 'Trainer löscht kein vom Admin vergebenes Spiel');
 select throws_ok(
   $$ insert into public.fields (venue_id, name, short_name) values ('f1000000-0000-0000-0000-000000000001', 'X', 'X') $$,
   '42501', null, 'Trainer legt keinen Platz an');
@@ -76,6 +84,15 @@ select throws_ok(
   'P0001', 'Trainer können nur Trainings buchen', 'Trainer bucht kein Spiel');
 update public.field_bookings set cabin = '9' where id = 'f3000000-0000-0000-0000-00000000000a';
 select is((select cabin from public.field_bookings where id = 'f3000000-0000-0000-0000-00000000000a'), '2', 'Trainer ändert keine Buchung (nur löschen und neu buchen)');
+select lives_ok(
+  $$ insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id, with_buffer)
+     values ('f3000000-0000-0000-0000-0000000000a2', 'f2000000-0000-0000-0000-000000000001', '2030-09-02', '19:45', '20:00', 'c1000000-0000-0000-0000-00000000000a', false) $$,
+  'Trainer bucht ohne Puffer-Angabe');
+select is((select with_buffer from public.field_bookings where id = 'f3000000-0000-0000-0000-0000000000a2'), true, 'Puffer wird für Trainer erzwungen');
+select throws_ok(
+  $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, event_id)
+     values ('f2000000-0000-0000-0000-000000000001', '2030-09-03', '17:00', '18:00', 'c1000000-0000-0000-0000-00000000000a', 'e1000000-0000-0000-0000-00000000000b') $$,
+  'P0001', null, 'Termin einer fremden Mannschaft nicht verknüpfbar');
 delete from public.field_bookings where id = 'f3000000-0000-0000-0000-00000000000b';
 select is((select count(*)::int from public.field_bookings where id = 'f3000000-0000-0000-0000-00000000000b'), 1, 'Fremde Buchung bleibt');
 delete from public.field_bookings where id = 'f3000000-0000-0000-0000-00000000000a';

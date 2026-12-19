@@ -52,7 +52,8 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
           .lte('date', until),
       ])
       if (tb.error || tw.error) throw new Error((tb.error ?? tw.error)!.message)
-      const taken = [...(tb.data ?? [])]
+      // nur gegen vor dem Kopieren vorhandene Buchungen prüfen, damit geteilte Plätze mitkommen
+      const taken = tb.data ?? []
       const winKeys = new Set(
         (tw.data ?? []).map((x) => `${x.field_id}|${x.date}|${x.start_time}|${x.end_time}`),
       )
@@ -61,6 +62,7 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
       for (let shift = 7; addDays(monday, shift) <= until; shift += 7) {
         for (const win of w.data ?? []) {
           const date = addDays(win.date, shift)
+          if (date > until) continue
           const key = `${win.field_id}|${date}|${win.start_time}|${win.end_time}`
           if (winKeys.has(key)) continue
           const r = await supabase.from('field_windows').insert({ ...win, date })
@@ -71,6 +73,7 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
         }
         for (const { teams, fields, ...row } of b.data ?? []) {
           const date = addDays(row.date, shift)
+          if (date > until) continue
           const label = `${formatDate(toUtcIso(date, '12:00'))} ${row.start_time.slice(0, 5)} ${fields?.short_name ?? ''} ${teams?.name ?? ''}`
           const [s0, e0] = occupied(row)
           const clash = taken.some(
@@ -86,10 +89,7 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
           }
           const r = await supabase.from('field_bookings').insert({ ...row, date })
           if (r.error) skipped.push(`${label}: ${r.error.message}`)
-          else {
-            ok++
-            taken.push({ ...row, date })
-          }
+          else ok++
         }
       }
       setReport({ ok, skipped })

@@ -1719,7 +1719,7 @@ Nur nach Bestätigung des Nutzers umsetzen. Echte Excel-Dateien nie ins Repo.
 
 ### AP-3.rev: Unabhängiges Review Phase 3
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** opus
 **Abhängigkeiten:** AP-3.1 bis AP-3.6 (inkl. Phasen-Integrationstest)
@@ -1744,12 +1744,13 @@ keiner Implementierung beteiligt war. Nur lesend – KEINE Datei verändern.
 - entfällt (Review-AP).
 
 **Übergabenotiz:**
+Review durch frischen Agenten: keine kritischen Befunde; mittlere Befunde (event_id fremder Mannschaft, Puffer abschaltbar, Woche kopieren ohne geteilte/über Enddatum) und mehrere geringe in AP-3.fix1 behoben; Befund 13 (Deadlock beim Doppelbuchen, Postgres bricht ab) akzeptiert.
 
 ---
 
 ### AP-3.doc: Dokumentation Phase 3 aktualisieren
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** S
 **Modell:** sonnet
 **Abhängigkeiten:** AP-3.rev (und ggf. Korrektur-APs)
@@ -1774,6 +1775,7 @@ keiner Implementierung beteiligt war. Nur lesend – KEINE Datei verändern.
 - Stichprobe: zwei Zeilen der Datei-Map gegen echten Dateiinhalt prüfen.
 
 **Übergabenotiz:**
+DOKUMENTATION.md (Datenmodell, Rechte, Trigger, Feldeinteilung, offene Punkte) und reference_file_map.md aktualisiert.
 
 ---
 
@@ -2327,8 +2329,8 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-3.5 | Trainer buchen Freigaben | sonnet | ☑ | AP-3.3 | – | |
 | AP-3.6 | Verknüpfung mit Terminen | sonnet | ☑ | AP-3.4 | – | |
 | AP-3.7 | Import Hinrunde (optional) | opus | ☐ | AP-3.4 | – | |
-| AP-3.rev | Review Phase 3 | opus | ☐ | AP-3.1 – AP-3.7 | – | |
-| AP-3.doc | Doku Phase 3 | sonnet | ☐ | AP-3.rev | – | |
+| AP-3.rev | Review Phase 3 | opus | ☑ | AP-3.1 – AP-3.7 | – | |
+| AP-3.doc | Doku Phase 3 | sonnet | ☑ | AP-3.rev | – | |
 | AP-4.1 | Datenmodell Inhalte und Medien | opus | ☐ | Phase 3 | – | |
 | AP-4.2 | Trainingsphilosophie | sonnet | ☐ | AP-4.1 | AP-4.3 | |
 | AP-4.3 | Übungsliste, Suche, Filter | sonnet | ☐ | AP-4.1 | AP-4.2 | |
@@ -2379,6 +2381,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | Knopf „Alle entmarkieren“ heißt jetzt „Alle abwesend“ (Nutzerwunsch) | Vitest, oxlint, tsc | bestanden | Claude |
 | 2026-12-19 | Kalender: Termine bearbeiten/löschen in der Tagesliste (Nutzerwunsch) | oxlint, tsc, Vitest, Playwright 390 px: Knopf nur bei U11, Uhrzeit geändert, Termin gelöscht | bestanden | Claude |
 | 2026-12-19 | Import Vereinsliste (A Nachname, B Vorname, C Mannschaft, D Geburtsdatum) (Nutzerwunsch) | Vitest 86 (rosterImport 5), oxlint, tsc, Playwright Admin: neu/vorhanden/doppelt/fehlende Mannschaft, Mannschaft U15 angelegt | bestanden | Claude |
+| 2026-12-19 | Phase 3 Integration + Regression (inkl. AP-3.fix1 nach Review) | pgTAP 88, Vitest 102, oxlint, tsc, Build; Playwright: Admin bucht/teilt/gibt frei/kopiert Woche, Trainer bucht in Freigabe und löscht, Termin zeigt Feld, Regression Phasen 1–2 | bestanden | Claude |
 | 2026-12-19 | AP-3.1 | pgTAP 007 (20), gesamt 84 | bestanden | Claude |
 | 2026-12-19 | AP-3.2 | Vitest grid 14 | bestanden | Claude |
 | 2026-12-19 | AP-3.3 | Vitest DayGrid 2; Playwright 1280 px Admin, 390 px Trainer | bestanden | Claude |
@@ -2387,8 +2390,8 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-3.6 | Playwright Termin U11 heute/+4 | bestanden | Claude |
 | | AP-3.7 | | | |
 | | Phase 3 Integration + Regression | | | |
-| | AP-3.rev | | | |
-| | AP-3.doc | | | |
+| 2026-12-19 | AP-3.rev | Review-Bericht | bestanden | Claude |
+| 2026-12-19 | AP-3.doc | Sichtprüfung | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

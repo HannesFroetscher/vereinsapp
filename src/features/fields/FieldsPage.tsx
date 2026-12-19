@@ -39,7 +39,7 @@ const KIND_LABEL = {
 /** `/felder` – Feldeinteilung als Raster (Tag oder Woche). */
 export function FieldsPage() {
   const [params, setParams] = useSearchParams()
-  const [today] = useState(() => todayZoned())
+  const today = todayZoned()
   const date = params.get('datum') ?? today
   const [week, setWeek] = useState(false)
   const [mode, setMode] = useState<Mode>('view')
@@ -62,7 +62,8 @@ export function FieldsPage() {
     [venues.data],
   )
   const myTeams = useMemo(() => teams.filter((t) => (myIds ?? []).includes(t.id)), [teams, myIds])
-  const canEdit = (b: BookingRow) => isAdmin || (!!b.team_id && (myIds ?? []).includes(b.team_id))
+  const canEdit = (b: BookingRow) =>
+    isAdmin || (b.kind === 'training' && !!b.team_id && (myIds ?? []).includes(b.team_id))
 
   const go = (d: string) => setParams({ datum: d }, { replace: true })
   const step = week ? 7 : 1
@@ -166,7 +167,7 @@ export function FieldsPage() {
         {days.map((d) => {
           const dayBookings = (bookings.data ?? []).filter((b) => b.date === d)
           const dayWindows = (windows.data ?? []).filter((w) => w.date === d)
-          const range = gridRange(d, dayBookings)
+          const range = gridRange(d, dayBookings, dayWindows)
           const trainerEnd = (fieldId: string, m: number) =>
             trainerMaxEnd(fieldId, m, dayBookings, dayWindows)
           const clickable = isAdmin ? mode !== 'view' : myTeams.length > 0
@@ -205,7 +206,10 @@ export function FieldsPage() {
                       }
                     : undefined
                 }
-                onBookingClick={(b) => setDialog({ type: 'details', booking: b })}
+                onBookingClick={(b) => {
+                  del.reset()
+                  setDialog({ type: 'details', booking: b })
+                }}
               />
               {(() => {
                 if (!dialog || !('date' in dialog) || dialog.date !== d) return null

@@ -39,12 +39,16 @@ Knöpfe nur zusätzlich aus.
 | Tabelle | Zweck | Wichtige Spalten |
 |---|---|---|
 | `seasons` | Saisonen, genau eine ist aktuell | `name`, `starts_on`, `ends_on`, `is_current` (Unique-Index: nur eine `true`) |
-| `teams` | Mannschaften einer Saison | `season_id`, `name`, `sort_order` |
+| `teams` | Mannschaften einer Saison | `season_id`, `name`, `sort_order`, `color` (Hex, Farbe im Raster), `field_need` (`halb`/`ganz`: Feldbedarf bei Spielen) |
 | `profiles` | Ein Profil je Auth-Nutzer (per Trigger angelegt) | `id` = `auth.users.id`, `full_name`, `role` (`trainer` / `admin`) |
 | `team_trainers` | Zuordnung Trainer ↔ Mannschaft (n:m) | `team_id`, `profile_id` |
 | `players` | Kader einer Mannschaft | `first_name`, `last_name`, `birth_date`, `captain_role` (`C`/`VC`, je Mannschaft max. eins, nur bei Spielern), `is_active`, `squad_role` (`spieler` / `co_trainer` / `betreuer`) |
 | `events` | Termine einer Mannschaft | `type` (`training`, `meisterschaft`, `freundschaftsspiel`, `turnier`, `hallentraining`), `starts_at`, `ends_at`, `location`, `opponent`, `is_home`, `note`, `series_id` (gleich für alle Termine einer Trainingsserie), `created_by` |
 | `attendance` | Anwesenheit je Termin und Person | Schlüssel `(event_id, player_id)`, `status` (`anwesend` / `entschuldigt` / `unentschuldigt`), `updated_by`, `updated_at` |
+| `venues` | Anlagen (Mortin, Moos) | `name`, `sort_order` |
+| `fields` | Buchbare Plätze | `venue_id`, `name`, `short_name`, `full_field_key` (gleicher Schlüssel = zwei Hälften eines ganzen Feldes; `null` = ganzes Feld) |
+| `field_bookings` | Feldeinteilung tagesgenau im 15-Minuten-Raster | `field_id`, `date`, `start_time`, `end_time` (Vielfache von 15 min), `team_id`, `kind` (`training`/`spiel`/`sperre`/`sonstiges`), `cabin`, `with_buffer` (graues Kästchen 15 min davor, belegt mit), `note`, `event_id`, `created_by` |
+| `field_windows` | Vom Admin freigegebene Zeitfenster für Trainer-Buchungen | `field_id`, `date`, `start_time`, `end_time` |
 | `player_notes` | Notizen zu einer Person | `player_id`, `body` (1–2000 Zeichen), `created_by`, `created_at`, `updated_at` |
 
 **View `player_attendance_stats`** (`security_invoker`): je Person und Saison `events_total`
@@ -54,7 +58,7 @@ dieselben Werte im Browser (`matrixStats.ts`), weil sie zusätzlich nach Termina
 
 **Rechte (RLS):** Angemeldete lesen alle Tabellen. Schreiben: `seasons`, `teams`,
 `team_trainers` nur Admins; `players` nur Trainer der Mannschaft (`is_trainer_of(team_id)`) oder
-Admins; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
+Admins; `venues`, `fields`, `field_windows` nur Admins; `field_bookings` anlegen Admin oder Trainer der Mannschaft, ändern nur Admin, löschen Admin bzw. Trainer nur Trainings der eigenen Mannschaft; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
 `protect_profile_role`). `events` und `attendance`: lesen alle Angemeldeten, schreiben Trainer der
 Mannschaft bzw. Admins. `player_notes` abweichend: lesen und anlegen nur Trainer der Mannschaft und
 Admins, ändern/löschen nur der Verfasser oder ein Admin. Nicht angemeldete (`anon`) sehen nichts.
@@ -62,6 +66,11 @@ Admins, ändern/löschen nur der Verfasser oder ein Admin. Nicht angemeldete (`a
 **Trigger:** `created_by`/`updated_by` kommen immer aus der Sitzung; Anwesenheit nur für Personen
 der Mannschaft des Termins (`check_attendance_team`); Termine behalten `created_by` und können die
 Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser und Datum.
+`check_field_booking` (security definer, mit Advisory-Lock je Platz und Tag): Trainer buchen nur
+Trainings, nur innerhalb einer Freigabe und nur freie Kästchen (Puffer erzwungen, keine Notiz);
+Admins dürfen teilen, aber höchstens 2 Buchungen gleichzeitig; Sperren vertragen keine andere
+Belegung; ein verknüpfter Termin muss zur Mannschaft gehören. Ohne Benutzer-JWT (Seed) bzw. als
+`service_role` gelten Admin-Regeln.
 
 **Funktionen:** `is_admin()`, `is_trainer_of(team_id)` (security definer), `set_current_season(id)`
 (security invoker, nur Admin, schaltet atomar um), `handle_new_user()` (Trigger auf `auth.users`),
@@ -126,6 +135,18 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
 - **Edge Function** `supabase/functions/invite-trainer/`: prüft den Aufrufer per Auth-API und
   `rpc/is_admin`, validiert (`validate.ts`), lädt per `/auth/v1/invite` ein, setzt Rolle und
   Mannschaften. Ohne externe Abhängigkeiten; `verify_jwt` ist aus, weil die Function selbst prüft.
+
+- **Feldeinteilung** (`src/features/fields/`, `/felder`): Raster wie im Excel-Gesamtplan
+  (`DayGrid`): Zeilen = Plätze je Anlage, Spalten = 15-Minuten-Kästchen (Mo–Fr 15–21 Uhr, Sa/So ab
+  8 Uhr, erweitert auf Buchungen/Freigaben), farbige Blöcke je Mannschaft mit grauem
+  Kabinen-Kästchen davor, geteilte Plätze in zwei Spuren, Freigaben grün schraffiert. Tag/Woche,
+  `?datum=`. Admin-Modi „Buchen“ (`BookingDialog`, Spiele mit Hinweis „ganzes Feld“ und Knopf für
+  die Partnerhälfte; „Platz teilen“ in den Details), „Freigeben“ (`WindowDialog`, wöchentlich bis)
+  und „Woche kopieren“ (`CopyWeekDialog`, überspringt belegte Plätze). Trainer tippen auf
+  freigegebene freie Kästchen (`trainerMaxEnd`) und löschen eigene Trainings. Reine Logik in
+  `grid.ts`. Termin-Ansicht zeigt den Platz (`EventFieldInfo`, Zuordnung über `event_id` oder
+  gleiche Mannschaft und Zeit) oder „Noch kein Feld zugewiesen“. Farbe und Feldbedarf je
+  Mannschaft pflegt der Admin unter Verwaltung › Mannschaften.
 
 ## 5. Konventionen
 
@@ -211,6 +232,11 @@ backup/schema.sql -f backup/data.sql` (nur in ein leeres Projekt).
 „Restore project" klicken; Daten bleiben erhalten.
 
 ## 8. Offene Punkte / bekannte Einschränkungen
+
+- Feldeinteilung: Annahmen (beim Nutzer nachgefragt): Moos-Plätze sind je ein ganzes Feld; das
+  graue Kästchen belegt den Platz; Teilen nur durch den Admin, max. 2 Mannschaften. Spalten
+  „Spiele auf anderen“, „Reservierung Bus“, „Sonstiges“ des Excel sind nicht übernommen. Übernahme
+  der Hinrunde aus dem Excel (AP-3.7) ist optional und noch offen.
 
 - Spielerlisten-Import: Namen werden als „Nachname Vorname“ gelesen (erstes Wort = Nachname);
   Doppelnamen bitte in der Vorschau korrigieren. Neu angelegte Termine aus dem Import haben 17:00 als

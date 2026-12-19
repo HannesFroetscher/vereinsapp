@@ -40,10 +40,10 @@ export function DayGrid({
   onCellClick?: (fieldId: string, minute: number) => void
   onBookingClick?: (b: BookingRow) => void
 }) {
-  const [start, end] = gridRange(date, bookings)
+  const [start, end] = gridRange(date, bookings, windows)
   const slots = (end - start) / SLOT_MINUTES
   const pct = (m: number) => `${((m - start) / (end - start)) * 100}%`
-  const minWidth = `${slots * 24}px`
+  const minWidth = `${slots * 28}px`
   // Am Handy zur ersten Belegung/Freigabe scrollen (sonst 15:00), damit nichts versteckt bleibt
   const scroller = useRef<HTMLDivElement>(null)
   const first = Math.min(
@@ -64,7 +64,7 @@ export function DayGrid({
 
   return (
     <div ref={scroller} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-      <div style={{ minWidth: `calc(${minWidth} + 6rem)` }}>
+      <div role="grid" aria-label="Feldeinteilung" style={{ minWidth: `calc(${minWidth} + 6rem)` }}>
         {/* Kopf: Uhrzeiten wie im Excel (15.00, 15.30, …) */}
         <div className="flex border-b border-slate-200 bg-slate-50 text-[11px] text-slate-600">
           <div className="sticky left-0 z-20 w-24 shrink-0 border-r border-slate-200 bg-slate-50 px-2 py-1 font-semibold">

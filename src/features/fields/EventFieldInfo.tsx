@@ -13,6 +13,8 @@ export function EventFieldInfo({
   const bookings = useBookings(date, date)
   const venues = useVenues()
   if (bookings.isLoading || venues.isLoading) return null
+  if (bookings.error || venues.error)
+    return <p className="mt-2 text-sm text-red-700">Feldeinteilung konnte nicht geladen werden.</p>
 
   const all = bookings.data ?? []
   const mine = bookingsForEvent(event, all)

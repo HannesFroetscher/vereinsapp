@@ -83,7 +83,7 @@ export function BookingDialog({
   const [field, setField] = useState(existing?.field_id ?? fieldId)
   const [kind, setKind] = useState<Kind>(existing?.kind ?? 'training')
   const [start, setStart] = useState(existing ? toMin(existing.start_time) : initialStart)
-  const limit = isAdmin ? range[1] + 3 * 60 : (maxEnd ?? initialStart + SLOT_MINUTES)
+  const limit = isAdmin ? 24 * 60 - SLOT_MINUTES : (maxEnd ?? initialStart + SLOT_MINUTES)
   const [end, setEnd] = useState(
     existing ? toMin(existing.end_time) : Math.min(initialStart + DEFAULT_TRAINING_MINUTES, limit),
   )
@@ -118,7 +118,9 @@ export function BookingDialog({
   )
 
   const startOptions: number[] = []
-  for (let m = range[0] + (withBuffer ? SLOT_MINUTES : 0); m < range[1]; m += SLOT_MINUTES)
+  const optFrom = isAdmin ? Math.min(range[0], 6 * 60) : range[0]
+  const optTo = isAdmin ? Math.max(range[1], 23 * 60) : range[1]
+  for (let m = optFrom + (withBuffer ? SLOT_MINUTES : 0); m < optTo; m += SLOT_MINUTES)
     startOptions.push(m)
   const endOptions: number[] = []
   for (let m = start + SLOT_MINUTES; m <= limit && m <= 24 * 60 - SLOT_MINUTES; m += SLOT_MINUTES)
@@ -218,7 +220,7 @@ export function BookingDialog({
               onChange={(e) => {
                 const s = Number(e.target.value)
                 setStart(s)
-                if (end <= s) setEnd(s + DEFAULT_TRAINING_MINUTES)
+                if (end <= s) setEnd(Math.min(s + DEFAULT_TRAINING_MINUTES, limit))
               }}
             >
               {(startOptions.includes(start) ? startOptions : [start, ...startOptions]).map((m) => (
@@ -252,14 +254,16 @@ export function BookingDialog({
               onChange={(e) => setCabin(e.target.value)}
             />
           </Field>
-          <label className="mt-6 flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={withBuffer}
-              onChange={(e) => setWithBuffer(e.target.checked)}
-            />
-            Graues Kästchen davor (Kabine/Aufbau)
-          </label>
+          {isAdmin && (
+            <label className="mt-6 flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={withBuffer}
+                onChange={(e) => setWithBuffer(e.target.checked)}
+              />
+              Graues Kästchen davor (Kabine/Aufbau)
+            </label>
+          )}
         </div>
         {teamId && (events.data?.length ?? 0) > 0 && (
           <Field label="Termin verknüpfen">
