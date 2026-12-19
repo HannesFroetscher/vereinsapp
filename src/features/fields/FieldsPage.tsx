@@ -21,7 +21,6 @@ import { CopyWeekDialog } from './CopyWeekDialog'
 import { DayGrid } from './DayGrid'
 import { fromMin, gridRange, toMin, trainerMaxEnd, type FieldInfo } from './grid'
 
-type Mode = 'view' | 'book'
 type Dialog =
   | { type: 'book'; date: string; fieldId: string; start: number; maxEnd?: number }
   | { type: 'edit'; booking: BookingRow }
@@ -41,7 +40,6 @@ export function FieldsPage() {
   const today = todayZoned()
   const date = params.get('datum') ?? today
   const [week, setWeek] = useState(false)
-  const [mode, setMode] = useState<Mode>('view')
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const { isAdmin } = useAuth()
   const { teams } = useTeams()
@@ -119,31 +117,6 @@ export function FieldsPage() {
           ))}
         </div>
         {isAdmin && (
-          <div
-            role="tablist"
-            aria-label="Modus"
-            className="inline-flex rounded-lg bg-slate-100 p-1"
-          >
-            {(
-              [
-                ['view', 'Ansehen'],
-                ['book', 'Buchen'],
-              ] as const
-            ).map(([m, label]) => (
-              <button
-                key={m}
-                role="tab"
-                type="button"
-                aria-selected={mode === m}
-                onClick={() => setMode(m)}
-                className={`min-h-9 rounded-md px-3 text-sm font-semibold ${mode === m ? 'bg-white shadow-sm' : 'text-slate-600'}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-        {isAdmin && (
           <Button variant="secondary" onClick={() => setDialog({ type: 'copy' })}>
             Woche kopieren
           </Button>
@@ -167,9 +140,7 @@ export function FieldsPage() {
           ? 'Diese Woche ist für Trainer zur Buchung geöffnet.'
           : 'Diese Woche ist für Trainer noch nicht zur Buchung geöffnet.'}{' '}
         {isAdmin
-          ? mode === 'book'
-            ? 'Kästchen antippen = Beginn der Buchung. Belegte Plätze über „Platz teilen“ in der Buchung zusätzlich vergeben.'
-            : 'Wähle „Buchen“, um die Einteilung zu bearbeiten. Buchung antippen für Details.'
+          ? 'Leeres Kästchen antippen = Buchung ab dieser Zeit. Buchung antippen für Details, Bearbeiten oder „Platz teilen“.'
           : weekOpen && myTeams.length > 0
             ? 'Freie (hellgrüne) Kästchen antippen, um für deine Mannschaft zu buchen.'
             : 'Buchung antippen für Details.'}
@@ -184,7 +155,7 @@ export function FieldsPage() {
           const dayOpen = openWeeks.data?.has(addDays(d, 1 - weekdayOf(d))) ?? false
           const trainerEnd = (fieldId: string, m: number) =>
             trainerMaxEnd(fieldId, m, dayBookings, range[0], range[1])
-          const clickable = isAdmin ? mode !== 'view' : dayOpen && myTeams.length > 0
+          const clickable = isAdmin || (dayOpen && myTeams.length > 0)
           return (
             <section key={d}>
               <h2 className="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">

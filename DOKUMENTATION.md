@@ -141,7 +141,7 @@ Belegung; ein verknüpfter Termin muss zur Mannschaft gehören. Ohne Benutzer-JW
   9 Uhr, erweitert auf Buchungen/Freigaben), farbige Blöcke je Mannschaft mit grauem
   Kabinen-Kästchen davor, geteilte Plätze in zwei Spuren, für Trainer buchbare Kästchen hellgrün, Anlagen- und Platznamen bleiben beim
   seitlichen Scrollen sichtbar, Tag/Woche,
-  `?datum=`. Admin-Modi „Buchen“ (`BookingDialog`, Spiele mit Hinweis „ganzes Feld“ und Knopf für
+  `?datum=`. Admin bucht direkt durch Antippen eines leeren Kästchens (`BookingDialog`, Spiele mit Hinweis „ganzes Feld“ und Knopf für
   die Partnerhälfte; „Platz teilen“ in den Details), Knopf „Woche für Trainer öffnen/schließen“
   (`field_open_weeks`) und „Woche kopieren“ (`CopyWeekDialog`, überspringt belegte Plätze). Trainer tippen in geöffneten Wochen auf
   freie Kästchen (`trainerMaxEnd`) und löschen eigene Trainings. Reine Logik in

@@ -131,7 +131,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/fields/api.ts` | Daten-Hooks Feldeinteilung | `useVenues`, `useBookings`, `useOpenWeeks`, `useSetWeekOpen`, `useSaveBookings`, `useUpdateBooking`, `useDeleteBooking`, `bookingError`, `BookingRow` | Supabase, `grid` |
 | `src/features/fields/teamColors.ts` | Mannschaftsfarben: Fallback, lesbare Schriftfarbe, Vorschläge aus dem Excel | `DEFAULT_TEAM_COLOR`, `textOn`, `SUGGESTED_COLORS` | – |
 | `src/features/fields/DayGrid.tsx` (+ Test) | Raster eines Tages (Plätze × 15-Min-Kästchen, Kabine, geteilt, Freigaben) | `DayGrid`, `GridVenue` | `grid`, `teamColors` |
-| `src/features/fields/FieldsPage.tsx` | `/felder` – Tag/Woche, Modi Ansehen/Buchen, Woche für Trainer öffnen/schließen, Details, Löschen | `FieldsPage` | `DayGrid`, Dialoge, `api` |
+| `src/features/fields/FieldsPage.tsx` | `/felder` – Tag/Woche, direkt buchen, Woche für Trainer öffnen/schließen, Details, Löschen | `FieldsPage` | `DayGrid`, Dialoge, `api` |
 | `src/features/fields/BookingDialog.tsx` | Buchung anlegen/bearbeiten (Admin alle Arten, Trainer nur Training in Freigabe) | `BookingDialog` | `api`, `grid` |
 | `src/features/fields/CopyWeekDialog.tsx` | Admin: Buchungen einer Woche wöchentlich bis Datum kopieren, belegte überspringen | `CopyWeekDialog` | Supabase, `grid` |
 | `src/features/fields/EventFieldInfo.tsx` | Bereich „Feld“ in der Termin-Ansicht | `EventFieldInfo` | `api`, `grid` |
