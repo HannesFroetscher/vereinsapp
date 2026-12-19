@@ -1,6 +1,6 @@
 # Projektplan: Vereinsapp – Version 1 (Trainer-App)
 
-_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.5)_
+_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.6)_
 
 ## 0. Anweisungen für den ausführenden Agenten
 
@@ -658,6 +658,28 @@ Supabase Edge Function, die selbst prüft, dass der Aufrufer Admin ist.
 - Manuell: Klickpfade oben mit `npx supabase functions serve`.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Abweichung: Die Edge Function
+`supabase/functions/invite-trainer/index.ts` nutzt **kein** `supabase-js`,
+sondern spricht Auth- und REST-API direkt per `fetch` an (keine externen
+Abhängigkeiten, lädt auch in Umgebungen ohne npm-Zugriff). Die
+Eingabeprüfung steckt in `validate.ts` (`validateInvite(body)`), getestet
+mit Vitest statt Deno-Test (`validate.test.ts`, 6 Tests; Vitest schließt
+`supabase/functions/**/*.test.ts` ein). Ablauf: Aufrufer per
+`/auth/v1/user` prüfen → `rpc/is_admin` mit dessen Token → Eingaben →
+`/auth/v1/invite?redirect_to=<origin>/passwort-setzen` mit Service-Key →
+Profil `role`/`full_name` setzen → `team_trainers` (idempotent). Erneute
+Einladung einer noch nicht bestätigten E-Mail verschickt die Mail neu
+(200); bestätigte Konten → 409. Lokal geprüft: ohne Token 401, Trainer
+403, ungültige Daten 400, Admin 200 + Mail in Mailpit, Zuordnung korrekt.
+Lokal muss `npx supabase functions serve` laufen.
+Frontend: `src/features/admin/api.ts` (Hooks `useSeasons`,
+`useSaveSeason`, `useSetCurrentSeason`, `useTeamsOfSeason`, `useSaveTeam`,
+`useDeleteTeam`, `useTrainers`, `useInviteTrainer`, `useSetTrainerTeams`,
+`useSetRole`), Seiten unter `/admin`, `/admin/trainer`,
+`/admin/mannschaften`, `/admin/saisonen`. Formular-Bausteine in
+`src/components/ui/form.tsx` (`inputClass`, `Field`, `ErrorText`).
+Eigene Rolle kann ein Admin nicht ändern (Auswahl gesperrt).
+`dist/` enthält keinen Service-Key (grep geprüft).
 
 ---
 
@@ -2086,7 +2108,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-1.3 | Datenmodell Basis mit RLS | opus | ☑ | AP-1.2 | AP-1.7 | |
 | AP-1.4 | Anmeldung und Sitzung | opus | ☑ | AP-1.3 | AP-1.7 | |
 | AP-1.5 | App-Rahmen, Navigation, PWA | sonnet | ☑ | AP-1.4 | AP-1.7 | |
-| AP-1.6 | Verwaltung: Trainer, Saison, Mannschaften | opus | ☐ | AP-1.5 | AP-1.7 | |
+| AP-1.6 | Verwaltung: Trainer, Saison, Mannschaften | opus | ☑ | AP-1.5 | AP-1.7 | |
 | AP-1.7 | CI, Deployment, Datensicherung (Nutzer-Schritt) | sonnet | ☐ | AP-1.1, AP-1.2 | AP-1.3 – AP-1.6 | |
 | AP-1.8 | Startseite und Spielerliste | sonnet | ☐ | AP-1.6 | – | |
 | AP-1.rev | Review Phase 1 | opus | ☐ | AP-1.1 – AP-1.8 | – | |
@@ -2133,7 +2155,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-1.3 | pgTAP 21 Tests, db reset, Login per API | bestanden | Claude |
 | 2026-12-19 | AP-1.4 | Vitest 12 Tests, lint, typecheck, build | bestanden (Klickpfade offen, siehe Notiz) | Claude |
 | 2026-12-19 | AP-1.5 | Vitest 15 Tests, Build mit Manifest + Service Worker | bestanden (Browser-Prüfung nach Deployment) | Claude |
-| | AP-1.6 | | | |
+| 2026-12-19 | AP-1.6 | Vitest 21, Function per HTTP (401/403/400/200), supabase-js invoke, RLS team_trainers | bestanden | Claude |
 | | AP-1.7 | | | |
 | | AP-1.8 | | | |
 | | Phase 1 Integration + Regression | | | |

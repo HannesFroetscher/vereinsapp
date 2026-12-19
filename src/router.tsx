@@ -1,5 +1,9 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { AppLayout } from './components/layout/AppLayout'
+import { AdminPage } from './features/admin/AdminPage'
+import { SeasonsAdmin } from './features/admin/SeasonsAdmin'
+import { TeamsAdmin } from './features/admin/TeamsAdmin'
+import { TrainersAdmin } from './features/admin/TrainersAdmin'
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { RequireAuth } from './features/auth/RequireAuth'
@@ -25,7 +29,12 @@ export const routes: RouteObject[] = [
           { path: 'mehr', element: <MorePage /> },
           {
             element: <RequireAuth adminOnly />,
-            children: [{ path: 'admin/*', element: <ComingSoonPage title="Verwaltung" /> }],
+            children: [
+              { path: 'admin', element: <AdminPage /> },
+              { path: 'admin/trainer', element: <TrainersAdmin /> },
+              { path: 'admin/mannschaften', element: <TeamsAdmin /> },
+              { path: 'admin/saisonen', element: <SeasonsAdmin /> },
+            ],
           },
           { path: '*', element: <ComingSoonPage title="Seite nicht gefunden" /> },
         ],

@@ -54,3 +54,13 @@ _Stand: 2026-12-19_
 | `src/pages/MorePage.tsx` | `/mehr`: Profil, Verwaltung (Admin), Abmelden | `MorePage` | `useAuth.ts` |
 | `src/**/BottomNav.test.tsx`, `MorePage.test.tsx` | Tests Navigation und Mehr-Seite | – | – |
 | `public/icons/*.png` | App-Icons (192, 512, maskable, Apple 180), Platzhalter | – | – |
+| `supabase/functions/invite-trainer/index.ts` | Edge Function: Trainer einladen (nur Admin), ohne externe Abhängigkeiten | `Deno.serve` POST | Auth-/REST-API, `validate.ts` |
+| `supabase/functions/invite-trainer/validate.ts` | Eingabeprüfung der Einladung | `validateInvite(body)` | – |
+| `supabase/functions/invite-trainer/validate.test.ts` | Tests der Eingabeprüfung (Vitest) | – | `validate.ts` |
+| `supabase/functions/deno.json` | Deno-Einstellungen der Functions | – | – |
+| `src/components/ui/form.tsx` | Formular-Bausteine | `inputClass`, `Field`, `ErrorText` | – |
+| `src/features/admin/api.ts` | Daten-Hooks der Verwaltung | `useSeasons`, `useTeamsOfSeason`, `useTrainers`, `useInviteTrainer`, `useSetTrainerTeams`, `useSetRole` u. a. | `lib/supabase.ts` |
+| `src/features/admin/AdminPage.tsx` | `/admin` Übersicht | `AdminPage`, `BackToAdmin` | – |
+| `src/features/admin/SeasonsAdmin.tsx` | `/admin/saisonen` | `SeasonsAdmin` | `api.ts` |
+| `src/features/admin/TeamsAdmin.tsx` | `/admin/mannschaften` | `TeamsAdmin` | `api.ts` |
+| `src/features/admin/TrainersAdmin.tsx` | `/admin/trainer`: einladen, zuordnen, Rollen | `TrainersAdmin` | `api.ts`, `useAuth` |

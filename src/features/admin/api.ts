@@ -1,0 +1,181 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { Database } from '../../lib/database.types'
+import { supabase } from '../../lib/supabase'
+
+type Tables = Database['public']['Tables']
+export type Season = Tables['seasons']['Row']
+export type Team = Tables['teams']['Row']
+export type Profile = Tables['profiles']['Row']
+export type AppRole = Database['public']['Enums']['app_role']
+export type ProfileWithTeams = Profile & { team_ids: string[] }
+
+function check<T>(res: { data: T; error: { message: string } | null }): T {
+  if (res.error) throw new Error(res.error.message)
+  return res.data
+}
+
+export const adminKeys = {
+  seasons: ['seasons'] as const,
+  teams: (seasonId: string) => ['teams', seasonId] as const,
+  trainers: ['admin', 'trainers'] as const,
+}
+
+// ---------- Saisonen ----------
+export function useSeasons() {
+  return useQuery({
+    queryKey: adminKeys.seasons,
+    queryFn: async () =>
+      check(await supabase.from('seasons').select('*').order('starts_on', { ascending: false })),
+  })
+}
+
+export function useSaveSeason() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (s: { id?: string; name: string; starts_on: string; ends_on: string }) => {
+      if (s.id) {
+        check(await supabase.from('seasons').update(s).eq('id', s.id))
+      } else {
+        check(await supabase.from('seasons').insert(s))
+      }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.seasons }),
+  })
+}
+
+export function useSetCurrentSeason() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      // Erst alle zurücksetzen (Unique-Index erlaubt nur eine aktuelle Saison), dann setzen.
+      check(await supabase.from('seasons').update({ is_current: false }).eq('is_current', true))
+      check(await supabase.from('seasons').update({ is_current: true }).eq('id', id))
+    },
+    onSuccess: () => qc.invalidateQueries(),
+  })
+}
+
+// ---------- Mannschaften ----------
+export function useTeamsOfSeason(seasonId: string | undefined) {
+  return useQuery({
+    queryKey: adminKeys.teams(seasonId ?? ''),
+    enabled: !!seasonId,
+    queryFn: async () =>
+      check(
+        await supabase
+          .from('teams')
+          .select('*')
+          .eq('season_id', seasonId!)
+          .order('sort_order')
+          .order('name'),
+      ),
+  })
+}
+
+export function useSaveTeam() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (t: { id?: string; season_id: string; name: string; sort_order: number }) => {
+      if (t.id) {
+        check(
+          await supabase
+            .from('teams')
+            .update({ name: t.name, sort_order: t.sort_order })
+            .eq('id', t.id),
+        )
+      } else {
+        check(await supabase.from('teams').insert(t))
+      }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['teams'] }),
+  })
+}
+
+export function useDeleteTeam() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      check(await supabase.from('teams').delete().eq('id', id))
+    },
+    onSuccess: () => qc.invalidateQueries(),
+  })
+}
+
+// ---------- Trainer ----------
+export function useTrainers() {
+  return useQuery({
+    queryKey: adminKeys.trainers,
+    queryFn: async (): Promise<ProfileWithTeams[]> => {
+      const rows = check(
+        await supabase.from('profiles').select('*, team_trainers(team_id)').order('full_name'),
+      )
+      return (rows ?? []).map(({ team_trainers, ...p }) => ({
+        ...p,
+        team_ids: (team_trainers ?? []).map((t) => t.team_id),
+      }))
+    },
+  })
+}
+
+export function useInviteTrainer() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: {
+      email: string
+      full_name: string
+      team_ids: string[]
+      role: AppRole
+    }) => {
+      const { data, error } = await supabase.functions.invoke<{ user_id?: string; error?: string }>(
+        'invite-trainer',
+        { body: input },
+      )
+      if (error) {
+        // Fehlermeldung der Function aus der Antwort lesen, falls vorhanden.
+        const ctx = (error as { context?: Response }).context
+        const body = ctx ? await ctx.json().catch(() => null) : null
+        throw new Error(body?.error ?? 'Einladung fehlgeschlagen.')
+      }
+      return data
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.trainers }),
+  })
+}
+
+/** Setzt die Mannschaften eines Trainers für die angegebenen Mannschaften (andere Saisonen bleiben). */
+export function useSetTrainerTeams() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { profileId: string; teamIds: string[]; scopeTeamIds: string[] }) => {
+      const remove = v.scopeTeamIds.filter((id) => !v.teamIds.includes(id))
+      if (remove.length > 0) {
+        check(
+          await supabase
+            .from('team_trainers')
+            .delete()
+            .eq('profile_id', v.profileId)
+            .in('team_id', remove),
+        )
+      }
+      if (v.teamIds.length > 0) {
+        check(
+          await supabase.from('team_trainers').upsert(
+            v.teamIds.map((team_id) => ({ team_id, profile_id: v.profileId })),
+            { ignoreDuplicates: true },
+          ),
+        )
+      }
+    },
+    onSuccess: () => qc.invalidateQueries(),
+  })
+}
+
+export function useSetRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { profileId: string; role: AppRole }) => {
+      check(await supabase.from('profiles').update({ role: v.role }).eq('id', v.profileId))
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.trainers }),
+  })
+}
