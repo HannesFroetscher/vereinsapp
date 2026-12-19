@@ -63,7 +63,7 @@ _Stand: 2026-12-19 (Phase 1)_
 | `src/features/admin/SeasonsAdmin.tsx` | `/admin/saisonen` | `SeasonsAdmin` | `api.ts` |
 | `src/features/admin/TeamsAdmin.tsx` | `/admin/mannschaften` | `TeamsAdmin` | `api.ts` |
 | `src/features/admin/TrainersAdmin.tsx` | `/admin/trainer`: einladen, zuordnen, Rollen | `TrainersAdmin` | `api.ts`, `useAuth` |
-| `src/features/teams/api.ts` | Daten-Hooks für Saison, Mannschaften, Spieler | `useTeams`, `useMyTeamIds`, `useCanEditTeam`, `usePlayers`, `useSavePlayer`, `useSeason` u. a. | `lib/supabase.ts`, `canEditTeam.ts` |
+| `src/features/teams/api.ts` | Daten-Hooks für Saison, Mannschaften, Spieler, Spielernotizen | `useTeams`, `useMyTeamIds`, `useCanEditTeam`, `usePlayers`, `useSavePlayer`, `useSeason` u. a. | `lib/supabase.ts`, `canEditTeam.ts` |
 | `src/features/teams/canEditTeam.ts` | Bearbeitungsrecht in der Oberfläche | `canEditTeam(teamId, myTeamIds, isAdmin)` | – |
 | `src/features/teams/sortPlayers.ts` | Sortierung, Kapitänsregel, Kader aufteilen | `sortPlayers()`, `captainConflict()`, `groupSquad()` | – |
 | `src/features/teams/HomePage.tsx` | Startseite „Meine Mannschaften" | `HomePage` | `api.ts` |
@@ -116,4 +116,6 @@ _Stand: 2026-12-19 (Phase 1)_
 | `src/features/import/planImport.ts` (+ Test) | Neue vs. vorhandene Spieler bestimmen | `planImport` | – |
 | `src/features/import/api.ts` | Import mit Admin-Rechten (Spieler, Termine, Anwesenheit) | `useImportSquad`, `IMPORT_START_TIME` | `planImport`, `zonedTime` |
 | `src/features/import/ImportPage.tsx` | `/admin/import` – Datei wählen, Vorschau, übernehmen | `ImportPage` | `read-excel-file` (dynamisch), `api` |
+| `src/features/teams/PlayerPage.tsx` | `/mannschaften/:teamId/spieler/:playerId` – Stammdaten, Saisonwerte, Notizen | `PlayerPage` | `api`, `PlayerNotes` |
+| `src/features/teams/PlayerNotes.tsx` (+ Test) | Notizen anlegen/bearbeiten/löschen (nur eigene Mannschaft) | `PlayerNotes` | `api` (`usePlayerNotes`, `useSaveNote`, `useDeleteNote`) |
 

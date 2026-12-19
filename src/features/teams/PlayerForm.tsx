@@ -20,7 +20,9 @@ export function PlayerForm({ player, allPlayers, busy, error, onSave, onCancel }
   const [captain, setCaptain] = useState<'' | 'C' | 'VC'>(
     (player?.captain_role as 'C' | 'VC' | null) ?? '',
   )
-  const conflict = captainConflict(allPlayers, captain || null, player?.id)
+  const [role, setRole] = useState<Player['squad_role']>(player?.squad_role ?? 'spieler')
+  const isPlayer = role === 'spieler'
+  const conflict = isPlayer ? captainConflict(allPlayers, captain || null, player?.id) : null
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -30,7 +32,8 @@ export function PlayerForm({ player, allPlayers, busy, error, onSave, onCancel }
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       birth_date: birthDate || null,
-      captain_role: captain || null,
+      captain_role: isPlayer ? captain || null : null,
+      squad_role: role,
     })
   }
 
@@ -61,17 +64,30 @@ export function PlayerForm({ player, allPlayers, busy, error, onSave, onCancel }
             onChange={(e) => setBirthDate(e.target.value)}
           />
         </Field>
-        <Field label="Kapitän">
+        <Field label="Rolle">
           <select
             className={inputClass}
-            value={captain}
-            onChange={(e) => setCaptain(e.target.value as '' | 'C' | 'VC')}
+            value={role}
+            onChange={(e) => setRole(e.target.value as Player['squad_role'])}
           >
-            <option value="">–</option>
-            <option value="C">Kapitän (C)</option>
-            <option value="VC">Vizekapitän (VC)</option>
+            <option value="spieler">Spieler</option>
+            <option value="co_trainer">Co-Trainer</option>
+            <option value="betreuer">Betreuer</option>
           </select>
         </Field>
+        {isPlayer && (
+          <Field label="Kapitän">
+            <select
+              className={inputClass}
+              value={captain}
+              onChange={(e) => setCaptain(e.target.value as '' | 'C' | 'VC')}
+            >
+              <option value="">–</option>
+              <option value="C">Kapitän (C)</option>
+              <option value="VC">Vizekapitän (VC)</option>
+            </select>
+          </Field>
+        )}
       </div>
       {conflict && (
         <ErrorText>

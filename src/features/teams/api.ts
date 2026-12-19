@@ -7,7 +7,11 @@ import { canEditTeam } from './canEditTeam'
 type Tables = Database['public']['Tables']
 export type Team = Tables['teams']['Row']
 export type Player = Tables['players']['Row']
-export type PlayerInput = Pick<Player, 'first_name' | 'last_name' | 'birth_date' | 'captain_role'>
+export type PlayerInput = Pick<
+  Player,
+  'first_name' | 'last_name' | 'birth_date' | 'captain_role' | 'squad_role'
+>
+export type PlayerNote = Tables['player_notes']['Row'] & { profiles: { full_name: string } | null }
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message)
@@ -128,6 +132,7 @@ export function useSavePlayer(teamId: string) {
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['players', teamId] })
+      void qc.invalidateQueries({ queryKey: ['player'] })
       void qc.invalidateQueries({ queryKey: ['player-counts'] })
     },
   })
@@ -139,5 +144,68 @@ export function useSeason(seasonId: string | undefined) {
     enabled: !!seasonId,
     queryFn: async () =>
       check(await supabase.from('seasons').select('*').eq('id', seasonId!).maybeSingle()),
+  })
+}
+
+export function usePlayer(playerId: string | undefined) {
+  return useQuery({
+    queryKey: ['player', playerId],
+    enabled: !!playerId,
+    queryFn: async () =>
+      check(await supabase.from('players').select('*').eq('id', playerId!).maybeSingle()),
+  })
+}
+
+/** Anwesenheitswerte eines Spielers in einer Saison (View player_attendance_stats). */
+export function usePlayerStats(playerId: string | undefined, seasonId: string | undefined) {
+  return useQuery({
+    queryKey: ['player-stats', playerId, seasonId],
+    enabled: !!playerId && !!seasonId,
+    queryFn: async () =>
+      check(
+        await supabase
+          .from('player_attendance_stats')
+          .select('*')
+          .eq('player_id', playerId!)
+          .eq('season_id', seasonId!)
+          .maybeSingle(),
+      ),
+  })
+}
+
+/** Notizen zu einem Spieler (nur für Trainer der Mannschaft und Admins lesbar, RLS). */
+export function usePlayerNotes(playerId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: ['player-notes', playerId],
+    enabled: !!playerId && enabled,
+    queryFn: async () =>
+      (check(
+        await supabase
+          .from('player_notes')
+          .select('*, profiles(full_name)')
+          .eq('player_id', playerId!)
+          .order('created_at', { ascending: false }),
+      ) ?? []) as PlayerNote[],
+  })
+}
+
+export function useSaveNote(playerId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, body }: { id?: string; body: string }) => {
+      if (id) check(await supabase.from('player_notes').update({ body }).eq('id', id))
+      else check(await supabase.from('player_notes').insert({ player_id: playerId, body }))
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['player-notes', playerId] }),
+  })
+}
+
+export function useDeleteNote(playerId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      check(await supabase.from('player_notes').delete().eq('id', id))
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['player-notes', playerId] }),
   })
 }

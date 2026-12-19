@@ -1319,7 +1319,7 @@ Erledigt am 2026-12-19. Import nur für Admins unter `/admin/import` (Route `adm
 
 ### AP-2.7: Spielerkarte mit Notizen, Co-Trainer und Betreuer
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-2.1
@@ -1359,6 +1359,7 @@ in einem eigenen Bereich am Ende.
 - Vitest `groupSquad` mit gemischter Liste; Komponententest PlayerNotes (Anlegen ruft Mutation, leeres Feld deaktiviert Speichern).
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. `PlayerPage` (/mannschaften/:teamId/spieler/:playerId) mit Rolle, Geburtsdatum, Saisonwerten aus `player_attendance_stats`; Notizbereich `PlayerNotes` nur bei `canEditTeam` (sonst Hinweis, keine Abfrage). Notizen neueste zuerst mit Datum, Verfasser, „bearbeitet“; Bearbeiten/Löschen nur eigene (Admin alle), Löschen mit Bestätigung; Hinweis „keine Gesundheitsdaten“. `PlayerForm` mit Auswahl Spieler/Co-Trainer/Betreuer (Kapitän nur bei Spielern); `TeamDetailPage` mit Bereich „Co-Trainer & Betreuer“ und Links auf die Spielerseite. Knopf heißt weiterhin „Spieler hinzufügen“ (Rolle im Formular). Klickpfad 390 px: Notiz anlegen/bearbeiten/löschen bei U11; Betreuerin angelegt → erscheint im eigenen Bereich; U13-Spieler ohne Notizfeld.
 
 ---
 
@@ -2316,7 +2317,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.4 | Auswertung und Leseansicht | sonnet | ☑ | AP-2.3 | AP-2.6 | |
 | AP-2.5 | Export nach Excel | sonnet | ☑ | AP-2.4 | AP-2.6 | |
 | AP-2.6 | Spielerlisten-Import (Admin, in der App) | sonnet | ☑ | AP-2.1, AP-2.5 | AP-2.7 | |
-| AP-2.7 | Spielerkarte, Notizen, Co-Trainer/Betreuer | sonnet | ☐ | AP-2.1 | AP-2.2 – AP-2.6 | |
+| AP-2.7 | Spielerkarte, Notizen, Co-Trainer/Betreuer | sonnet | ☑ | AP-2.1 | AP-2.2 – AP-2.6 | |
 | AP-2.rev | Review Phase 2 | opus | ☐ | AP-2.1 – AP-2.7 | – | |
 | AP-2.doc | Doku Phase 2 | sonnet | ☐ | AP-2.rev | – | |
 | AP-3.1 | Datenmodell Anlagen, Plätze, Belegung | opus | ☐ | Phase 2 | – | |
@@ -2366,7 +2367,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-2.4 | Vitest matrixStats 3; Playwright: U13 Auswertung/Matrix als Trainer 1, 390 px ohne Seiten-Scroll | bestanden | Claude |
 | 2026-12-19 | AP-2.5 | Vitest exportXlsx 4; Download per Playwright, Datei mit openpyxl gelesen; Build-Chunks geprüft | bestanden | Claude |
 | 2026-12-19 | AP-2.6 | Vitest Parser 7, planImport 2; Playwright-Klickpfad Admin/Trainer; DB-Prüfung C/VC | bestanden | Claude |
-| | AP-2.7 | | | |
+| 2026-12-19 | AP-2.7 | Vitest groupSquad, PlayerNotes 2; Playwright-Klickpfad 390 px | bestanden | Claude |
 | | Phase 2 Integration + Regression | | | |
 | | AP-2.rev | | | |
 | | AP-2.doc | | | |

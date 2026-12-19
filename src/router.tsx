@@ -14,6 +14,7 @@ import { LoginPage } from './features/auth/LoginPage'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { SetPasswordPage } from './features/auth/SetPasswordPage'
 import { HomePage } from './features/teams/HomePage'
+import { PlayerPage } from './features/teams/PlayerPage'
 import { TeamDetailPage } from './features/teams/TeamDetailPage'
 import { TeamsPage } from './features/teams/TeamsPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
           { index: true, element: <HomePage /> },
           { path: 'mannschaften', element: <TeamsPage /> },
           { path: 'mannschaften/:teamId', element: <TeamDetailPage /> },
+          { path: 'mannschaften/:teamId/spieler/:playerId', element: <PlayerPage /> },
           { path: 'anwesenheit', element: <AttendanceOverviewPage /> },
           { path: 'anwesenheit/termin/:eventId', element: <AttendancePage /> },
           { path: 'anwesenheit/:teamId', element: <EventListPage /> },
