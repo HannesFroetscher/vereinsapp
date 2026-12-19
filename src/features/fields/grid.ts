@@ -32,13 +32,13 @@ export function occupied(b: Pick<Booking, 'start_time' | 'end_time' | 'with_buff
 
 const overlap = (a: [number, number], b: [number, number]) => a[0] < b[1] && b[0] < a[1]
 
-/** Sichtbarer Bereich eines Tages: Mo–Fr 15–21 Uhr, Sa/So 8–21 Uhr, erweitert auf Buchungen. */
+/** Sichtbarer Bereich eines Tages: Mo–Fr 15–21 Uhr, Sa/So 9–21 Uhr, erweitert auf Buchungen. */
 export function gridRange(
   date: string,
   bookings: Booking[],
   windows: Pick<Window, 'start_time' | 'end_time'>[] = [],
 ): [number, number] {
-  let start = weekdayOf(date) >= 6 ? 8 * 60 : 15 * 60
+  let start = weekdayOf(date) >= 6 ? 9 * 60 : 15 * 60
   let end = 21 * 60
   for (const b of bookings) {
     const [s, e] = occupied(b)

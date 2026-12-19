@@ -138,8 +138,9 @@ Belegung; ein verknüpfter Termin muss zur Mannschaft gehören. Ohne Benutzer-JW
 
 - **Feldeinteilung** (`src/features/fields/`, `/felder`): Raster wie im Excel-Gesamtplan
   (`DayGrid`): Zeilen = Plätze je Anlage, Spalten = 15-Minuten-Kästchen (Mo–Fr 15–21 Uhr, Sa/So ab
-  8 Uhr, erweitert auf Buchungen/Freigaben), farbige Blöcke je Mannschaft mit grauem
-  Kabinen-Kästchen davor, geteilte Plätze in zwei Spuren, Freigaben grün schraffiert. Tag/Woche,
+  9 Uhr, erweitert auf Buchungen/Freigaben), farbige Blöcke je Mannschaft mit grauem
+  Kabinen-Kästchen davor, geteilte Plätze in zwei Spuren, Anlagen- und Platznamen bleiben beim
+  seitlichen Scrollen sichtbar, Freigaben grün schraffiert. Tag/Woche,
   `?datum=`. Admin-Modi „Buchen“ (`BookingDialog`, Spiele mit Hinweis „ganzes Feld“ und Knopf für
   die Partnerhälfte; „Platz teilen“ in den Details), „Freigeben“ (`WindowDialog`, wöchentlich bis)
   und „Woche kopieren“ (`CopyWeekDialog`, überspringt belegte Plätze). Trainer tippen auf
@@ -147,6 +148,13 @@ Belegung; ein verknüpfter Termin muss zur Mannschaft gehören. Ohne Benutzer-JW
   `grid.ts`. Termin-Ansicht zeigt den Platz (`EventFieldInfo`, Zuordnung über `event_id` oder
   gleiche Mannschaft und Zeit) oder „Noch kein Feld zugewiesen“. Farbe und Feldbedarf je
   Mannschaft pflegt der Admin unter Verwaltung › Mannschaften.
+
+- **Spielberichte** (`src/features/reports/`): Bei Spielen (MS, FS, Turnier) tragen die Trainer
+  der Mannschaft in der Termin-Ansicht Ergebnis und kurzen Bericht ein (`GameReportCard`, Spalten
+  `events.goals_for`, `goals_against`, `report` ≤ 3000 Zeichen; Trigger `set_report_meta` setzt
+  `report_updated_at/_by` und verbietet Berichte bei Trainings). `/spielberichte` (Mehr ›
+  Spielberichte) zeigt alle Spiele einer Woche mit Wochenüberblick; eine KI-Zusammenfassung wird
+  aus `game_report_summaries` angezeigt, sobald sie eingerichtet ist (schreibt nur `service_role`).
 
 ## 5. Konventionen
 

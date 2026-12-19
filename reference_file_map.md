@@ -89,8 +89,11 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/migrations/20261219220000_explicit_grants.sql` | Explizite Tabellenrechte für authenticated/service_role (+ Default-Privileges) | – | alle Tabellen |
 | `supabase/migrations/20261219230000_fields.sql` | Phase 3: Anlagen, Plätze, Buchungen (15 min, Puffer), Freigaben, Prüf-Trigger, RLS | `venues`, `fields`, `field_bookings`, `field_windows`, `check_field_booking`, `booking_from`, `teams.color`, `teams.field_need` | `is_admin`, `is_trainer_of` |
 | `supabase/migrations/20261220000000_fields_data.sql` | Stammdaten: Anlagen Mortin/Moos und die 6 Plätze (feste IDs, auch in Produktion) | – | `fields.sql` |
+| `supabase/migrations/20261220010000_game_reports.sql` | Ergebnis/Bericht in `events`, Trigger `set_report_meta`, Tabelle `game_report_summaries` | – | `events` |
+| `supabase/migrations/20261220020000_fields_full_names.sql` | Plätze mit vollem Namen im Raster | – | `fields` |
 | `supabase/tests/006_grants.test.sql` | pgTAP-Tests der Tabellenrechte | 3 Tests | – |
 | `supabase/tests/007_fields_rls.test.sql` | pgTAP: Rechte und Belegungsregeln der Feldeinteilung (20) | – | – |
+| `supabase/tests/008_game_reports.test.sql` | pgTAP: Spielergebnis/-bericht und Zusammenfassungen (7) | – | – |
 | `.github/workflows/first-admin.yml` | Manuell: Person einladen und zum Admin machen (erster Admin) | Eingaben `email`, `full_name` | Secret `SUPABASE_ACCESS_TOKEN` |
 | `src/config/club.ts` | Vereinsname, Kurzname, App-Titel, Logo-Pfad | `club` | – |
 
@@ -119,6 +122,10 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/attendance/TeamStatsPage.tsx` | `/anwesenheit/:teamId/auswertung` – Tabelle und Matrix | `TeamStatsPage` | `matrixStats`, `AttendanceMatrix` |
 | `src/features/attendance/AttendanceMatrix.tsx` | Matrix Spieler × Termine | `AttendanceMatrix` | `matrixStats` |
 | `src/features/attendance/exportXlsx.ts` (+ Test) | Excel-Export im Layout der Vereinslisten | `buildAttendanceRows`, `exportFileName`, `downloadAttendanceXlsx` | `write-excel-file` (dynamisch geladen) |
+| `src/features/reports/api.ts` | Daten-Hooks Spielberichte | `useSaveReport`, `useWeekGames`, `useWeekSummary`, `WeekGame` | Supabase |
+| `src/features/reports/GameReportCard.tsx` (+ Test) | Ergebnis und Bericht im Spiel-Termin | `GameReportCard`, `REPORT_MAX` | `api` |
+| `src/features/reports/ReportsPage.tsx` | `/spielberichte` – Spiele einer Woche mit Ergebnis und Bericht | `ReportsPage` | `api`, `WeekSummary` |
+| `src/features/reports/WeekSummary.tsx` | Wochenüberblick (S/U/N, Berichte) und KI-Zusammenfassung | `WeekSummary` | `api` |
 | `src/features/fields/grid.ts` (+ Test) | Raster-Logik Feldeinteilung (15 min, Puffer, Spuren, Trainer-Buchbarkeit, Feldbedarf, Termin-Zuordnung) | `toMin`, `fromMin`, `occupied`, `gridRange`, `layoutField`, `trainerMaxEnd`, `defaultFieldNeed`, `fieldNeedWarning`, `bookingsForEvent`, Typen `Booking`, `Window`, `FieldInfo` | `zonedTime`, DB-Typen |
 | `src/features/fields/api.ts` | Daten-Hooks Feldeinteilung | `useVenues`, `useBookings`, `useWindows`, `useSaveBookings`, `useUpdateBooking`, `useDeleteBooking`, `useSaveWindows`, `useDeleteWindow`, `bookingError`, `BookingRow` | Supabase, `grid` |
 | `src/features/fields/teamColors.ts` | Mannschaftsfarben: Fallback, lesbare Schriftfarbe, Vorschläge aus dem Excel | `DEFAULT_TEAM_COLOR`, `textOn`, `SUGGESTED_COLORS` | – |

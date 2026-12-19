@@ -55,7 +55,8 @@ export function DayGrid({
   useEffect(() => {
     const el = scroller.current
     if (!el || el.scrollWidth <= el.clientWidth) return
-    const track = el.scrollWidth - 96
+    const label = el.querySelector<HTMLElement>('[role=row] > div')?.offsetWidth ?? 96
+    const track = el.scrollWidth - label
     el.scrollLeft = Math.max(0, ((first - start) / (end - start)) * track - 8)
     // nur beim Wechsel des Tages bzw. der ersten Belegung neu positionieren
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,10 +65,10 @@ export function DayGrid({
 
   return (
     <div ref={scroller} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-      <div role="grid" aria-label="Feldeinteilung" style={{ minWidth: `calc(${minWidth} + 6rem)` }}>
+      <div role="grid" aria-label="Feldeinteilung" style={{ minWidth: `calc(${minWidth} + 9rem)` }}>
         {/* Kopf: Uhrzeiten wie im Excel (15.00, 15.30, …) */}
         <div className="flex border-b border-slate-200 bg-slate-50 text-[11px] text-slate-600">
-          <div className="sticky left-0 z-20 w-24 shrink-0 border-r border-slate-200 bg-slate-50 px-2 py-1 font-semibold">
+          <div className="sticky left-0 z-20 w-24 shrink-0 border-r border-slate-200 bg-slate-50 px-2 py-1 font-semibold md:w-36">
             Uhrzeit
           </div>
           <div
@@ -84,8 +85,9 @@ export function DayGrid({
 
         {venues.map((v) => (
           <div key={v.id}>
-            <div className="sticky left-0 border-b border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-semibold tracking-wide text-slate-600 uppercase">
-              {v.name}
+            <div className="border-b border-slate-200 bg-slate-100 py-0.5 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              {/* bleibt beim seitlichen Scrollen links sichtbar */}
+              <span className="sticky left-0 z-20 inline-block bg-slate-100 px-2">{v.name}</span>
             </div>
             {v.fields.map((f) => {
               const fb = bookings.filter((b) => b.field_id === f.id)
@@ -98,7 +100,7 @@ export function DayGrid({
                   aria-label={`${v.name} ${f.name}`}
                   className="flex border-b border-slate-100 last:border-b-0"
                 >
-                  <div className="sticky left-0 z-20 flex w-24 shrink-0 items-center border-r border-slate-200 bg-white px-2 text-sm font-medium">
+                  <div className="sticky left-0 z-20 flex w-24 shrink-0 items-center border-r border-slate-200 bg-white px-2 text-xs leading-tight font-medium md:w-36 md:text-sm">
                     {f.short_name}
                   </div>
                   <div className="relative h-12 flex-1">

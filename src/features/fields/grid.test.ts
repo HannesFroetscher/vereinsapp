@@ -46,9 +46,9 @@ describe('Zeit', () => {
 })
 
 describe('gridRange', () => {
-  it('Werktag 15–21 Uhr, Wochenende ab 8 Uhr', () => {
+  it('Werktag 15–21 Uhr, Wochenende ab 9 Uhr', () => {
     expect(gridRange('2026-12-21', [])).toEqual([900, 1260])
-    expect(gridRange('2026-12-19', [])).toEqual([480, 1260])
+    expect(gridRange('2026-12-19', [])).toEqual([540, 1260])
   })
   it('erweitert auf frühere und spätere Buchungen (volle Stunde)', () => {
     expect(
