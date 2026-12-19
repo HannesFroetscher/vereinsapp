@@ -12,6 +12,8 @@ import { useCanEditTeam, useSeason, useTeam } from '../teams/api'
 import { groupSquad } from '../teams/sortPlayers'
 import { useAttendanceMatrix } from './api'
 import { AttendanceMatrix } from './AttendanceMatrix'
+import { TeamKpiCards } from './TeamKpiCards'
+import { teamKpis } from './teamKpis'
 import { downloadAttendanceXlsx, exportFileName } from './exportXlsx'
 import { computeStats, filterEvents, type EventFilter, type PersonStats } from './matrixStats'
 
@@ -46,6 +48,11 @@ export function TeamStatsPage() {
     if (sort === 'pct') players.sort((a, b) => b.pct - a.pct)
     return { players, staff: s(grouped.staff) }
   }, [matrix.data, grouped, filter, sort])
+
+  const kpis = useMemo(
+    () => (matrix.data ? teamKpis({ ...matrix.data, people: grouped.players }, filter) : null),
+    [matrix.data, grouped, filter],
+  )
 
   if (team.isLoading || season.isLoading || matrix.isLoading) return <Spinner />
   if (!team.data || !matrix.data) {
@@ -107,6 +114,7 @@ export function TeamStatsPage() {
         </Button>
       </div>
       <ErrorText>{exportError}</ErrorText>
+      {kpis && <TeamKpiCards k={kpis} />}
 
       {view === 'tabelle' ? (
         <>

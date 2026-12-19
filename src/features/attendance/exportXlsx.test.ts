@@ -59,6 +59,13 @@ describe('buildAttendanceRows', () => {
   })
 })
 
+describe('Gesamteinheiten', () => {
+  it('letzte Zeile nennt die Zahl der Einheiten', () => {
+    const rows = buildAttendanceRows(data)
+    expect(rows.at(-1)?.slice(0, 2)).toEqual(['Gesamt Einheiten:', 3])
+  })
+})
+
 describe('exportFileName', () => {
   it('ersetzt Schrägstriche und Leerzeichen', () => {
     expect(exportFileName('Erste M.', '2026/27')).toBe('Anwesenheit_Erste_M._2026-27.xlsx')

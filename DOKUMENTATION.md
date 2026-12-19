@@ -89,8 +89,10 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
   Enddatum; ✎ bearbeiten/löschen, bei Serien „nur diesen“ oder „diesen und alle folgenden“),
   `/anwesenheit/termin/:eventId` (✓/E/U je Person, „Alle anwesend“, Blättern zum vorherigen/nächsten
   Termin der Mannschaft, optimistisch gespeichert,
-  Mutationen nacheinander), `/anwesenheit/:teamId/auswertung` (Tabelle und Matrix, Filter
-  Alle/Training/Spiele, Excel-Export). Startseite: Karte „Heute“. Zeitrechnung ohne Zusatzbibliothek
+  Mutationen nacheinander), `/anwesenheit/:teamId/auswertung` (Kennzahlen der Mannschaft aus
+  `teamKpis.ts`: durchgeführte Einheiten, Ø Anwesenheit, Ø Spieler je Termin, letzte 4 Wochen,
+  Fehlzeiten, bester/schwächster Termin, Spieler unter 50 %; Tabelle und Matrix, Filter
+  Alle/Training/Spiele, Excel-Export mit Zeile „Gesamt Einheiten“). Startseite: Karte „Heute“. Zeitrechnung ohne Zusatzbibliothek
   in `src/lib/zonedTime.ts` (Europe/Rome, Zeitumstellung getestet). Serien erzeugt
   `generateSeries` (max. 300 Termine), Uhrzeitänderungen `applyTimeChange`.
 - **Excel-Export** (`exportXlsx.ts`): Layout der bisherigen Vereinslisten (Datumszeile, Kürzelzeile,

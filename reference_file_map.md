@@ -123,3 +123,5 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/teams/PlayerPage.tsx` | `/mannschaften/:teamId/spieler/:playerId` – Stammdaten, Saisonwerte, Notizen | `PlayerPage` | `api`, `PlayerNotes` |
 | `src/features/teams/PlayerNotes.tsx` (+ Test) | Notizen anlegen/bearbeiten/löschen (nur eigene Mannschaft) | `PlayerNotes` | `api` (`usePlayerNotes`, `useSaveNote`, `useDeleteNote`) |
 | `src/router.tsx` | Alle Routen (öffentlich, angemeldet, `adminOnly`) inkl. Anwesenheit, Spielerseite, Import | `routes`, `createAppRouter()` | Seiten aller Features |
+| `src/features/attendance/teamKpis.ts` (+ Test) | Kennzahlen der Mannschaft (Einheiten, Quoten, Fehlzeiten, Trend) | `teamKpis` | `matrixStats` |
+| `src/features/attendance/TeamKpiCards.tsx` | Kennzahlen-Karten in der Auswertung | `TeamKpiCards` | `teamKpis` |

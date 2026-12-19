@@ -2423,6 +2423,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-2.fix1 | pgTAP 61, Vitest 67, Auswertung mit 2149 Einträgen | bestanden | Claude |
 | 2026-12-19 | AP-2.doc | Stichprobe Datei-Map (2 Zeilen) | bestanden | Claude |
 | 2026-12-19 | Nachbesserung Phase 2 (Nutzerwunsch) | Spieler löschen, Termine blättern, Gesundheitsdaten-Hinweis entfernt; Vitest 68, Playwright | bestanden | Claude |
+| 2026-12-19 | Nachbesserung Phase 2: Kennzahlen (Nutzerwunsch) | Vitest 75 (teamKpis 6), Playwright Auswertung U13 | bestanden | Claude |
 | | AP-3.1 | | | |
 | | AP-3.2 | | | |
 | | AP-3.3 | | | |

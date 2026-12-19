@@ -72,6 +72,8 @@ export function buildAttendanceRows(data: ExportData): Cell[][] {
     rows.push(['Co-Trainer & Betreuer', ...Array<Cell>(width - 1).fill(null)])
     rows.push(...staff.map(row))
   }
+  rows.push(Array<Cell>(width).fill(null))
+  rows.push(['Gesamt Einheiten:', data.events.length, ...Array<Cell>(width - 2).fill(null)])
   return rows
 }
 
