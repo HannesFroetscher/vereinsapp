@@ -31,7 +31,7 @@ _Stand: 2026-12-19 (Phase 1)_
 | `supabase/config.jsonc` | Lokale Supabase-Konfiguration (Signup aus, Redirects) | – | – |
 | `supabase/migrations/20261219160000_base_schema.sql` | Basis-Schema: seasons, teams, profiles, team_trainers, players, RLS | `is_admin()`, `is_trainer_of(team_id)`, `handle_new_user()`, `protect_profile_role()` | `auth.users` |
 | `supabase/tests/001_base_rls.test.sql` | pgTAP-Tests der Basis-Rechte | 21 Tests | Basis-Migration |
-| `supabase/seed.sql` | Erfundene Testdaten und Test-Logins für lokal | Saison 2026/27, U11, U13, Erste M. | Basis-Migration |
+| `supabase/seed.sql` | Erfundene Testdaten und Test-Logins für lokal | Saison 2026/27, U11, U13, Erste M.; Termine relativ zu heute, Anwesenheit, Co-Trainer/Betreuer | Basis-Migration |
 | `supabase/README.md`, `supabase/.gitignore` | Von der CLI erzeugt | – | – |
 | `src/features/auth/AuthContext.ts` | Auth-Context und Typen | `AuthContext`, `AuthState`, `Profile` | `database.types.ts` |
 | `src/features/auth/AuthProvider.tsx` | Sitzung und Profil laden | `AuthProvider` | `lib/supabase.ts` |
@@ -81,5 +81,8 @@ _Stand: 2026-12-19 (Phase 1)_
 | `scripts/ci/set-auth-config.sh` | Auth-Einstellungen per Management-API setzen | `set-auth-config.sh <ref> <site-url> <redirects>` | `SUPABASE_ACCESS_TOKEN` |
 | `supabase/migrations/20261219170000_set_current_season.sql` | Aktuelle Saison atomar umschalten | `set_current_season(p_season_id)` | Basis-Migration |
 | `supabase/tests/005_set_current_season.test.sql` | pgTAP-Tests dazu | 4 Tests | – |
+| `supabase/migrations/20261219200000_events_attendance.sql` | Termine, Anwesenheit, Kaderrolle (`players.squad_role`), Spielernotizen, Statistik-View, RLS | `events`, `attendance`, `player_notes`, `player_attendance_stats`, `team_of_player(uuid)` | Basis-Migration |
+| `supabase/tests/002_attendance_rls.test.sql` | pgTAP-Tests Termine/Anwesenheit/Statistik | 22 Tests | – |
+| `supabase/tests/003_player_notes_rls.test.sql` | pgTAP-Tests Spielernotizen (nur eigene Mannschaft) | 11 Tests | – |
 | `.github/workflows/first-admin.yml` | Manuell: Person einladen und zum Admin machen (erster Admin) | Eingaben `email`, `full_name` | Secret `SUPABASE_ACCESS_TOKEN` |
 | `src/config/club.ts` | Vereinsname, Kurzname, App-Titel, Logo-Pfad | `club` | – |

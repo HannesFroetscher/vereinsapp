@@ -981,7 +981,7 @@ Branch: `phase-2-anwesenheit`
 
 ### AP-2.1: Datenmodell Termine und Anwesenheit
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** opus
 **Abhängigkeiten:** Phase 1 abgeschlossen
@@ -1046,6 +1046,7 @@ Rechte wie bei `players`: lesen alle Angemeldeten, schreiben nur
 - Siehe Testfälle.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Migration `20261219200000_events_attendance.sql`: Enums `event_type`, `attendance_status`, `squad_role`; Spalte `players.squad_role` (Kapitän nur bei Spielern); Tabellen `events` (mit `series_id`), `attendance`, `player_notes`; Trigger setzen `created_by`/`updated_by` aus der Sitzung, prüfen Mannschaft bei Anwesenheit und schützen Verfasser von Notizen; Hilfsfunktion `team_of_player(uuid)` (security definer); View `player_attendance_stats` (security_invoker, Termine bis jetzt innerhalb der Saisondaten, Datum in Europe/Rome). Seed: je U11/U13 sechs Termine relativ zu heute (Trainingsserie + Meisterschaft), Anwesenheit für vergangene Termine, U11 mit Co-Trainer und Betreuer. Handrechnung Seed: Eiche 2 anwesend / 5 Termine = 40.0 % (View stimmt). Tests rot bestätigt, dann grün.
 
 ---
 
@@ -2304,7 +2305,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-1.rev | Review Phase 1 | opus | ☑ | AP-1.1 – AP-1.8 | – | keine kritischen Befunde; AP-1.fix1 |
 | AP-1.fix1 | Review-Befunde Phase 1 beheben | opus | ☑ | AP-1.rev | – | |
 | AP-1.doc | Doku Phase 1 | sonnet | ☑ | AP-1.rev | – |  |
-| AP-2.1 | Datenmodell Termine und Anwesenheit | opus | ☐ | Phase 1 | – | |
+| AP-2.1 | Datenmodell Termine und Anwesenheit | opus | ☑ | Phase 1 | – | |
 | AP-2.2 | Termine und Trainingsserien | sonnet | ☐ | AP-2.1 | AP-2.6 | |
 | AP-2.3 | Anwesenheit am Handy erfassen | sonnet | ☐ | AP-2.2 | AP-2.6 | |
 | AP-2.4 | Auswertung und Leseansicht | sonnet | ☐ | AP-2.3 | AP-2.6 | |
@@ -2354,7 +2355,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-1.rev | Review-Bericht, lint/typecheck/test/build | 0 kritisch, 4 mittel, 8 gering | Review-Agent |
 | 2026-12-19 | AP-1.fix1 | pgTAP 25, Vitest 30, Function lokal 401/403/200 | bestanden | Claude |
 | 2026-12-19 | AP-1.doc | Stichprobe Datei-Map | bestanden | Claude |
-| | AP-2.1 | | | |
+| 2026-12-19 | AP-2.1 | pgTAP 58 (22 + 11 neu), db reset, Vitest 30, lint, typecheck | bestanden | Claude |
 | | AP-2.2 | | | |
 | | AP-2.3 | | | |
 | | AP-2.4 | | | |

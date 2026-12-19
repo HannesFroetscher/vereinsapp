@@ -23,6 +23,171 @@ export type Database = {
   }
   public: {
     Tables: {
+      attendance: {
+        Row: {
+          event_id: string
+          player_id: string
+          status: Database['public']['Enums']['attendance_status']
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          player_id: string
+          status: Database['public']['Enums']['attendance_status']
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          event_id?: string
+          player_id?: string
+          status?: Database['public']['Enums']['attendance_status']
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'attendance_event_id_fkey'
+            columns: ['event_id']
+            isOneToOne: false
+            referencedRelation: 'events'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'attendance_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: false
+            referencedRelation: 'player_attendance_stats'
+            referencedColumns: ['player_id']
+          },
+          {
+            foreignKeyName: 'attendance_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: false
+            referencedRelation: 'players'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'attendance_updated_by_fkey'
+            columns: ['updated_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          is_home: boolean | null
+          location: string | null
+          note: string | null
+          opponent: string | null
+          series_id: string | null
+          starts_at: string
+          team_id: string
+          type: Database['public']['Enums']['event_type']
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          is_home?: boolean | null
+          location?: string | null
+          note?: string | null
+          opponent?: string | null
+          series_id?: string | null
+          starts_at: string
+          team_id: string
+          type: Database['public']['Enums']['event_type']
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          is_home?: boolean | null
+          location?: string | null
+          note?: string | null
+          opponent?: string | null
+          series_id?: string | null
+          starts_at?: string
+          team_id?: string
+          type?: Database['public']['Enums']['event_type']
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'events_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'events_team_id_fkey'
+            columns: ['team_id']
+            isOneToOne: false
+            referencedRelation: 'teams'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      player_notes: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          player_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          player_id: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          player_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'player_notes_created_by_fkey'
+            columns: ['created_by']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'player_notes_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: false
+            referencedRelation: 'player_attendance_stats'
+            referencedColumns: ['player_id']
+          },
+          {
+            foreignKeyName: 'player_notes_player_id_fkey'
+            columns: ['player_id']
+            isOneToOne: false
+            referencedRelation: 'players'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       players: {
         Row: {
           birth_date: string | null
@@ -32,6 +197,7 @@ export type Database = {
           id: string
           is_active: boolean
           last_name: string
+          squad_role: Database['public']['Enums']['squad_role']
           team_id: string
         }
         ComputedFields: never
@@ -43,6 +209,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           last_name: string
+          squad_role?: Database['public']['Enums']['squad_role']
           team_id: string
         }
         Update: {
@@ -53,6 +220,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           last_name?: string
+          squad_role?: Database['public']['Enums']['squad_role']
           team_id?: string
         }
         Relationships: [
@@ -175,15 +343,47 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      player_attendance_stats: {
+        Row: {
+          events_total: number
+          excused: number
+          player_id: string
+          present: number
+          present_pct: number | null
+          season_id: string
+          team_id: string
+          unexcused: number
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: 'players_team_id_fkey'
+            columns: ['team_id']
+            isOneToOne: false
+            referencedRelation: 'teams'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'teams_season_id_fkey'
+            columns: ['season_id']
+            isOneToOne: false
+            referencedRelation: 'seasons'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Functions: {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of: { Args: { p_team_id: string }; Returns: boolean }
       set_current_season: { Args: { p_season_id: string }; Returns: undefined }
+      team_of_player: { Args: { p_player_id: string }; Returns: string }
     }
     Enums: {
       app_role: 'trainer' | 'admin'
+      attendance_status: 'anwesend' | 'entschuldigt' | 'unentschuldigt'
+      event_type: 'training' | 'meisterschaft' | 'freundschaftsspiel' | 'turnier' | 'hallentraining'
+      squad_role: 'spieler' | 'co_trainer' | 'betreuer'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -299,6 +499,9 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ['trainer', 'admin'],
+      attendance_status: ['anwesend', 'entschuldigt', 'unentschuldigt'],
+      event_type: ['training', 'meisterschaft', 'freundschaftsspiel', 'turnier', 'hallentraining'],
+      squad_role: ['spieler', 'co_trainer', 'betreuer'],
     },
   },
 } as const

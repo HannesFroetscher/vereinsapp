@@ -55,3 +55,41 @@ insert into public.players (team_id, first_name, last_name, birth_date, captain_
   ('30000000-0000-0000-0000-000000000013', 'Max', 'Wiese', '2013-08-19', null),
   ('30000000-0000-0000-0000-000000000013', 'Ben', 'Bach', '2014-01-02', null),
   ('30000000-0000-0000-0000-000000000013', 'Tim', 'Fels', '2013-10-10', 'VC');
+
+-- ---------- Co-Trainer und Betreuer (U11) ----------
+insert into public.players (team_id, first_name, last_name, squad_role) values
+  ('30000000-0000-0000-0000-000000000011', 'Carla', 'Kiefer', 'co_trainer'),
+  ('30000000-0000-0000-0000-000000000011', 'Bruno', 'Esche', 'betreuer');
+
+-- ---------- Termine (relativ zu heute, damit es immer einen heutigen Termin gibt) ----------
+-- Trainings Mo/Mi/Fr-ähnlich als Serie, dazu ein Meisterschaftsspiel; je Mannschaft 6 Termine.
+insert into public.events (team_id, type, starts_at, ends_at, location, opponent, is_home, series_id)
+select t.team_id, x.type::public.event_type,
+  ((current_date + x.day_offset) + x.start_time) at time zone 'Europe/Rome',
+  ((current_date + x.day_offset) + x.start_time + interval '90 minutes') at time zone 'Europe/Rome',
+  x.location, x.opponent, x.is_home,
+  case when x.type = 'training' then t.series_id end
+from (values
+  ('30000000-0000-0000-0000-000000000011'::uuid, '40000000-0000-0000-0000-000000000011'::uuid),
+  ('30000000-0000-0000-0000-000000000013'::uuid, '40000000-0000-0000-0000-000000000013'::uuid)
+) as t(team_id, series_id)
+cross join (values
+  ('training', -14, time '17:15', 'Moos', null, null),
+  ('training', -10, time '17:15', 'Moos', null, null),
+  ('meisterschaft', -6, time '10:30', 'St. Martin', 'SV Testdorf', true),
+  ('training', -3, time '17:15', 'Moos', null, null),
+  ('training', 0, time '17:15', 'Moos', null, null),
+  ('training', 4, time '17:15', 'Moos', null, null)
+) as x(type, day_offset, start_time, location, opponent, is_home);
+
+-- Anwesenheit für die vergangenen Termine: meist anwesend, einzelne E/U (deterministisch)
+insert into public.attendance (event_id, player_id, status)
+select e.id, p.id,
+  case
+    when p.last_name in ('Eiche', 'Wiese') and e.starts_at < now() - interval '9 days' then 'entschuldigt'
+    when p.last_name in ('Tanne', 'Bach') and e.type = 'meisterschaft' then 'unentschuldigt'
+    else 'anwesend'
+  end::public.attendance_status
+from public.events e
+join public.players p on p.team_id = e.team_id
+where e.starts_at < current_date;

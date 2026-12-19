@@ -19,6 +19,7 @@ vi.mock('./api', () => ({
         birth_date: '2013-02-14',
         captain_role: 'C',
         is_active: true,
+        squad_role: 'spieler',
         created_at: '',
       },
     ],

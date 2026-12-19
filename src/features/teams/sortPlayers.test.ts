@@ -9,6 +9,7 @@ const p = (id: string, last: string, active = true, cap: 'C' | 'VC' | null = nul
   birth_date: null,
   captain_role: cap,
   is_active: active,
+  squad_role: 'spieler',
   created_at: '',
 })
 
