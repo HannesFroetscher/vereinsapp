@@ -1052,7 +1052,7 @@ Erledigt am 2026-12-19. Migration `20261219200000_events_attendance.sql`: Enums 
 
 ### AP-2.2: Termine anlegen und Trainingsserien erzeugen
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-2.1
@@ -1114,12 +1114,13 @@ Tabelle `events` aus AP-2.1 (Spalte `series_id`).
 - Siehe Testfälle; Klickpfad bei 390 px.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Zeitzonen-Helfer ohne Zusatzbibliothek in `src/lib/zonedTime.ts` (Intl, Europe/Rome; `toUtcIso`, `toZoned`, `todayZoned`, `addDays`, `weekdayOf`, `formatDate`, `formatMonth`) statt date-fns-tz. `generateSeries` mit Obergrenze 300 Termine. Terminliste mit Reitern „Anstehend/Vergangen“ (aktuelle Saison der Mannschaft), Anlegen per Modal (`components/ui/Modal.tsx`), Bearbeiten über ✎ mit `EventEditDialog` (nur diesen / diesen und alle folgenden; „folgende“ per Upsert mit `applyTimeChange`). Klickpfad Playwright 390 px: Serie Mo+Mi 04.–31.01.2027 → 8 Termine; ab 5. „alle folgenden“ löschen → 4; einen löschen → 3; Uhrzeit ab 2. auf 18:00–19:30 → erster unverändert; U13 ohne Anlegen-Knöpfe.
 
 ---
 
 ### AP-2.3: Anwesenheit am Handy erfassen
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-2.2
@@ -1163,12 +1164,13 @@ Minute für 20 Spieler gehen.
 - Komponententest: „Alle anwesend" ruft Mutation mit allen Spielern ohne Eintrag auf.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. `AttendancePage` (/anwesenheit/termin/:eventId) mit `AttendanceRow` (Knöpfe 44×44), optimistischem `useSetAttendance` (Upsert/Delete, Rücksetzen bei Fehler), „Alle anwesend“ nur für Spieler ohne Eintrag, eigener Bereich „Co-Trainer & Betreuer“ (zählt nicht mit). Startseite: Karte „Heute“ (`TodayCard`) und Links Termine/Auswertung je eigener Mannschaft; Spielerzähler zählt nur `squad_role = spieler`. Klickpfad: heutiger U11-Termin, Alle anwesend, 2× E → 3/5, nach Neuladen gleich; scrollWidth 390; U13-Termin Knöpfe deaktiviert.
 
 ---
 
 ### AP-2.4: Auswertung und Leseansicht aller Mannschaften
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-2.3
@@ -1208,6 +1210,7 @@ Einstieg für alle Mannschaften.
 - Manuell: Klickpfade oben.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Auswertung wird im Frontend aus Rohdaten berechnet (`matrixStats.ts`: `filterEvents`, `computeStats`), damit der Filter Alle/Training/Spiele überall gilt; Rohdaten per `useAttendanceMatrix` (Termine bis jetzt, Kader, Anwesenheit über Join `events!inner`). Hallentraining zählt als Training. `TeamStatsPage` mit Tabelle (sortierbar nach Name/%) und Matrix (`AttendanceMatrix`, erste Spalte fixiert); `AttendanceOverviewPage` mit eigenen Mannschaften oben („bearbeitbar“). Handrechnung Seed U13: Bach 3/5 = 60,0 % (1 U), Wiese 2/5 = 40,0 % (2 E), übrige 4/5 = 80,0 % – App und View `player_attendance_stats` stimmen überein.
 
 ---
 
@@ -2306,9 +2309,9 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-1.fix1 | Review-Befunde Phase 1 beheben | opus | ☑ | AP-1.rev | – | |
 | AP-1.doc | Doku Phase 1 | sonnet | ☑ | AP-1.rev | – |  |
 | AP-2.1 | Datenmodell Termine und Anwesenheit | opus | ☑ | Phase 1 | – | |
-| AP-2.2 | Termine und Trainingsserien | sonnet | ☐ | AP-2.1 | AP-2.6 | |
-| AP-2.3 | Anwesenheit am Handy erfassen | sonnet | ☐ | AP-2.2 | AP-2.6 | |
-| AP-2.4 | Auswertung und Leseansicht | sonnet | ☐ | AP-2.3 | AP-2.6 | |
+| AP-2.2 | Termine und Trainingsserien | sonnet | ☑ | AP-2.1 | AP-2.6 | |
+| AP-2.3 | Anwesenheit am Handy erfassen | sonnet | ☑ | AP-2.2 | AP-2.6 | |
+| AP-2.4 | Auswertung und Leseansicht | sonnet | ☑ | AP-2.3 | AP-2.6 | |
 | AP-2.5 | Export nach Excel | sonnet | ☐ | AP-2.4 | AP-2.6 | |
 | AP-2.6 | Spielerlisten-Import (Admin, in der App) | sonnet | ☐ | AP-2.1, AP-2.5 | AP-2.7 | |
 | AP-2.7 | Spielerkarte, Notizen, Co-Trainer/Betreuer | sonnet | ☐ | AP-2.1 | AP-2.2 – AP-2.6 | |
@@ -2356,9 +2359,9 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-1.fix1 | pgTAP 25, Vitest 30, Function lokal 401/403/200 | bestanden | Claude |
 | 2026-12-19 | AP-1.doc | Stichprobe Datei-Map | bestanden | Claude |
 | 2026-12-19 | AP-2.1 | pgTAP 58 (22 + 11 neu), db reset, Vitest 30, lint, typecheck | bestanden | Claude |
-| | AP-2.2 | | | |
-| | AP-2.3 | | | |
-| | AP-2.4 | | | |
+| 2026-12-19 | AP-2.2 | Vitest (zonedTime 4, recurrence 5, seriesEdit 2), Playwright-Klickpfad 390 px | bestanden | Claude |
+| 2026-12-19 | AP-2.3 | Vitest toggleStatus 4, AttendancePage 3; Playwright 390 px | bestanden | Claude |
+| 2026-12-19 | AP-2.4 | Vitest matrixStats 3; Playwright: U13 Auswertung/Matrix als Trainer 1, 390 px ohne Seiten-Scroll | bestanden | Claude |
 | | AP-2.5 | | | |
 | | AP-2.6 | | | |
 | | AP-2.7 | | | |

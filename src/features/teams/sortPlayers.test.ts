@@ -1,7 +1,13 @@
 import type { Player } from './api'
-import { captainConflict, sortPlayers } from './sortPlayers'
+import { captainConflict, groupSquad, sortPlayers } from './sortPlayers'
 
-const p = (id: string, last: string, active = true, cap: 'C' | 'VC' | null = null): Player => ({
+const p = (
+  id: string,
+  last: string,
+  active = true,
+  cap: 'C' | 'VC' | null = null,
+  role: Player['squad_role'] = 'spieler',
+): Player => ({
   id,
   team_id: 't',
   first_name: 'X',
@@ -9,7 +15,7 @@ const p = (id: string, last: string, active = true, cap: 'C' | 'VC' | null = nul
   birth_date: null,
   captain_role: cap,
   is_active: active,
-  squad_role: 'spieler',
+  squad_role: role,
   created_at: '',
 })
 
@@ -31,5 +37,18 @@ describe('captainConflict', () => {
   it('kein Konflikt ohne Rolle oder bei freier Rolle', () => {
     expect(captainConflict(list, null)).toBeNull()
     expect(captainConflict(list, 'VC')).toBeNull()
+  })
+})
+
+describe('groupSquad', () => {
+  it('trennt Spieler von Co-Trainern und Betreuern (Co-Trainer zuerst)', () => {
+    const r = groupSquad([
+      p('b', 'Zorn', true, null, 'betreuer'),
+      p('s2', 'Zeller'),
+      p('c', 'Mayr', true, null, 'co_trainer'),
+      p('s1', 'Ahorn'),
+    ])
+    expect(r.players.map((x) => x.id)).toEqual(['s1', 's2'])
+    expect(r.staff.map((x) => x.id)).toEqual(['c', 'b'])
   })
 })

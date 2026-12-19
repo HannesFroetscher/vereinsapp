@@ -152,13 +152,15 @@ export function EventListPage() {
                     </span>
                   </Link>
                   {canEdit && (
-                    <Button
-                      variant="ghost"
+                    <button
+                      type="button"
                       aria-label="Termin bearbeiten"
+                      title="Bearbeiten"
                       onClick={() => setDialog(e)}
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl text-primary hover:bg-primary/10"
                     >
-                      Bearbeiten
-                    </Button>
+                      ✎
+                    </button>
                   )}
                 </Card>
               </li>

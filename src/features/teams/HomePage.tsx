@@ -4,6 +4,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
+import { TodayCard } from '../attendance/TodayCard'
 import { useAuth } from '../auth/useAuth'
 import { useActivePlayerCounts, useMyTeamIds, useTeams } from './api'
 
@@ -25,16 +26,27 @@ export function HomePage() {
           Dir ist noch keine Mannschaft zugeordnet. Wende dich an die Vereinsleitung.
         </EmptyState>
       )}
-      <h2 className="sr-only">Meine Mannschaften</h2>
+      <TodayCard teamIds={myTeams.map((t) => t.id)} />
+      <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
+        Meine Mannschaften
+      </h2>
       <ul className="grid gap-3 sm:grid-cols-2">
         {myTeams.map((t) => (
           <li key={t.id}>
-            <Link to={`/mannschaften/${t.id}`}>
-              <Card className="hover:ring-primary">
+            <Card>
+              <Link to={`/mannschaften/${t.id}`} className="block hover:text-primary">
                 <p className="text-lg font-semibold">{t.name}</p>
                 <p className="text-sm text-slate-600">{counts.data?.[t.id] ?? 0} aktive Spieler</p>
-              </Card>
-            </Link>
+              </Link>
+              <div className="mt-2 flex gap-4 text-sm font-semibold text-primary">
+                <Link to={`/anwesenheit/${t.id}`} className="py-2">
+                  Termine
+                </Link>
+                <Link to={`/anwesenheit/${t.id}/auswertung`} className="py-2">
+                  Auswertung
+                </Link>
+              </div>
+            </Card>
           </li>
         ))}
       </ul>

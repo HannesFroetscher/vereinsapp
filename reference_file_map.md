@@ -63,9 +63,9 @@ _Stand: 2026-12-19 (Phase 1)_
 | `src/features/admin/SeasonsAdmin.tsx` | `/admin/saisonen` | `SeasonsAdmin` | `api.ts` |
 | `src/features/admin/TeamsAdmin.tsx` | `/admin/mannschaften` | `TeamsAdmin` | `api.ts` |
 | `src/features/admin/TrainersAdmin.tsx` | `/admin/trainer`: einladen, zuordnen, Rollen | `TrainersAdmin` | `api.ts`, `useAuth` |
-| `src/features/teams/api.ts` | Daten-Hooks für Saison, Mannschaften, Spieler | `useTeams`, `useMyTeamIds`, `useCanEditTeam`, `usePlayers`, `useSavePlayer` u. a. | `lib/supabase.ts`, `canEditTeam.ts` |
+| `src/features/teams/api.ts` | Daten-Hooks für Saison, Mannschaften, Spieler | `useTeams`, `useMyTeamIds`, `useCanEditTeam`, `usePlayers`, `useSavePlayer`, `useSeason` u. a. | `lib/supabase.ts`, `canEditTeam.ts` |
 | `src/features/teams/canEditTeam.ts` | Bearbeitungsrecht in der Oberfläche | `canEditTeam(teamId, myTeamIds, isAdmin)` | – |
-| `src/features/teams/sortPlayers.ts` | Sortierung, Kapitänsregel | `sortPlayers()`, `captainConflict()` | – |
+| `src/features/teams/sortPlayers.ts` | Sortierung, Kapitänsregel, Kader aufteilen | `sortPlayers()`, `captainConflict()`, `groupSquad()` | – |
 | `src/features/teams/HomePage.tsx` | Startseite „Meine Mannschaften" | `HomePage` | `api.ts` |
 | `src/features/teams/TeamsPage.tsx` | `/mannschaften` (alle, eigene zuerst) | `TeamsPage` | `api.ts` |
 | `src/features/teams/TeamDetailPage.tsx` | `/mannschaften/:teamId` Spielerliste, bearbeiten | `TeamDetailPage` | `api.ts`, `PlayerForm.tsx` |
@@ -86,3 +86,29 @@ _Stand: 2026-12-19 (Phase 1)_
 | `supabase/tests/003_player_notes_rls.test.sql` | pgTAP-Tests Spielernotizen (nur eigene Mannschaft) | 11 Tests | – |
 | `.github/workflows/first-admin.yml` | Manuell: Person einladen und zum Admin machen (erster Admin) | Eingaben `email`, `full_name` | Secret `SUPABASE_ACCESS_TOKEN` |
 | `src/config/club.ts` | Vereinsname, Kurzname, App-Titel, Logo-Pfad | `club` | – |
+
+## Phase 2 – Anwesenheit (Frontend)
+
+| Datei | Zweck | Wichtige Exporte | Abhängig von |
+|---|---|---|---|
+| `src/lib/zonedTime.ts` | Datum/Uhrzeit in Europe/Rome ohne Zusatzbibliothek | `toUtcIso`, `toZoned`, `todayZoned`, `addDays`, `weekdayOf`, `formatDate`, `formatMonth` | – |
+| `src/lib/zonedTime.test.ts` | Tests inkl. Zeitumstellung | – | – |
+| `src/components/ui/Modal.tsx` | Overlay-Fenster (Escape/Hintergrund schließt) | `Modal` | – |
+| `src/features/attendance/eventLabels.ts` | Terminarten: Namen, Kürzel (T, MS, FS, TN, HAT), Farben, Wochentage | `EVENT_TYPES`, `eventLabel`, `eventShort`, `eventColor`, `isGame`, `WEEKDAYS` | DB-Typen |
+| `src/features/attendance/api.ts` | Daten-Hooks Termine und Anwesenheit | `useEvents`, `useEvent`, `useCreateEvents`, `useUpdateEvent`, `useDeleteEvent`, `useAttendance`, `useSetAttendance`, `useTodayEvents`, `useAttendanceMatrix` | `seriesEdit.ts`, `matrixStats.ts` |
+| `src/features/attendance/recurrence.ts` (+ Test) | Trainingsserie erzeugen | `generateSeries`, `SeriesInput`, `MAX_SERIES_EVENTS` | `zonedTime` |
+| `src/features/attendance/seriesEdit.ts` (+ Test) | Neue Uhrzeit für Serientermine | `applyTimeChange` | `zonedTime` |
+| `src/features/attendance/toggleStatus.ts` (+ Test) | Status umschalten, Zähler, „Alle anwesend“ | `toggleStatus`, `countPresent`, `missingPlayers`, `Marks` | – |
+| `src/features/attendance/matrixStats.ts` (+ Test) | Auswertung und Filter Alle/Training/Spiele | `filterEvents`, `computeStats`, `markKey`, `MatrixData` | `eventLabels` |
+| `src/features/attendance/EventForm.tsx` | Einzeltermin anlegen/bearbeiten (Umfang bei Serien) | `EventForm` | `api`, `zonedTime` |
+| `src/features/attendance/SeriesForm.tsx` | Trainingsserie mit Start-/Enddatum und Vorschau | `SeriesForm` | `recurrence` |
+| `src/features/attendance/EventEditDialog.tsx` | Bearbeiten/Löschen (nur diesen / alle folgenden) | `EventEditDialog` | `api`, `EventForm` |
+| `src/features/attendance/EventBadge.tsx` | Farbiges Kürzel der Terminart | `EventBadge` | `eventLabels` |
+| `src/features/attendance/EventListPage.tsx` | `/anwesenheit/:teamId` – Termine der Saison | `EventListPage` | obige |
+| `src/features/attendance/AttendancePage.tsx` (+ Test) | `/anwesenheit/termin/:eventId` – Anwesenheit erfassen | `AttendancePage` | `AttendanceRow`, `toggleStatus` |
+| `src/features/attendance/AttendanceRow.tsx` | Zeile mit ✓/E/U-Knöpfen | `AttendanceRow` | – |
+| `src/features/attendance/TodayCard.tsx` | Startseite: heutige Termine | `TodayCard` | `api` |
+| `src/features/attendance/AttendanceOverviewPage.tsx` | `/anwesenheit` – alle Mannschaften | `AttendanceOverviewPage` | `teams/api` |
+| `src/features/attendance/TeamStatsPage.tsx` | `/anwesenheit/:teamId/auswertung` – Tabelle und Matrix | `TeamStatsPage` | `matrixStats`, `AttendanceMatrix` |
+| `src/features/attendance/AttendanceMatrix.tsx` | Matrix Spieler × Termine | `AttendanceMatrix` | `matrixStats` |
+

@@ -1,0 +1,77 @@
+import { fireEvent, screen } from '@testing-library/react'
+import { vi } from 'vitest'
+import { renderRoutes } from '../../test/renderWithAuth'
+import { AttendancePage } from './AttendancePage'
+
+const mocks = vi.hoisted(() => ({ canEdit: true, mutate: vi.fn() }))
+const person = (id: string, last: string, squad_role = 'spieler') => ({
+  id,
+  team_id: 't1',
+  first_name: 'X',
+  last_name: last,
+  birth_date: null,
+  captain_role: null,
+  is_active: true,
+  squad_role,
+  created_at: '',
+})
+
+vi.mock('../teams/api', () => ({
+  useTeam: () => ({ isLoading: false, data: { id: 't1', name: 'U11' } }),
+  usePlayers: () => ({
+    isLoading: false,
+    data: [
+      person('a', 'Ahorn'),
+      person('b', 'Birke'),
+      person('c', 'Eiche'),
+      person('s', 'Kiefer', 'co_trainer'),
+    ],
+  }),
+  useCanEditTeam: () => mocks.canEdit,
+}))
+vi.mock('./api', () => ({
+  useEvent: () => ({
+    isLoading: false,
+    data: {
+      id: 'e1',
+      team_id: 't1',
+      type: 'training',
+      starts_at: '2026-12-19T16:15:00Z',
+      ends_at: null,
+    },
+  }),
+  useAttendance: () => ({ isLoading: false, data: { a: 'entschuldigt' } }),
+  useSetAttendance: () => ({ isPending: false, isError: false, mutate: mocks.mutate }),
+}))
+
+const routes = [{ path: '/anwesenheit/termin/:eventId', element: <AttendancePage /> }]
+
+describe('AttendancePage', () => {
+  beforeEach(() => mocks.mutate.mockClear())
+
+  it('„Alle anwesend" setzt nur Spieler ohne Eintrag', () => {
+    mocks.canEdit = true
+    renderRoutes(routes, 'trainer', '/anwesenheit/termin/e1')
+    expect(screen.getByText('0 / 3 anwesend')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Alle anwesend' }))
+    expect(mocks.mutate).toHaveBeenCalledWith([
+      { playerId: 'b', status: 'anwesend' },
+      { playerId: 'c', status: 'anwesend' },
+    ])
+  })
+
+  it('erneutes Tippen auf den aktiven Status entfernt ihn', () => {
+    mocks.canEdit = true
+    renderRoutes(routes, 'trainer', '/anwesenheit/termin/e1')
+    fireEvent.click(screen.getByRole('button', { name: 'Ahorn X: entschuldigt' }))
+    expect(mocks.mutate).toHaveBeenCalledWith([{ playerId: 'a', status: null }])
+  })
+
+  it('ohne Recht sind die Knöpfe deaktiviert und „Alle anwesend" fehlt', () => {
+    mocks.canEdit = false
+    renderRoutes(routes, 'trainer', '/anwesenheit/termin/e1')
+    expect(screen.queryByRole('button', { name: 'Alle anwesend' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Birke X: anwesend' })).toBeDisabled()
+    expect(screen.getByText('Co-Trainer & Betreuer')).toBeInTheDocument()
+  })
+})

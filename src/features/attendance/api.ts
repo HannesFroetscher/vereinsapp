@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Database } from '../../lib/database.types'
 import { supabase } from '../../lib/supabase'
+import type { AttendanceStatus } from './eventLabels'
+import { markKey } from './matrixStats'
 import { applyTimeChange } from './seriesEdit'
+import type { Marks } from './toggleStatus'
 
 type Tables = Database['public']['Tables']
 export type EventRow = Tables['events']['Row']
@@ -133,5 +136,125 @@ export function useDeleteEvent() {
       }
     },
     onSuccess: invalidate,
+  })
+}
+
+/** Anwesenheit eines Termins als Map player_id → Status. */
+export function useAttendance(eventId: string | undefined) {
+  return useQuery({
+    queryKey: ['attendance', eventId],
+    enabled: !!eventId,
+    queryFn: async () => {
+      const rows =
+        check(
+          await supabase.from('attendance').select('player_id, status').eq('event_id', eventId!),
+        ) ?? []
+      const marks: Marks = {}
+      for (const r of rows) marks[r.player_id] = r.status
+      return marks
+    },
+  })
+}
+
+/**
+ * Setzt den Status mehrerer Kadermitglieder (null = Eintrag entfernen).
+ * Optimistisch: Anzeige sofort, bei Fehler zurück auf den alten Stand.
+ */
+export function useSetAttendance(eventId: string) {
+  const qc = useQueryClient()
+  const key = ['attendance', eventId]
+  return useMutation({
+    mutationFn: async (changes: { playerId: string; status: AttendanceStatus | null }[]) => {
+      const upserts = changes.filter((c) => c.status)
+      const removals = changes.filter((c) => !c.status).map((c) => c.playerId)
+      if (upserts.length)
+        check(
+          await supabase.from('attendance').upsert(
+            upserts.map((c) => ({ event_id: eventId, player_id: c.playerId, status: c.status! })),
+            { onConflict: 'event_id,player_id' },
+          ),
+        )
+      if (removals.length)
+        check(
+          await supabase
+            .from('attendance')
+            .delete()
+            .eq('event_id', eventId)
+            .in('player_id', removals),
+        )
+    },
+    onMutate: async (changes) => {
+      await qc.cancelQueries({ queryKey: key })
+      const previous = qc.getQueryData<Marks>(key)
+      const next: Marks = { ...previous }
+      for (const c of changes) {
+        if (c.status) next[c.playerId] = c.status
+        else delete next[c.playerId]
+      }
+      qc.setQueryData(key, next)
+      return { previous }
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx) qc.setQueryData(key, ctx.previous)
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: key })
+      void qc.invalidateQueries({ queryKey: ['team-stats'] })
+      void qc.invalidateQueries({ queryKey: ['matrix'] })
+    },
+  })
+}
+
+/** Heutige Termine der angegebenen Mannschaften (für die Startseite). */
+export function useTodayEvents(teamIds: string[], fromIso: string, toIso: string) {
+  return useQuery({
+    queryKey: ['today-events', teamIds, fromIso],
+    enabled: teamIds.length > 0,
+    queryFn: async () =>
+      check(
+        await supabase
+          .from('events')
+          .select('*, teams(name)')
+          .in('team_id', teamIds)
+          .gte('starts_at', fromIso)
+          .lt('starts_at', toIso)
+          .order('starts_at'),
+      ) ?? [],
+  })
+}
+
+/**
+ * Rohdaten für Auswertung und Matrix: vergangene Termine der Mannschaft im Zeitraum,
+ * Kader und alle Anwesenheitseinträge.
+ */
+export function useAttendanceMatrix(teamId: string | undefined, fromIso: string, toIso: string) {
+  return useQuery({
+    queryKey: ['matrix', teamId, fromIso, toIso],
+    enabled: !!teamId && !!fromIso,
+    queryFn: async () => {
+      const nowIso = new Date().toISOString()
+      const until = toIso < nowIso ? toIso : nowIso
+      const [events, people, rows] = await Promise.all([
+        supabase
+          .from('events')
+          .select('id, type, starts_at')
+          .eq('team_id', teamId!)
+          .gte('starts_at', fromIso)
+          .lte('starts_at', until)
+          .order('starts_at'),
+        supabase.from('players').select('*').eq('team_id', teamId!),
+        supabase
+          .from('attendance')
+          .select('event_id, player_id, status, events!inner(team_id)')
+          .eq('events.team_id', teamId!),
+      ])
+      const evs = check(events) ?? []
+      const marks: Record<string, AttendanceStatus> = {}
+      for (const r of check(rows) ?? []) marks[markKey(r.event_id, r.player_id)] = r.status
+      const marked = new Set((check(rows) ?? []).map((r) => r.player_id))
+      // Inaktive nur, wenn sie Einträge haben
+      const squad = (check(people) ?? []).filter((p) => p.is_active || marked.has(p.id))
+      return { events: evs, people: squad, marks }
+    },
   })
 }

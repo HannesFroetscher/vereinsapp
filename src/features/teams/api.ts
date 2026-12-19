@@ -105,7 +105,8 @@ export function useActivePlayerCounts(teamIds: string[]) {
           .from('players')
           .select('team_id')
           .in('team_id', teamIds)
-          .eq('is_active', true),
+          .eq('is_active', true)
+          .eq('squad_role', 'spieler'),
       )
       const counts: Record<string, number> = {}
       for (const r of rows ?? []) counts[r.team_id] = (counts[r.team_id] ?? 0) + 1
