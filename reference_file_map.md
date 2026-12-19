@@ -45,3 +45,12 @@ _Stand: 2026-12-19_
 | `src/features/auth/*.test.ts(x)` | Tests für RequireAuth und Passwortregeln | – | – |
 | `src/pages/HomePlaceholder.tsx` | Vorläufige Startseite | `HomePlaceholder` | `useAuth.ts` |
 | `src/test/renderWithAuth.tsx` | Test-Helfer mit Fake-Auth und Memory-Router | `fakeAuth()`, `renderRoutes()` | `AuthContext.ts` |
+| `src/components/layout/AppLayout.tsx` | Rahmen aller angemeldeten Seiten | `AppLayout` | `BottomNav`, `SideNav` |
+| `src/components/layout/BottomNav.tsx` | Navigation unten (< 768 px) | `BottomNav` | `navItems.tsx` |
+| `src/components/layout/SideNav.tsx` | Navigation links (≥ 768 px) | `SideNav` | `navItems.tsx` |
+| `src/components/layout/navItems.tsx` | Die fünf Hauptbereiche mit Icons | `navItems` | – |
+| `src/components/ui/Button.tsx`, `Card.tsx`, `PageHeader.tsx`, `EmptyState.tsx`, `Spinner.tsx`, `Page.tsx` | Basis-UI-Bausteine (Tailwind) | gleichnamige Komponenten | – |
+| `src/pages/ComingSoonPage.tsx` | Platzhalter für noch nicht gebaute Bereiche | `ComingSoonPage({ title })` | UI-Bausteine |
+| `src/pages/MorePage.tsx` | `/mehr`: Profil, Verwaltung (Admin), Abmelden | `MorePage` | `useAuth.ts` |
+| `src/**/BottomNav.test.tsx`, `MorePage.test.tsx` | Tests Navigation und Mehr-Seite | – | – |
+| `public/icons/*.png` | App-Icons (192, 512, maskable, Apple 180), Platzhalter | – | – |

@@ -1,6 +1,6 @@
 # Projektplan: Vereinsapp – Version 1 (Trainer-App)
 
-_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.4)_
+_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.5)_
 
 ## 0. Anweisungen für den ausführenden Agenten
 
@@ -590,6 +590,20 @@ Navigation mit fünf Bereichen: „Start" (`/`), „Anwesenheit"
 - Manuell: Klickpfade oben, Konsole ohne Errors.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Navigation zentral in
+`src/components/layout/navItems.tsx` (`navItems`, Inline-SVG-Icons).
+Zusätzliche UI-Komponente `src/components/ui/Page.tsx` (Inhaltsbereich).
+`Button` hat Varianten `primary | secondary | danger | ghost`.
+Icons werden per Python/Pillow erzeugt (Platzhalter in Vereinsblau,
+`public/icons/`), später durch das Vereinswappen ersetzen. Build teilt
+`supabase` und `react` in eigene Chunks (`manualChunks` in
+`vite.config.ts`). Service Worker: `generateSW`, nur App-Hülle;
+`navigateFallback` auf `/index.html`. Admin-Bereich `/admin/*` ist
+bereits mit `RequireAuth adminOnly` geschützt (Inhalt folgt in AP-1.6).
+Unbekannte Pfade zeigen „Seite nicht gefunden". Lighthouse- und
+Installationsprüfung im Browser waren in der Cloud-Umgebung nicht
+möglich; das Manifest wird gebaut (`dist/manifest.webmanifest`) und ist
+nach dem ersten Deployment (AP-1.7) im Browser zu prüfen.
 
 ---
 
@@ -2071,7 +2085,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-1.2 | Supabase-Projekte und Client (Nutzer-Schritt) | sonnet | ✗ | AP-1.1 | – | wartet auf Nutzer (Supabase-Konto) |
 | AP-1.3 | Datenmodell Basis mit RLS | opus | ☑ | AP-1.2 | AP-1.7 | |
 | AP-1.4 | Anmeldung und Sitzung | opus | ☑ | AP-1.3 | AP-1.7 | |
-| AP-1.5 | App-Rahmen, Navigation, PWA | sonnet | ☐ | AP-1.4 | AP-1.7 | |
+| AP-1.5 | App-Rahmen, Navigation, PWA | sonnet | ☑ | AP-1.4 | AP-1.7 | |
 | AP-1.6 | Verwaltung: Trainer, Saison, Mannschaften | opus | ☐ | AP-1.5 | AP-1.7 | |
 | AP-1.7 | CI, Deployment, Datensicherung (Nutzer-Schritt) | sonnet | ☐ | AP-1.1, AP-1.2 | AP-1.3 – AP-1.6 | |
 | AP-1.8 | Startseite und Spielerliste | sonnet | ☐ | AP-1.6 | – | |
@@ -2118,7 +2132,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | | AP-1.2 | | | |
 | 2026-12-19 | AP-1.3 | pgTAP 21 Tests, db reset, Login per API | bestanden | Claude |
 | 2026-12-19 | AP-1.4 | Vitest 12 Tests, lint, typecheck, build | bestanden (Klickpfade offen, siehe Notiz) | Claude |
-| | AP-1.5 | | | |
+| 2026-12-19 | AP-1.5 | Vitest 15 Tests, Build mit Manifest + Service Worker | bestanden (Browser-Prüfung nach Deployment) | Claude |
 | | AP-1.6 | | | |
 | | AP-1.7 | | | |
 | | AP-1.8 | | | |

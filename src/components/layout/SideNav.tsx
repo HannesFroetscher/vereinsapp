@@ -1,0 +1,34 @@
+import { NavLink } from 'react-router'
+import { navItems } from './navItems'
+
+/** Seitliche Navigation ab 768 px Breite. */
+export function SideNav() {
+  return (
+    <nav
+      aria-label="Hauptnavigation"
+      className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col border-r border-slate-200 bg-white p-4 md:flex"
+    >
+      <p className="mb-6 px-3 text-lg font-bold text-primary">Vereinsapp</p>
+      <ul className="space-y-1">
+        {navItems.map((item) => (
+          <li key={item.to}>
+            <NavLink
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                `flex min-h-11 items-center gap-3 rounded-lg px-3 ${
+                  isActive
+                    ? 'bg-primary/10 font-semibold text-primary'
+                    : 'text-slate-700 hover:bg-slate-100'
+                }`
+              }
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}

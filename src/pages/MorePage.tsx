@@ -1,0 +1,35 @@
+import { Link } from 'react-router'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { Page } from '../components/ui/Page'
+import { PageHeader } from '../components/ui/PageHeader'
+import { useAuth } from '../features/auth/useAuth'
+
+export function MorePage() {
+  const { state, isAdmin, signOut } = useAuth()
+  const profile = state.status === 'signedIn' ? state.profile : null
+  const email = state.status === 'signedIn' ? state.session.user.email : ''
+  return (
+    <Page>
+      <PageHeader title="Mehr" />
+      <Card className="mb-4">
+        <p className="font-semibold">{profile?.full_name || 'Ohne Namen'}</p>
+        <p className="text-sm text-slate-600">{email}</p>
+        <p className="mt-1 text-sm text-slate-600">{isAdmin ? 'Admin' : 'Trainer'}</p>
+      </Card>
+      <div className="flex flex-col gap-3">
+        {isAdmin && (
+          <Link
+            to="/admin"
+            className="flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-primary ring-1 ring-slate-200"
+          >
+            Verwaltung
+          </Link>
+        )}
+        <Button variant="secondary" onClick={() => void signOut()}>
+          Abmelden
+        </Button>
+      </div>
+    </Page>
+  )
+}
