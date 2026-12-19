@@ -23,3 +23,13 @@ _Stand: 2026-12-19_
 | `src/test/setup.ts`                                        | Test-Setup                                                      | jest-dom-Matcher                                      | –                                           |
 | `src/App.test.tsx`                                         | Test der Wurzelkomponente                                       | –                                                     | `src/App.tsx`                               |
 | `node_modules/`, `dist/`                                   | Generiert, nicht anfassen                                       | –                                                     | –                                           |
+| `.env.example` | Vorlage für `.env.local` (Supabase-URL, öffentlicher Key) | – | – |
+| `src/lib/env.ts` | Liest und prüft die Supabase-Umgebungsvariablen | `readSupabaseEnv(env)` | – |
+| `src/lib/env.test.ts` | Tests zu `readSupabaseEnv` | – | `src/lib/env.ts` |
+| `src/lib/supabase.ts` | Einziger Supabase-Client der App | `supabase` | `env.ts`, `database.types.ts` |
+| `src/lib/database.types.ts` | Generierte DB-Typen (`npm run db:types`), nicht von Hand ändern | `Database` | Migrationen |
+| `supabase/config.jsonc` | Lokale Supabase-Konfiguration (Signup aus, Redirects) | – | – |
+| `supabase/migrations/20261219160000_base_schema.sql` | Basis-Schema: seasons, teams, profiles, team_trainers, players, RLS | `is_admin()`, `is_trainer_of(team_id)`, `handle_new_user()`, `protect_profile_role()` | `auth.users` |
+| `supabase/tests/001_base_rls.test.sql` | pgTAP-Tests der Basis-Rechte | 21 Tests | Basis-Migration |
+| `supabase/seed.sql` | Erfundene Testdaten und Test-Logins für lokal | Saison 2026/27, U11, U13, Erste M. | Basis-Migration |
+| `supabase/README.md`, `supabase/.gitignore` | Von der CLI erzeugt | – | – |

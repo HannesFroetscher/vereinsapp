@@ -23,16 +23,166 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      players: {
+        Row: {
+          birth_date: string | null
+          captain_role: string | null
+          created_at: string
+          first_name: string
+          id: string
+          is_active: boolean
+          last_name: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          birth_date?: string | null
+          captain_role?: string | null
+          created_at?: string
+          first_name: string
+          id?: string
+          is_active?: boolean
+          last_name: string
+          team_id: string
+        }
+        Update: {
+          birth_date?: string | null
+          captain_role?: string | null
+          created_at?: string
+          first_name?: string
+          id?: string
+          is_active?: boolean
+          last_name?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'players_team_id_fkey'
+            columns: ['team_id']
+            isOneToOne: false
+            referencedRelation: 'teams'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string
+          id: string
+          role: Database['public']['Enums']['app_role']
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name?: string
+          id: string
+          role?: Database['public']['Enums']['app_role']
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          id?: string
+          role?: Database['public']['Enums']['app_role']
+        }
+        Relationships: []
+      }
+      seasons: {
+        Row: {
+          ends_on: string
+          id: string
+          is_current: boolean
+          name: string
+          starts_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          ends_on: string
+          id?: string
+          is_current?: boolean
+          name: string
+          starts_on: string
+        }
+        Update: {
+          ends_on?: string
+          id?: string
+          is_current?: boolean
+          name?: string
+          starts_on?: string
+        }
+        Relationships: []
+      }
+      team_trainers: {
+        Row: {
+          profile_id: string
+          team_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          profile_id: string
+          team_id: string
+        }
+        Update: {
+          profile_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'team_trainers_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'team_trainers_team_id_fkey'
+            columns: ['team_id']
+            isOneToOne: false
+            referencedRelation: 'teams'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          id: string
+          name: string
+          season_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          name: string
+          season_id: string
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          name?: string
+          season_id?: string
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'teams_season_id_fkey'
+            columns: ['season_id']
+            isOneToOne: false
+            referencedRelation: 'seasons'
+            referencedColumns: ['id']
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_trainer_of: { Args: { p_team_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: 'trainer' | 'admin'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -146,6 +296,8 @@ export const Constants = {
     Enums: {},
   },
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ['trainer', 'admin'],
+    },
   },
 } as const

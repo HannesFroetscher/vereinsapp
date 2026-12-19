@@ -1,6 +1,6 @@
 # Projektplan: Vereinsapp – Version 1 (Trainer-App)
 
-_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.1)_
+_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.3)_
 
 ## 0. Anweisungen für den ausführenden Agenten
 
@@ -366,6 +366,19 @@ typisierten Client im Frontend. Konten anlegen kann nur der Nutzer.
 - Nutzer-Bestätigung, dass Signup in beiden Projekten deaktiviert ist.
 
 **Übergabenotiz:**
+Stand 2026-12-19, lokaler Teil erledigt, Konten fehlen noch. Die aktuelle
+Supabase CLI (3.7) erzeugt `supabase/config.jsonc` statt `config.toml`;
+dort `auth.enable_signup = false`, `site_url = http://localhost:5173`,
+Redirects `http://localhost:5173/**`. Lokale Instanz läuft mit
+`npx supabase start` (Docker; in der Cloud-Umgebung muss ggf. vorher
+`dockerd` gestartet werden). `.env.local` lässt sich aus
+`npx supabase status -o env` erzeugen (API_URL, ANON_KEY).
+`src/lib/env.ts` enthält `readSupabaseEnv()` mit verständlicher
+Fehlermeldung, `src/lib/supabase.ts` exportiert `supabase`.
+Zusätzliche npm-Skripte: `db:types`, `db:test`, `db:reset`.
+**Wartet auf Nutzer:** Supabase-Konto mit Projekten `vereinsapp` und
+`vereinsapp-dev` (Frankfurt), Signup deaktiviert; URL und anon key beider
+Projekte. Die Anleitung wurde dem Nutzer am 2026-12-19 geschickt.
 
 ---
 
@@ -443,6 +456,17 @@ dürfen alles. Nicht angemeldete Nutzer sehen nichts.
 - Siehe Testfälle; zusätzlich `npm run typecheck` mit neuen Typen.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19 (TDD: rote Tests in eigenem Commit). Migration
+`supabase/migrations/20261219160000_base_schema.sql`. Zusätzlich zum Plan:
+Unique-Index `players_one_captain_role` (höchstens ein C und ein VC je
+Mannschaft, Fehlercode 23505), Check `ends_on > starts_on`. Rollenschutz
+per Trigger `profiles_protect_role` (Fehlercode 42501), greift nur für
+`anon`/`authenticated`, damit Edge Functions mit service_role Rollen
+setzen dürfen. `is_admin()`/`is_trainer_of()` sind für `anon` nicht
+ausführbar. Seed-Logins: `trainer1@example.test` (U11),
+`trainer2@example.test` (U13), `admin@example.test`, Passwort `test1234`;
+Login per Auth-API lokal geprüft. Die pgTAP-Tests legen eigene Testdaten
+an und hängen nicht vom Seed ab. 21 Tests grün.
 
 ---
 
@@ -2028,8 +2052,8 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP | Titel | Modell | Status | Abhängig von | Parallel mit | Notiz |
 |---|---|---|---|---|---|---|
 | AP-1.1 | Projektgerüst und Werkzeuge | sonnet | ☑ | – | – | |
-| AP-1.2 | Supabase-Projekte und Client (Nutzer-Schritt) | sonnet | ☐ | AP-1.1 | – | |
-| AP-1.3 | Datenmodell Basis mit RLS | opus | ☐ | AP-1.2 | AP-1.7 | |
+| AP-1.2 | Supabase-Projekte und Client (Nutzer-Schritt) | sonnet | ✗ | AP-1.1 | – | wartet auf Nutzer (Supabase-Konto) |
+| AP-1.3 | Datenmodell Basis mit RLS | opus | ☑ | AP-1.2 | AP-1.7 | |
 | AP-1.4 | Anmeldung und Sitzung | opus | ☐ | AP-1.3 | AP-1.7 | |
 | AP-1.5 | App-Rahmen, Navigation, PWA | sonnet | ☐ | AP-1.4 | AP-1.7 | |
 | AP-1.6 | Verwaltung: Trainer, Saison, Mannschaften | opus | ☐ | AP-1.5 | AP-1.7 | |
@@ -2076,7 +2100,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 |---|---|---|---|---|
 | 2026-12-19 | AP-1.1 | lint, typecheck, test, build, check-ignore | bestanden | Claude |
 | | AP-1.2 | | | |
-| | AP-1.3 | | | |
+| 2026-12-19 | AP-1.3 | pgTAP 21 Tests, db reset, Login per API | bestanden | Claude |
 | | AP-1.4 | | | |
 | | AP-1.5 | | | |
 | | AP-1.6 | | | |
