@@ -128,7 +128,7 @@ export function AttendancePage() {
               setAttendance.mutate(squad.map((p) => ({ playerId: p.id, status: null })))
             }}
           >
-            {allMarked ? 'Alle entmarkieren' : 'Alle anwesend'}
+            {allMarked ? 'Alle abwesend' : 'Alle anwesend'}
           </Button>
         )}
       </div>

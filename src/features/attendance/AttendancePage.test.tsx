@@ -94,13 +94,13 @@ describe('AttendancePage – blättern', () => {
   })
 })
 
-describe('AttendancePage – Alle entmarkieren', () => {
+describe('AttendancePage – Alle abwesend', () => {
   it('zweites Tippen entfernt alle Spieler-Einträge', () => {
     mocks.canEdit = true
     mocks.marks = { a: 'anwesend', b: 'anwesend', c: 'anwesend' }
     mocks.mutate.mockClear()
     renderRoutes(routes, 'trainer', '/anwesenheit/termin/e1')
-    fireEvent.click(screen.getByRole('button', { name: 'Alle entmarkieren' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Alle abwesend' }))
     expect(mocks.mutate).toHaveBeenCalledWith([
       { playerId: 'a', status: null },
       { playerId: 'b', status: null },

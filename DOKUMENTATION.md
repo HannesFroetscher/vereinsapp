@@ -96,7 +96,7 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
   Alle/Training/Spiele, Excel-Export mit Zeile „Gesamt Einheiten“). Startseite: Karte „Heute“. Zeitrechnung ohne Zusatzbibliothek
   in `src/lib/zonedTime.ts` (Europe/Rome, Zeitumstellung getestet). Serien erzeugt
   `generateSeries` (max. 300 Termine), Uhrzeitänderungen `applyTimeChange`.
-- **„Alle anwesend“** in `AttendancePage`: sind alle markiert, wird der Knopf zu „Alle entmarkieren“
+- **„Alle anwesend“** in `AttendancePage`: sind alle markiert, wird der Knopf zu „Alle abwesend“
   und setzt alle Einträge zurück (Rückfrage nur, wenn E/U dabei sind).
 - **Kalender** (`src/features/calendar/`, `/kalender`, eigener Reiter): Monatsraster Mo–So
   (`monthGrid`), Filter meine / alle / eine Mannschaft, Punkte am Handy und Zeit+Mannschaft am PC,
