@@ -22,6 +22,17 @@ alter table public.teams
   add column color text check (color ~ '^#[0-9A-Fa-f]{6}$'),
   add column field_need text not null default 'halb' check (field_need in ('halb', 'ganz'));
 
+-- Vorbelegung bestehender Mannschaften: ab U12, Jugend, Junioren, Erwachsene ganzes Feld, sonst halbes; Farben wie im Excel-Gesamtplan
+update public.teams
+  set field_need = case when name ~* '^U ?(1[2-9]|2[0-9])([^0-9]|$)|jugend|junior|erste|zweite|damen|herren|reserve|kampf' then 'ganz' else 'halb' end;
+update public.teams t set color = c.color
+from (values
+  ('^U ?7([^0-9]|$)', '#8EA9DB'), ('^U ?8([^0-9]|$)', '#FFFF00'), ('^U ?(9|10)([^0-9]|$)', '#FF0000'),
+  ('^U ?11([^0-9]|$)', '#00B0F0'), ('^U ?12([^0-9]|$)', '#92D050'), ('^U ?13([^0-9]|$)', '#FFC000'),
+  ('^B[- ]?Jug', '#00B050'), ('^A[- ]?Jug', '#C00000'), ('^Junior', '#7030A0'), ('^Erste', '#002060')
+) as c(pattern, color)
+where t.color is null and t.name ~* c.pattern;
+
 create type public.booking_kind as enum ('training', 'spiel', 'sperre', 'sonstiges');
 
 create table public.field_bookings (

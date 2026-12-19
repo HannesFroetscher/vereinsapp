@@ -61,7 +61,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/admin/api.ts` | Daten-Hooks der Verwaltung | `useSeasons`, `useTeamsOfSeason`, `useTrainers`, `useInviteTrainer`, `useSetTrainerTeams`, `useSetRole` u. a. | `lib/supabase.ts` |
 | `src/features/admin/AdminPage.tsx` | `/admin` Übersicht (inkl. Excel-Import) | `AdminPage`, `BackToAdmin` | – |
 | `src/features/admin/SeasonsAdmin.tsx` | `/admin/saisonen` | `SeasonsAdmin` | `api.ts` |
-| `src/features/admin/TeamsAdmin.tsx` | `/admin/mannschaften` | `TeamsAdmin` | `api.ts` |
+| `src/features/admin/TeamsAdmin.tsx` | `/admin/mannschaften` (Name, Reihenfolge, Farbe, Feldbedarf bei Spielen) | `TeamsAdmin` | `api.ts` |
 | `src/features/admin/TrainersAdmin.tsx` | `/admin/trainer`: einladen, zuordnen, Rollen | `TrainersAdmin` | `api.ts`, `useAuth` |
 | `src/features/teams/api.ts` | Daten-Hooks für Saison, Mannschaften, Spieler, Spielernotizen | `useTeams`, `useMyTeamIds`, `useCanEditTeam`, `usePlayers`, `useSavePlayer`, `useSeason` u. a. | `lib/supabase.ts`, `canEditTeam.ts` |
 | `src/features/teams/canEditTeam.ts` | Bearbeitungsrecht in der Oberfläche | `canEditTeam(teamId, myTeamIds, isAdmin)` | – |
@@ -119,6 +119,14 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/attendance/AttendanceMatrix.tsx` | Matrix Spieler × Termine | `AttendanceMatrix` | `matrixStats` |
 | `src/features/attendance/exportXlsx.ts` (+ Test) | Excel-Export im Layout der Vereinslisten | `buildAttendanceRows`, `exportFileName`, `downloadAttendanceXlsx` | `write-excel-file` (dynamisch geladen) |
 | `src/features/fields/grid.ts` (+ Test) | Raster-Logik Feldeinteilung (15 min, Puffer, Spuren, Trainer-Buchbarkeit, Feldbedarf, Termin-Zuordnung) | `toMin`, `fromMin`, `occupied`, `gridRange`, `layoutField`, `trainerMaxEnd`, `defaultFieldNeed`, `fieldNeedWarning`, `bookingsForEvent`, Typen `Booking`, `Window`, `FieldInfo` | `zonedTime`, DB-Typen |
+| `src/features/fields/api.ts` | Daten-Hooks Feldeinteilung | `useVenues`, `useBookings`, `useWindows`, `useSaveBookings`, `useUpdateBooking`, `useDeleteBooking`, `useSaveWindows`, `useDeleteWindow`, `bookingError`, `BookingRow` | Supabase, `grid` |
+| `src/features/fields/teamColors.ts` | Mannschaftsfarben: Fallback, lesbare Schriftfarbe, Vorschläge aus dem Excel | `DEFAULT_TEAM_COLOR`, `textOn`, `SUGGESTED_COLORS` | – |
+| `src/features/fields/DayGrid.tsx` (+ Test) | Raster eines Tages (Plätze × 15-Min-Kästchen, Kabine, geteilt, Freigaben) | `DayGrid`, `GridVenue` | `grid`, `teamColors` |
+| `src/features/fields/FieldsPage.tsx` | `/felder` – Tag/Woche, Modi Ansehen/Buchen/Freigeben, Details, Löschen | `FieldsPage` | `DayGrid`, Dialoge, `api` |
+| `src/features/fields/BookingDialog.tsx` | Buchung anlegen/bearbeiten (Admin alle Arten, Trainer nur Training in Freigabe) | `BookingDialog` | `api`, `grid` |
+| `src/features/fields/WindowDialog.tsx` | Admin: Zeitfenster freigeben (wöchentlich), Freigabe entfernen | `WindowDialog` | `api` |
+| `src/features/fields/CopyWeekDialog.tsx` | Admin: Woche wöchentlich bis Datum kopieren, belegte überspringen | `CopyWeekDialog` | Supabase, `grid` |
+| `src/features/fields/EventFieldInfo.tsx` | Bereich „Feld“ in der Termin-Ansicht | `EventFieldInfo` | `api`, `grid` |
 | `src/features/import/parseAttendanceSheet.ts` (+ Test) | Excel-Anwesenheitsliste lesen (Spieler, Termine, 1/E/U, Warnungen) | `parseAttendanceSheet`, `toIsoDate`, `ParsedSheet` | `attendance/eventLabels` |
 | `src/features/import/planImport.ts` (+ Test) | Neue vs. vorhandene Spieler bestimmen | `planImport`, `nameKey` | – |
 | `src/features/import/matchEvents.ts` (+ Test) | Excel-Spalten vorhandenen Terminen am selben Tag zuordnen | `matchEvents` | `zonedTime` |

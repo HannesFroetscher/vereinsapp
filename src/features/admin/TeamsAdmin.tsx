@@ -6,6 +6,8 @@ import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
+import { defaultFieldNeed } from '../fields/grid'
+import { DEFAULT_TEAM_COLOR, SUGGESTED_COLORS } from '../fields/teamColors'
 import { BackToAdmin } from './AdminPage'
 import { useDeleteTeam, useSaveTeam, useSeasons, useTeamsOfSeason, type Team } from './api'
 
@@ -14,7 +16,13 @@ function TeamRow({ team }: { team: Team }) {
   const del = useDeleteTeam()
   const [name, setName] = useState(team.name)
   const [order, setOrder] = useState(team.sort_order)
-  const dirty = name !== team.name || order !== team.sort_order
+  const [color, setColor] = useState(team.color ?? DEFAULT_TEAM_COLOR)
+  const [need, setNeed] = useState(team.field_need)
+  const dirty =
+    name !== team.name ||
+    order !== team.sort_order ||
+    color !== (team.color ?? DEFAULT_TEAM_COLOR) ||
+    need !== team.field_need
 
   return (
     <Card className="flex flex-wrap items-end gap-2">
@@ -33,6 +41,24 @@ function TeamRow({ team }: { team: Team }) {
           />
         </Field>
       </div>
+      <div className="w-20">
+        <Field label="Farbe">
+          <input
+            type="color"
+            className="h-11 w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-1"
+            value={color}
+            onChange={(e) => setColor(e.target.value.toUpperCase())}
+          />
+        </Field>
+      </div>
+      <div className="w-44">
+        <Field label="Spiele auf">
+          <select className={inputClass} value={need} onChange={(e) => setNeed(e.target.value)}>
+            <option value="halb">halbem Feld</option>
+            <option value="ganz">ganzem Feld</option>
+          </select>
+        </Field>
+      </div>
       <Button
         variant="secondary"
         disabled={!dirty || save.isPending}
@@ -42,6 +68,8 @@ function TeamRow({ team }: { team: Team }) {
             season_id: team.season_id,
             name: name.trim(),
             sort_order: order,
+            color,
+            field_need: need,
           })
         }
       >
@@ -81,7 +109,13 @@ export function TeamsAdmin() {
     if (!current) return
     const maxOrder = Math.max(0, ...(teams.data ?? []).map((t) => t.sort_order))
     const ok = await save
-      .mutateAsync({ season_id: current.id, name: name.trim(), sort_order: maxOrder + 1 })
+      .mutateAsync({
+        season_id: current.id,
+        name: name.trim(),
+        sort_order: maxOrder + 1,
+        color: SUGGESTED_COLORS[(teams.data ?? []).length % SUGGESTED_COLORS.length],
+        field_need: defaultFieldNeed(name.trim()),
+      })
       .then(() => true)
       .catch(() => false)
     if (!ok) return

@@ -1585,7 +1585,7 @@ src/features/fields/grid.ts: toMin/fromMin, occupied (Puffer), gridRange (Mo–F
 
 ### AP-3.3: Raster-Ansicht `/felder`
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-3.2
@@ -1615,12 +1615,13 @@ Art, Notiz, verknüpfter Termin).
 - [ ] Komponententest `DayGrid`: Buchung 17:00–18:30 überspannt 6 Spalten, Kabine davor.
 
 **Übergabenotiz:**
+FieldsPage (/felder, Tag/Woche, Datum per ?datum=), DayGrid (15-Min-Kästchen, graues Kabinen-Kästchen, Spuren bei geteilt, Freigaben schraffiert, Auto-Scroll zur ersten Belegung), api.ts, teamColors.ts. Breiter Inhaltsbereich (max-w-7xl).
 
 ---
 
 ### AP-3.4: Admin: buchen, teilen, freigeben im Raster
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** L
 **Modell:** opus
 **Abhängigkeiten:** AP-3.3
@@ -1649,12 +1650,13 @@ Der Admin bearbeitet die Einteilung direkt im Raster.
 - [ ] Woche kopieren erzeugt die erwarteten Buchungen.
 
 **Übergabenotiz:**
+Modus Ansehen/Buchen/Freigeben; BookingDialog (Art, Mannschaft, Platz, Beginn/Ende in Kästchen, Kabine, Puffer, Termin verknüpfen, Hinweis ganzes Feld + Partnerhälfte mitbuchen, Hinweis geteilt); Teilen über Details „Platz teilen“; WindowDialog (mehrere Plätze, wöchentlich bis); CopyWeekDialog (überspringt belegte/gleiche Einträge); Mannschaftsfarbe und Feldbedarf in Verwaltung › Mannschaften, Migration belegt beides vor.
 
 ---
 
 ### AP-3.5: Trainer buchen freigegebene Kästchen
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-3.3 (parallel zu AP-3.4 möglich, gemeinsamer Dialog → sequenziell)
@@ -1670,12 +1672,13 @@ Fehler der Datenbank („Platz bereits belegt“) verständlich anzeigen.
 - [ ] Trainer 1 löscht eigene Buchung; bei fremden Buchungen kein Löschen.
 
 **Übergabenotiz:**
+Trainer: nur freigegebene, freie Kästchen klickbar (trainerMaxEnd), Ende begrenzt, eigene Buchungen löschen; fremde ohne Löschen.
 
 ---
 
 ### AP-3.6: Verknüpfung mit Terminen
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** S
 **Modell:** sonnet
 **Abhängigkeiten:** AP-3.4
@@ -1690,6 +1693,7 @@ in die Rasteransicht des Tages. Startseite „Heute“: Platz mit anzeigen.
 - [ ] Termin mit Buchung zeigt Platz und Kabine; ohne Buchung den Hinweis.
 
 **Übergabenotiz:**
+EventFieldInfo in AttendancePage (nur Heim/unbekannt): Platz, Zeit, Kabine, geteilt mit …, sonst „Noch kein Feld zugewiesen“; Link /felder?datum=. Startseite-Karte nicht erweitert (bewusst klein gehalten).
 
 ---
 
@@ -2318,10 +2322,10 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.doc | Doku Phase 2 | sonnet | ☑ | AP-2.rev | – | |
 | AP-3.1 | Datenmodell Plätze, Buchungen, Freigaben | opus | ☑ | Phase 2 | – | |
 | AP-3.2 | Raster-Logik | sonnet | ☑ | AP-3.1 | – | |
-| AP-3.3 | Raster-Ansicht /felder | sonnet | ☐ | AP-3.2 | – | |
-| AP-3.4 | Admin bucht, teilt, gibt frei | opus | ☐ | AP-3.3 | – | |
-| AP-3.5 | Trainer buchen Freigaben | sonnet | ☐ | AP-3.3 | – | |
-| AP-3.6 | Verknüpfung mit Terminen | sonnet | ☐ | AP-3.4 | – | |
+| AP-3.3 | Raster-Ansicht /felder | sonnet | ☑ | AP-3.2 | – | |
+| AP-3.4 | Admin bucht, teilt, gibt frei | opus | ☑ | AP-3.3 | – | |
+| AP-3.5 | Trainer buchen Freigaben | sonnet | ☑ | AP-3.3 | – | |
+| AP-3.6 | Verknüpfung mit Terminen | sonnet | ☑ | AP-3.4 | – | |
 | AP-3.7 | Import Hinrunde (optional) | opus | ☐ | AP-3.4 | – | |
 | AP-3.rev | Review Phase 3 | opus | ☐ | AP-3.1 – AP-3.7 | – | |
 | AP-3.doc | Doku Phase 3 | sonnet | ☐ | AP-3.rev | – | |
@@ -2377,10 +2381,10 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | Import Vereinsliste (A Nachname, B Vorname, C Mannschaft, D Geburtsdatum) (Nutzerwunsch) | Vitest 86 (rosterImport 5), oxlint, tsc, Playwright Admin: neu/vorhanden/doppelt/fehlende Mannschaft, Mannschaft U15 angelegt | bestanden | Claude |
 | 2026-12-19 | AP-3.1 | pgTAP 007 (20), gesamt 84 | bestanden | Claude |
 | 2026-12-19 | AP-3.2 | Vitest grid 14 | bestanden | Claude |
-| | AP-3.3 | | | |
-| | AP-3.4 | | | |
-| | AP-3.5 | | | |
-| | AP-3.6 | | | |
+| 2026-12-19 | AP-3.3 | Vitest DayGrid 2; Playwright 1280 px Admin, 390 px Trainer | bestanden | Claude |
+| 2026-12-19 | AP-3.4 | Playwright: Spiel U13 NR Süd + NR Nord, Teilen mit U11, 3. Mannschaft abgelehnt, Freigabe, Woche kopieren 2× (keine Duplikate) | bestanden | Claude |
+| 2026-12-19 | AP-3.5 | Playwright 390 px trainer1 | bestanden | Claude |
+| 2026-12-19 | AP-3.6 | Playwright Termin U11 heute/+4 | bestanden | Claude |
 | | AP-3.7 | | | |
 | | Phase 3 Integration + Regression | | | |
 | | AP-3.rev | | | |

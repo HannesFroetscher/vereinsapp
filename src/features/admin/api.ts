@@ -74,12 +74,24 @@ export function useTeamsOfSeason(seasonId: string | undefined) {
 export function useSaveTeam() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (t: { id?: string; season_id: string; name: string; sort_order: number }) => {
+    mutationFn: async (t: {
+      id?: string
+      season_id: string
+      name: string
+      sort_order: number
+      color?: string | null
+      field_need?: string
+    }) => {
       if (t.id) {
         check(
           await supabase
             .from('teams')
-            .update({ name: t.name, sort_order: t.sort_order })
+            .update({
+              name: t.name,
+              sort_order: t.sort_order,
+              ...(t.color !== undefined && { color: t.color }),
+              ...(t.field_need && { field_need: t.field_need }),
+            })
             .eq('id', t.id),
         )
       } else {

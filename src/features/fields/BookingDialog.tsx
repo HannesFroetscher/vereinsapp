@@ -1,0 +1,325 @@
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Button } from '../../components/ui/Button'
+import { ErrorText, Field, inputClass } from '../../components/ui/form'
+import { Modal } from '../../components/ui/Modal'
+import { supabase } from '../../lib/supabase'
+import { formatDate, toUtcIso, toZoned } from '../../lib/zonedTime'
+import type { Tables } from '../../lib/database.types'
+import { eventLabel } from '../attendance/eventLabels'
+import { bookingError, useSaveBookings, useUpdateBooking, type BookingRow } from './api'
+import {
+  DEFAULT_TRAINING_MINUTES,
+  fieldNeedWarning,
+  fromMin,
+  occupied,
+  SLOT_MINUTES,
+  toMin,
+  type FieldInfo,
+  type FieldNeed,
+} from './grid'
+
+type Team = Pick<Tables<'teams'>, 'id' | 'name' | 'field_need'>
+type Kind = 'training' | 'spiel' | 'sperre' | 'sonstiges'
+
+const KINDS: [Kind, string][] = [
+  ['training', 'Training'],
+  ['spiel', 'Spiel (MS/FS)'],
+  ['sperre', 'Platz gesperrt'],
+  ['sonstiges', 'Sonstiges'],
+]
+
+/** Termine einer Mannschaft an einem Tag (zum Verknüpfen). */
+function useTeamEvents(teamId: string, date: string) {
+  return useQuery({
+    queryKey: ['events', 'field-link', teamId, date],
+    enabled: !!teamId,
+    queryFn: async () => {
+      const res = await supabase
+        .from('events')
+        .select('id, type, starts_at, ends_at, opponent')
+        .eq('team_id', teamId)
+        .gte('starts_at', toUtcIso(date, '00:00'))
+        .lt('starts_at', toUtcIso(date, '23:59'))
+        .order('starts_at')
+      if (res.error) throw new Error(res.error.message)
+      return res.data ?? []
+    },
+  })
+}
+
+/**
+ * Buchung anlegen oder (Admin) bearbeiten. Trainer: nur eigene Mannschaft, nur Training, Ende
+ * höchstens `maxEnd` (frei und freigegeben).
+ */
+export function BookingDialog({
+  date,
+  fieldId,
+  start: initialStart,
+  existing,
+  isAdmin,
+  teams,
+  fields,
+  dayBookings,
+  maxEnd,
+  range,
+  onClose,
+}: {
+  date: string
+  fieldId: string
+  start: number
+  existing?: BookingRow
+  isAdmin: boolean
+  teams: Team[]
+  fields: FieldInfo[]
+  dayBookings: BookingRow[]
+  maxEnd?: number
+  range: [number, number]
+  onClose: () => void
+}) {
+  const save = useSaveBookings()
+  const update = useUpdateBooking()
+  const [teamId, setTeamId] = useState(existing?.team_id ?? (teams.length === 1 ? teams[0].id : ''))
+  const [field, setField] = useState(existing?.field_id ?? fieldId)
+  const [kind, setKind] = useState<Kind>(existing?.kind ?? 'training')
+  const [start, setStart] = useState(existing ? toMin(existing.start_time) : initialStart)
+  const limit = isAdmin ? range[1] + 3 * 60 : (maxEnd ?? initialStart + SLOT_MINUTES)
+  const [end, setEnd] = useState(
+    existing ? toMin(existing.end_time) : Math.min(initialStart + DEFAULT_TRAINING_MINUTES, limit),
+  )
+  const [cabin, setCabin] = useState(existing?.cabin ?? '')
+  const [withBuffer, setWithBuffer] = useState(existing?.with_buffer ?? true)
+  const [note, setNote] = useState(existing?.note ?? '')
+  const [eventId, setEventId] = useState(existing?.event_id ?? '')
+  const [alsoPartner, setAlsoPartner] = useState(true)
+  const events = useTeamEvents(teamId, date)
+
+  const team = teams.find((t) => t.id === teamId)
+  const warning =
+    kind === 'spiel' && team
+      ? fieldNeedWarning(
+          team.field_need as FieldNeed,
+          field,
+          fields,
+          dayBookings.filter((b) => b.id !== existing?.id),
+          team.id,
+          start,
+          end,
+        )
+      : null
+  const [from, to] = occupied({
+    start_time: fromMin(start),
+    end_time: fromMin(end),
+    with_buffer: withBuffer,
+  })
+  const shared = dayBookings.filter(
+    (b) =>
+      b.id !== existing?.id && b.field_id === field && occupied(b)[0] < to && occupied(b)[1] > from,
+  )
+
+  const startOptions: number[] = []
+  for (let m = range[0] + (withBuffer ? SLOT_MINUTES : 0); m < range[1]; m += SLOT_MINUTES)
+    startOptions.push(m)
+  const endOptions: number[] = []
+  for (let m = start + SLOT_MINUTES; m <= limit && m <= 24 * 60 - SLOT_MINUTES; m += SLOT_MINUTES)
+    endOptions.push(m)
+
+  const needsTeam = kind === 'training' || kind === 'spiel'
+  const busy = save.isPending || update.isPending
+  const error = bookingError(save.error?.message ?? update.error?.message)
+
+  function submit() {
+    const row = {
+      field_id: field,
+      date,
+      start_time: fromMin(start),
+      end_time: fromMin(end),
+      team_id: teamId || null,
+      kind,
+      cabin: cabin.trim() || null,
+      with_buffer: withBuffer,
+      note: note.trim() || null,
+      event_id: eventId || null,
+    }
+    if (existing) {
+      update.mutate({ id: existing.id, ...row }, { onSuccess: onClose })
+      return
+    }
+    const rows = [row]
+    if (warning && alsoPartner) rows.push({ ...row, field_id: warning.partner.id })
+    save.mutate(rows, { onSuccess: onClose })
+  }
+
+  const fieldName = (id: string) => fields.find((f) => f.id === id)?.name ?? ''
+
+  return (
+    <Modal title={existing ? 'Buchung bearbeiten' : 'Platz buchen'} onClose={onClose}>
+      <form
+        className="space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault()
+          submit()
+        }}
+      >
+        <p className="text-sm text-slate-600">{formatDate(toUtcIso(date, '12:00'))}</p>
+        {isAdmin && (
+          <Field label="Art">
+            <select
+              className={inputClass}
+              value={kind}
+              onChange={(e) => setKind(e.target.value as Kind)}
+            >
+              {KINDS.map(([k, l]) => (
+                <option key={k} value={k}>
+                  {l}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <Field label="Mannschaft">
+          <select
+            className={inputClass}
+            value={teamId}
+            required={needsTeam}
+            onChange={(e) => {
+              setTeamId(e.target.value)
+              setEventId('')
+            }}
+          >
+            <option value="">{needsTeam ? 'Bitte wählen …' : '– keine –'}</option>
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Platz">
+          <select
+            className={inputClass}
+            value={field}
+            disabled={!isAdmin}
+            onChange={(e) => setField(e.target.value)}
+          >
+            {fields.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Beginn">
+            <select
+              className={inputClass}
+              value={start}
+              disabled={!isAdmin}
+              onChange={(e) => {
+                const s = Number(e.target.value)
+                setStart(s)
+                if (end <= s) setEnd(s + DEFAULT_TRAINING_MINUTES)
+              }}
+            >
+              {(startOptions.includes(start) ? startOptions : [start, ...startOptions]).map((m) => (
+                <option key={m} value={m}>
+                  {fromMin(m)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Ende">
+            <select
+              className={inputClass}
+              value={end}
+              onChange={(e) => setEnd(Number(e.target.value))}
+            >
+              {endOptions.map((m) => (
+                <option key={m} value={m}>
+                  {fromMin(m)} ({(m - start) / SLOT_MINUTES} Kästchen)
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Kabine">
+            <input
+              className={inputClass}
+              value={cabin}
+              inputMode="numeric"
+              maxLength={10}
+              onChange={(e) => setCabin(e.target.value)}
+            />
+          </Field>
+          <label className="mt-6 flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={withBuffer}
+              onChange={(e) => setWithBuffer(e.target.checked)}
+            />
+            Graues Kästchen davor (Kabine/Aufbau)
+          </label>
+        </div>
+        {teamId && (events.data?.length ?? 0) > 0 && (
+          <Field label="Termin verknüpfen">
+            <select
+              className={inputClass}
+              value={eventId}
+              onChange={(e) => setEventId(e.target.value)}
+            >
+              <option value="">automatisch (gleiche Zeit)</option>
+              {events.data!.map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  {toZoned(ev.starts_at).time} {eventLabel[ev.type]}
+                  {ev.opponent ? ` gegen ${ev.opponent}` : ''}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        {isAdmin && (
+          <Field label="Notiz">
+            <input
+              className={inputClass}
+              value={note}
+              maxLength={200}
+              onChange={(e) => setNote(e.target.value)}
+            />
+          </Field>
+        )}
+        {warning && (
+          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+            {team?.name} braucht für Spiele ein ganzes Feld. {fieldName(field)} ist nur eine Hälfte.
+            {!existing && (
+              <label className="mt-2 flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={alsoPartner}
+                  onChange={(e) => setAlsoPartner(e.target.checked)}
+                />
+                Auch {warning.partner.name} buchen
+              </label>
+            )}
+          </div>
+        )}
+        {isAdmin && shared.length > 0 && kind !== 'sperre' && (
+          <p className="rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
+            Der Platz ist in dieser Zeit schon belegt (
+            {shared.map((b) => b.teams?.name ?? 'Belegung').join(', ')}). Er wird geteilt – jede
+            Mannschaft hat dann ein Viertelfeld.
+          </p>
+        )}
+        <ErrorText>{error}</ErrorText>
+        <div className="flex gap-2">
+          <Button type="submit" disabled={busy || (needsTeam && !teamId)}>
+            {existing ? 'Speichern' : 'Buchen'}
+          </Button>
+          <Button type="button" variant="secondary" onClick={onClose}>
+            Abbrechen
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  )
+}

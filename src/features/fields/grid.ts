@@ -44,8 +44,8 @@ export function gridRange(date: string, bookings: Booking[]): [number, number] {
   return [start, end]
 }
 
-export interface LaidOut {
-  booking: Booking
+export interface LaidOut<T extends Booking = Booking> {
+  booking: T
   from: number
   to: number
   /** 0 oder 1 – bei geteiltem Platz liegen die Buchungen übereinander */
@@ -54,7 +54,7 @@ export interface LaidOut {
 }
 
 /** Ordnet die Buchungen eines Platzes in Spuren an (geteilt → 2 Spuren). */
-export function layoutField(bookings: Booking[]): LaidOut[] {
+export function layoutField<T extends Booking>(bookings: T[]): LaidOut<T>[] {
   const items = bookings
     .map((booking) => {
       const [from, to] = occupied(booking)
@@ -98,10 +98,13 @@ export function trainerMaxEnd(
   return end
 }
 
-/** Feldbedarf bei Spielen: bis U11 ein halbes Feld, ab U12 ein ganzes. */
+/** Feldbedarf bei Spielen: ab U12, Jugend, Junioren und Erwachsene ein ganzes Feld, sonst ein halbes. */
 export function defaultFieldNeed(teamName: string): FieldNeed {
-  const m = teamName.match(/^U\s?(\d+)/i)
-  return m && Number(m[1]) <= 11 ? 'halb' : 'ganz'
+  return /^U ?(1[2-9]|2\d)(\D|$)|jugend|junior|erste|zweite|damen|herren|reserve|kampf/i.test(
+    teamName.trim(),
+  )
+    ? 'ganz'
+    : 'halb'
 }
 
 /**

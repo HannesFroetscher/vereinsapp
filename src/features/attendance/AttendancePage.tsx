@@ -7,6 +7,7 @@ import { Page } from '../../components/ui/Page'
 import { Spinner } from '../../components/ui/Spinner'
 import { formatDate, toZoned } from '../../lib/zonedTime'
 import { useCanEditTeam, usePlayers, useTeam, type Player } from '../teams/api'
+import { EventFieldInfo } from '../fields/EventFieldInfo'
 import { groupSquad } from '../teams/sortPlayers'
 import { useAdjacentEvents, useAttendance, useEvent, useSetAttendance } from './api'
 import { EventBadge } from './EventBadge'
@@ -83,6 +84,7 @@ export function AttendancePage() {
           {ev.location ? ` · ${ev.location}` : ''}
           {ev.opponent ? ` · ${ev.is_home === false ? 'bei' : 'gegen'} ${ev.opponent}` : ''}
         </p>
+        {ev.is_home !== false && <EventFieldInfo event={ev} />}
       </header>
       <nav aria-label="Termine blättern" className="mb-3 grid grid-cols-2 gap-2">
         {adjacent.data?.prev ? (
