@@ -93,3 +93,34 @@ select e.id, p.id,
 from public.events e
 join public.players p on p.team_id = e.team_id
 where e.starts_at < current_date;
+
+-- ---------- Phase 3: Plätze und Feldeinteilung ----------
+update public.teams set color = '#00B0F0', field_need = 'halb' where id = '30000000-0000-0000-0000-000000000011';
+update public.teams set color = '#FFC000', field_need = 'ganz' where id = '30000000-0000-0000-0000-000000000013';
+update public.teams set color = '#002060', field_need = 'ganz' where id = '30000000-0000-0000-0000-000000000099';
+
+insert into public.venues (id, name, sort_order) values
+  ('50000000-0000-0000-0000-000000000001', 'Mortin', 10),
+  ('50000000-0000-0000-0000-000000000002', 'Moos', 20);
+insert into public.fields (id, venue_id, name, short_name, full_field_key, sort_order) values
+  ('51000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'Naturrasen Nord', 'NR Nord', 'mortin-rasen', 10),
+  ('51000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000001', 'Naturrasen Süd', 'NR Süd', 'mortin-rasen', 20),
+  ('51000000-0000-0000-0000-000000000003', '50000000-0000-0000-0000-000000000001', 'Kunstrasen Nord', 'KR Nord', 'mortin-kr', 30),
+  ('51000000-0000-0000-0000-000000000004', '50000000-0000-0000-0000-000000000001', 'Kunstrasen Süd', 'KR Süd', 'mortin-kr', 40),
+  ('51000000-0000-0000-0000-000000000005', '50000000-0000-0000-0000-000000000002', 'Naturrasen', 'Naturrasen', null, 50),
+  ('51000000-0000-0000-0000-000000000006', '50000000-0000-0000-0000-000000000002', 'Kunstrasen', 'Kunstrasen', null, 60);
+
+-- Training U11 heute und in 4 Tagen auf KR Nord (passt zu den Seed-Terminen 17:15),
+-- U13 heute auf KR Süd, Erste M. heute auf NR Nord + NR Süd (ganzes Feld)
+insert into public.field_bookings (field_id, date, start_time, end_time, team_id, cabin) values
+  ('51000000-0000-0000-0000-000000000003', current_date, '17:15', '18:45', '30000000-0000-0000-0000-000000000011', '3'),
+  ('51000000-0000-0000-0000-000000000003', current_date + 4, '17:15', '18:45', '30000000-0000-0000-0000-000000000011', '3'),
+  ('51000000-0000-0000-0000-000000000004', current_date, '17:15', '18:45', '30000000-0000-0000-0000-000000000013', '2'),
+  ('51000000-0000-0000-0000-000000000001', current_date, '19:30', '21:00', '30000000-0000-0000-0000-000000000099', '1'),
+  ('51000000-0000-0000-0000-000000000002', current_date, '19:30', '21:00', '30000000-0000-0000-0000-000000000099', '1');
+
+-- Freigaben: morgen und übermorgen 15:00–19:00 auf Moos Naturrasen und Kunstrasen
+insert into public.field_windows (field_id, date, start_time, end_time)
+select f, current_date + d, '15:00', '19:00'
+from unnest(array['51000000-0000-0000-0000-000000000005', '51000000-0000-0000-0000-000000000006']::uuid[]) as f
+cross join generate_series(1, 2) as d;

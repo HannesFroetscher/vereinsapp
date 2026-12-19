@@ -1499,7 +1499,7 @@ Branch: `phase-3-felder`
 
 ### AP-3.1: Datenmodell Plätze, Buchungen, Freigaben
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** opus
 **Abhängigkeiten:** Phase 2 abgeschlossen
@@ -1550,6 +1550,7 @@ Mannschaft löschen. Bestehende Hilfsfunktionen: `public.is_admin()`,
 - [ ] Datei-Map aktualisiert.
 
 **Übergabenotiz:**
+Migration 20261219230000_fields.sql: venues, fields (full_field_key), teams.color/field_need, field_bookings (15-Min-Checks, with_buffer, event_id), field_windows; Trigger check_field_booking (Freigabe, belegt, max. 2 geteilt, Sperren, Advisory-Lock je Platz+Tag; ohne Benutzer-JWT = Systemzugriff). Seed: 6 Plätze, Buchungen/Freigaben relativ zu current_date.
 
 ---
 
@@ -2314,7 +2315,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.rev | Review Phase 2 | opus | ☑ | AP-2.1 – AP-2.7 | – | keine kritischen Befunde; AP-2.fix1 |
 | AP-2.fix1 | Review-Befunde Phase 2 beheben | opus | ☑ | AP-2.rev | – | |
 | AP-2.doc | Doku Phase 2 | sonnet | ☑ | AP-2.rev | – | |
-| AP-3.1 | Datenmodell Plätze, Buchungen, Freigaben | opus | ☐ | Phase 2 | – | |
+| AP-3.1 | Datenmodell Plätze, Buchungen, Freigaben | opus | ☑ | Phase 2 | – | |
 | AP-3.2 | Raster-Logik | sonnet | ☐ | AP-3.1 | – | |
 | AP-3.3 | Raster-Ansicht /felder | sonnet | ☐ | AP-3.2 | – | |
 | AP-3.4 | Admin bucht, teilt, gibt frei | opus | ☐ | AP-3.3 | – | |
@@ -2373,7 +2374,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | Knopf „Alle entmarkieren“ heißt jetzt „Alle abwesend“ (Nutzerwunsch) | Vitest, oxlint, tsc | bestanden | Claude |
 | 2026-12-19 | Kalender: Termine bearbeiten/löschen in der Tagesliste (Nutzerwunsch) | oxlint, tsc, Vitest, Playwright 390 px: Knopf nur bei U11, Uhrzeit geändert, Termin gelöscht | bestanden | Claude |
 | 2026-12-19 | Import Vereinsliste (A Nachname, B Vorname, C Mannschaft, D Geburtsdatum) (Nutzerwunsch) | Vitest 86 (rosterImport 5), oxlint, tsc, Playwright Admin: neu/vorhanden/doppelt/fehlende Mannschaft, Mannschaft U15 angelegt | bestanden | Claude |
-| | AP-3.1 | | | |
+| 2026-12-19 | AP-3.1 | pgTAP 007 (20), gesamt 84 | bestanden | Claude |
 | | AP-3.2 | | | |
 | | AP-3.3 | | | |
 | | AP-3.4 | | | |

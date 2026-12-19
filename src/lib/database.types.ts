@@ -138,6 +138,149 @@ export type Database = {
           },
         ]
       }
+      field_bookings: {
+        Row: {
+          cabin: string | null
+          created_at: string
+          created_by: string | null
+          date: string
+          end_time: string
+          event_id: string | null
+          field_id: string
+          id: string
+          kind: Database['public']['Enums']['booking_kind']
+          note: string | null
+          start_time: string
+          team_id: string | null
+          with_buffer: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          cabin?: string | null
+          created_at?: string
+          created_by?: string | null
+          date: string
+          end_time: string
+          event_id?: string | null
+          field_id: string
+          id?: string
+          kind?: Database['public']['Enums']['booking_kind']
+          note?: string | null
+          start_time: string
+          team_id?: string | null
+          with_buffer?: boolean
+        }
+        Update: {
+          cabin?: string | null
+          created_at?: string
+          created_by?: string | null
+          date?: string
+          end_time?: string
+          event_id?: string | null
+          field_id?: string
+          id?: string
+          kind?: Database['public']['Enums']['booking_kind']
+          note?: string | null
+          start_time?: string
+          team_id?: string | null
+          with_buffer?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'field_bookings_event_id_fkey'
+            columns: ['event_id']
+            isOneToOne: false
+            referencedRelation: 'events'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'field_bookings_field_id_fkey'
+            columns: ['field_id']
+            isOneToOne: false
+            referencedRelation: 'fields'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'field_bookings_team_id_fkey'
+            columns: ['team_id']
+            isOneToOne: false
+            referencedRelation: 'teams'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      field_windows: {
+        Row: {
+          created_by: string | null
+          date: string
+          end_time: string
+          field_id: string
+          id: string
+          start_time: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_by?: string | null
+          date: string
+          end_time: string
+          field_id: string
+          id?: string
+          start_time: string
+        }
+        Update: {
+          created_by?: string | null
+          date?: string
+          end_time?: string
+          field_id?: string
+          id?: string
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'field_windows_field_id_fkey'
+            columns: ['field_id']
+            isOneToOne: false
+            referencedRelation: 'fields'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      fields: {
+        Row: {
+          full_field_key: string | null
+          id: string
+          name: string
+          short_name: string
+          sort_order: number
+          venue_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          full_field_key?: string | null
+          id?: string
+          name: string
+          short_name: string
+          sort_order?: number
+          venue_id: string
+        }
+        Update: {
+          full_field_key?: string | null
+          id?: string
+          name?: string
+          short_name?: string
+          sort_order?: number
+          venue_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'fields_venue_id_fkey'
+            columns: ['venue_id']
+            isOneToOne: false
+            referencedRelation: 'venues'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       player_notes: {
         Row: {
           body: string
@@ -313,6 +456,8 @@ export type Database = {
       }
       teams: {
         Row: {
+          color: string | null
+          field_need: string
           id: string
           name: string
           season_id: string
@@ -320,12 +465,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          color?: string | null
+          field_need?: string
           id?: string
           name: string
           season_id: string
           sort_order?: number
         }
         Update: {
+          color?: string | null
+          field_need?: string
           id?: string
           name?: string
           season_id?: string
@@ -340,6 +489,25 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      venues: {
+        Row: {
+          id: string
+          name: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          name: string
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          name?: string
+          sort_order?: number
+        }
+        Relationships: []
       }
     }
     Views: {
@@ -374,6 +542,7 @@ export type Database = {
       }
     }
     Functions: {
+      booking_from: { Args: { p_buffer: boolean; p_start: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of: { Args: { p_team_id: string }; Returns: boolean }
       set_current_season: { Args: { p_season_id: string }; Returns: undefined }
@@ -382,6 +551,7 @@ export type Database = {
     Enums: {
       app_role: 'trainer' | 'admin'
       attendance_status: 'anwesend' | 'entschuldigt' | 'unentschuldigt'
+      booking_kind: 'training' | 'spiel' | 'sperre' | 'sonstiges'
       event_type: 'training' | 'meisterschaft' | 'freundschaftsspiel' | 'turnier' | 'hallentraining'
       squad_role: 'spieler' | 'co_trainer' | 'betreuer'
     }
@@ -500,6 +670,7 @@ export const Constants = {
     Enums: {
       app_role: ['trainer', 'admin'],
       attendance_status: ['anwesend', 'entschuldigt', 'unentschuldigt'],
+      booking_kind: ['training', 'spiel', 'sperre', 'sonstiges'],
       event_type: ['training', 'meisterschaft', 'freundschaftsspiel', 'turnier', 'hallentraining'],
       squad_role: ['spieler', 'co_trainer', 'betreuer'],
     },

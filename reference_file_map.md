@@ -87,7 +87,9 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/migrations/20261219210000_events_protect.sql` | Termin-Metadaten schützen, kein Mannschaftswechsel | `protect_event_update()` | Termine-Migration |
 | `supabase/tests/004_events_protect.test.sql` | pgTAP-Tests dazu | 3 Tests | – |
 | `supabase/migrations/20261219220000_explicit_grants.sql` | Explizite Tabellenrechte für authenticated/service_role (+ Default-Privileges) | – | alle Tabellen |
+| `supabase/migrations/20261219230000_fields.sql` | Phase 3: Anlagen, Plätze, Buchungen (15 min, Puffer), Freigaben, Prüf-Trigger, RLS | `venues`, `fields`, `field_bookings`, `field_windows`, `check_field_booking`, `booking_from`, `teams.color`, `teams.field_need` | `is_admin`, `is_trainer_of` |
 | `supabase/tests/006_grants.test.sql` | pgTAP-Tests der Tabellenrechte | 3 Tests | – |
+| `supabase/tests/007_fields_rls.test.sql` | pgTAP: Rechte und Belegungsregeln der Feldeinteilung (20) | – | – |
 | `.github/workflows/first-admin.yml` | Manuell: Person einladen und zum Admin machen (erster Admin) | Eingaben `email`, `full_name` | Secret `SUPABASE_ACCESS_TOKEN` |
 | `src/config/club.ts` | Vereinsname, Kurzname, App-Titel, Logo-Pfad | `club` | – |
 
