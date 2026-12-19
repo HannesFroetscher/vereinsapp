@@ -1556,7 +1556,7 @@ Migration 20261219230000_fields.sql: venues, fields (full_field_key), teams.colo
 
 ### AP-3.2: Raster-Logik (reine Funktionen)
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** M
 **Modell:** sonnet
 **Abhängigkeiten:** AP-3.1
@@ -1579,6 +1579,7 @@ Alles, was das Raster berechnet, ohne Supabase und vollständig testbar.
 - [ ] Testfälle für jede Funktion grün (Normalfall, Grenzen Ende = Beginn, Puffer, geteilt, ganzes Feld mit/ohne Partnerhälfte).
 
 **Übergabenotiz:**
+src/features/fields/grid.ts: toMin/fromMin, occupied (Puffer), gridRange (Mo–Fr 15–21, Sa/So 8–21, erweitert), layoutField (Spuren bei geteilt), trainerMaxEnd, defaultFieldNeed, fieldNeedWarning (Partnerhälfte), bookingsForEvent.
 
 ---
 
@@ -2316,7 +2317,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.fix1 | Review-Befunde Phase 2 beheben | opus | ☑ | AP-2.rev | – | |
 | AP-2.doc | Doku Phase 2 | sonnet | ☑ | AP-2.rev | – | |
 | AP-3.1 | Datenmodell Plätze, Buchungen, Freigaben | opus | ☑ | Phase 2 | – | |
-| AP-3.2 | Raster-Logik | sonnet | ☐ | AP-3.1 | – | |
+| AP-3.2 | Raster-Logik | sonnet | ☑ | AP-3.1 | – | |
 | AP-3.3 | Raster-Ansicht /felder | sonnet | ☐ | AP-3.2 | – | |
 | AP-3.4 | Admin bucht, teilt, gibt frei | opus | ☐ | AP-3.3 | – | |
 | AP-3.5 | Trainer buchen Freigaben | sonnet | ☐ | AP-3.3 | – | |
@@ -2375,7 +2376,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | Kalender: Termine bearbeiten/löschen in der Tagesliste (Nutzerwunsch) | oxlint, tsc, Vitest, Playwright 390 px: Knopf nur bei U11, Uhrzeit geändert, Termin gelöscht | bestanden | Claude |
 | 2026-12-19 | Import Vereinsliste (A Nachname, B Vorname, C Mannschaft, D Geburtsdatum) (Nutzerwunsch) | Vitest 86 (rosterImport 5), oxlint, tsc, Playwright Admin: neu/vorhanden/doppelt/fehlende Mannschaft, Mannschaft U15 angelegt | bestanden | Claude |
 | 2026-12-19 | AP-3.1 | pgTAP 007 (20), gesamt 84 | bestanden | Claude |
-| | AP-3.2 | | | |
+| 2026-12-19 | AP-3.2 | Vitest grid 14 | bestanden | Claude |
 | | AP-3.3 | | | |
 | | AP-3.4 | | | |
 | | AP-3.5 | | | |

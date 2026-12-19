@@ -118,6 +118,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/attendance/TeamStatsPage.tsx` | `/anwesenheit/:teamId/auswertung` – Tabelle und Matrix | `TeamStatsPage` | `matrixStats`, `AttendanceMatrix` |
 | `src/features/attendance/AttendanceMatrix.tsx` | Matrix Spieler × Termine | `AttendanceMatrix` | `matrixStats` |
 | `src/features/attendance/exportXlsx.ts` (+ Test) | Excel-Export im Layout der Vereinslisten | `buildAttendanceRows`, `exportFileName`, `downloadAttendanceXlsx` | `write-excel-file` (dynamisch geladen) |
+| `src/features/fields/grid.ts` (+ Test) | Raster-Logik Feldeinteilung (15 min, Puffer, Spuren, Trainer-Buchbarkeit, Feldbedarf, Termin-Zuordnung) | `toMin`, `fromMin`, `occupied`, `gridRange`, `layoutField`, `trainerMaxEnd`, `defaultFieldNeed`, `fieldNeedWarning`, `bookingsForEvent`, Typen `Booking`, `Window`, `FieldInfo` | `zonedTime`, DB-Typen |
 | `src/features/import/parseAttendanceSheet.ts` (+ Test) | Excel-Anwesenheitsliste lesen (Spieler, Termine, 1/E/U, Warnungen) | `parseAttendanceSheet`, `toIsoDate`, `ParsedSheet` | `attendance/eventLabels` |
 | `src/features/import/planImport.ts` (+ Test) | Neue vs. vorhandene Spieler bestimmen | `planImport`, `nameKey` | – |
 | `src/features/import/matchEvents.ts` (+ Test) | Excel-Spalten vorhandenen Terminen am selben Tag zuordnen | `matchEvents` | `zonedTime` |
