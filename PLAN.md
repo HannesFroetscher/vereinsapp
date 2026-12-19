@@ -1216,7 +1216,7 @@ Erledigt am 2026-12-19. Auswertung wird im Frontend aus Rohdaten berechnet (`mat
 
 ### AP-2.5: Export nach Excel
 
-**Status:** ☐ offen
+**Status:** ☑ erledigt
 **Umfang:** S
 **Modell:** sonnet
 **Abhängigkeiten:** AP-2.4
@@ -1250,6 +1250,7 @@ bisherigen Format.
 - Vitest: Workbook für 2 Spieler × 3 Termine; Zellen A1, C1, C2, C3 und Prozentspalte prüfen.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Abweichung: statt SheetJS (`xlsx` vom CDN) wird `write-excel-file` (npm, aktiv gepflegt, MIT) verwendet – der SheetJS-CDN ist aus der Entwicklungsumgebung nicht erreichbar und das npm-Paket `xlsx` ist veraltet. Reine Funktion `buildAttendanceRows(data)` (Layout wie Excel-Liste, Co-Trainer/Betreuer als eigener Bereich am Ende, Export berücksichtigt den gewählten Filter) und `downloadAttendanceXlsx` mit dynamischem `import('write-excel-file/browser')` → eigener Chunk (≈74 kB), Haupt-Bundle unverändert. Dateiname `Anwesenheit_<Mannschaft>_<Saison>.xlsx` (`/` → `-`). Download im Browser getestet und mit openpyxl geöffnet: Layout und Werte korrekt.
 
 ---
 
@@ -1258,7 +1259,7 @@ bisherigen Format.
 **Status:** ☐ offen
 **Umfang:** M
 **Modell:** sonnet
-**Abhängigkeiten:** AP-2.1 und AP-2.5 (nutzt dieselbe `xlsx`-Bibliothek, per dynamischem `import()`)
+**Abhängigkeiten:** AP-2.1 und AP-2.5 (liest Excel mit `read-excel-file`, per dynamischem `import()`)
 
 **Ziel & Kontext:**
 Spielerlisten (und optional die bisherige Anwesenheit ab 10.08.2026) aus
@@ -2312,7 +2313,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-2.2 | Termine und Trainingsserien | sonnet | ☑ | AP-2.1 | AP-2.6 | |
 | AP-2.3 | Anwesenheit am Handy erfassen | sonnet | ☑ | AP-2.2 | AP-2.6 | |
 | AP-2.4 | Auswertung und Leseansicht | sonnet | ☑ | AP-2.3 | AP-2.6 | |
-| AP-2.5 | Export nach Excel | sonnet | ☐ | AP-2.4 | AP-2.6 | |
+| AP-2.5 | Export nach Excel | sonnet | ☑ | AP-2.4 | AP-2.6 | |
 | AP-2.6 | Spielerlisten-Import (Admin, in der App) | sonnet | ☐ | AP-2.1, AP-2.5 | AP-2.7 | |
 | AP-2.7 | Spielerkarte, Notizen, Co-Trainer/Betreuer | sonnet | ☐ | AP-2.1 | AP-2.2 – AP-2.6 | |
 | AP-2.rev | Review Phase 2 | opus | ☐ | AP-2.1 – AP-2.7 | – | |
@@ -2362,7 +2363,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-2.2 | Vitest (zonedTime 4, recurrence 5, seriesEdit 2), Playwright-Klickpfad 390 px | bestanden | Claude |
 | 2026-12-19 | AP-2.3 | Vitest toggleStatus 4, AttendancePage 3; Playwright 390 px | bestanden | Claude |
 | 2026-12-19 | AP-2.4 | Vitest matrixStats 3; Playwright: U13 Auswertung/Matrix als Trainer 1, 390 px ohne Seiten-Scroll | bestanden | Claude |
-| | AP-2.5 | | | |
+| 2026-12-19 | AP-2.5 | Vitest exportXlsx 4; Download per Playwright, Datei mit openpyxl gelesen; Build-Chunks geprüft | bestanden | Claude |
 | | AP-2.6 | | | |
 | | AP-2.7 | | | |
 | | Phase 2 Integration + Regression | | | |

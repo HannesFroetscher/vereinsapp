@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
+import { ErrorText } from '../../components/ui/form'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -10,6 +12,7 @@ import { useCanEditTeam, useSeason, useTeam } from '../teams/api'
 import { groupSquad } from '../teams/sortPlayers'
 import { useAttendanceMatrix } from './api'
 import { AttendanceMatrix } from './AttendanceMatrix'
+import { downloadAttendanceXlsx, exportFileName } from './exportXlsx'
 import { computeStats, filterEvents, type EventFilter, type PersonStats } from './matrixStats'
 
 type Sort = 'name' | 'pct'
@@ -28,6 +31,8 @@ export function TeamStatsPage() {
   const [filter, setFilter] = useState<EventFilter>('alle')
   const [sort, setSort] = useState<Sort>('name')
   const [view, setView] = useState<'tabelle' | 'matrix'>('tabelle')
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
 
   const fromIso = season.data ? toUtcIso(season.data.starts_on, '00:00') : ''
   const toIso = season.data ? toUtcIso(addDays(season.data.ends_on, 1), '00:00') : ''
@@ -79,7 +84,29 @@ export function TeamStatsPage() {
           onChange={(v) => setView(v)}
         />
         <span className="text-sm text-slate-600">{events.length} Termine bis heute</span>
+        <Button
+          variant="secondary"
+          className="ml-auto"
+          disabled={exporting}
+          onClick={() => {
+            setExporting(true)
+            setExportError('')
+            downloadAttendanceXlsx(
+              {
+                events,
+                marks: matrix.data!.marks,
+                people: [...grouped.players, ...grouped.staff],
+              },
+              exportFileName(team.data!.name, season.data?.name ?? ''),
+            )
+              .catch(() => setExportError('Export fehlgeschlagen. Bitte erneut versuchen.'))
+              .finally(() => setExporting(false))
+          }}
+        >
+          Als Excel herunterladen
+        </Button>
       </div>
+      <ErrorText>{exportError}</ErrorText>
 
       {view === 'tabelle' ? (
         <>

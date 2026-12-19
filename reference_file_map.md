@@ -111,4 +111,4 @@ _Stand: 2026-12-19 (Phase 1)_
 | `src/features/attendance/AttendanceOverviewPage.tsx` | `/anwesenheit` – alle Mannschaften | `AttendanceOverviewPage` | `teams/api` |
 | `src/features/attendance/TeamStatsPage.tsx` | `/anwesenheit/:teamId/auswertung` – Tabelle und Matrix | `TeamStatsPage` | `matrixStats`, `AttendanceMatrix` |
 | `src/features/attendance/AttendanceMatrix.tsx` | Matrix Spieler × Termine | `AttendanceMatrix` | `matrixStats` |
-
+| `src/features/attendance/exportXlsx.ts` (+ Test) | Excel-Export im Layout der Vereinslisten | `buildAttendanceRows`, `exportFileName`, `downloadAttendanceXlsx` | `write-excel-file` (dynamisch geladen) |
