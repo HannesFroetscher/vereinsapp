@@ -18,11 +18,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - name: Build (mit Platzhalter-Werten)
-        run: npm run build
-        env:
-          VITE_SUPABASE_URL: https://example.supabase.co
-          VITE_SUPABASE_ANON_KEY: ci-placeholder
+      - run: npm run build
 
   database:
     # pgTAP-Tests gegen eine frische lokale Supabase-Instanz im Runner
