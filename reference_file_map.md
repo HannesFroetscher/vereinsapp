@@ -33,3 +33,15 @@ _Stand: 2026-12-19_
 | `supabase/tests/001_base_rls.test.sql` | pgTAP-Tests der Basis-Rechte | 21 Tests | Basis-Migration |
 | `supabase/seed.sql` | Erfundene Testdaten und Test-Logins für lokal | Saison 2026/27, U11, U13, Erste M. | Basis-Migration |
 | `supabase/README.md`, `supabase/.gitignore` | Von der CLI erzeugt | – | – |
+| `src/features/auth/AuthContext.ts` | Auth-Context und Typen | `AuthContext`, `AuthState`, `Profile` | `database.types.ts` |
+| `src/features/auth/AuthProvider.tsx` | Sitzung und Profil laden | `AuthProvider` | `lib/supabase.ts` |
+| `src/features/auth/useAuth.ts` | Zugriff auf den Auth-Context | `useAuth()` | `AuthContext.ts` |
+| `src/features/auth/RequireAuth.tsx` | Routenschutz (optional nur Admin) | `RequireAuth({ adminOnly })` | `useAuth.ts` |
+| `src/features/auth/LoginPage.tsx` | Anmeldung `/login` | `LoginPage` | `lib/supabase.ts` |
+| `src/features/auth/ForgotPasswordPage.tsx` | `/passwort-vergessen` | `ForgotPasswordPage` | `lib/supabase.ts` |
+| `src/features/auth/SetPasswordPage.tsx` | `/passwort-setzen` (Einladung/Zurücksetzen) | `SetPasswordPage` | `lib/supabase.ts`, `passwordRules.ts` |
+| `src/features/auth/AuthCard.tsx` | Layout der Auth-Seiten | `AuthCard`, `inputClass`, `primaryButtonClass` | – |
+| `src/features/auth/passwordRules.ts` | Passwortregeln, sichere Weiterleitung | `validateNewPassword()`, `safeRedirectTarget()` | – |
+| `src/features/auth/*.test.ts(x)` | Tests für RequireAuth und Passwortregeln | – | – |
+| `src/pages/HomePlaceholder.tsx` | Vorläufige Startseite | `HomePlaceholder` | `useAuth.ts` |
+| `src/test/renderWithAuth.tsx` | Test-Helfer mit Fake-Auth und Memory-Router | `fakeAuth()`, `renderRoutes()` | `AuthContext.ts` |

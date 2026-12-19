@@ -1,6 +1,6 @@
 # Projektplan: Vereinsapp – Version 1 (Trainer-App)
 
-_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.3)_
+_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.4)_
 
 ## 0. Anweisungen für den ausführenden Agenten
 
@@ -522,6 +522,22 @@ erreichbar.
 - Manuell: Klickpfade oben bei 390 px und 1280 px.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19. Dateien wie geplant, zusätzlich:
+`src/features/auth/AuthContext.ts` (Context + Typen `AuthState`, `Profile`),
+`AuthCard.tsx` (Rahmen und Klassen für Login-Seiten),
+`passwordRules.ts` (`validateNewPassword()`, `safeRedirectTarget()` gegen
+offene Weiterleitungen), `src/pages/HomePlaceholder.tsx` (vorläufige
+Startseite, wird in AP-1.8 ersetzt), Test-Helfer
+`src/test/renderWithAuth.tsx` (`fakeAuth(user)`, `renderRoutes(routes, user, path)`).
+`useAuth()` liefert `{ state, isAdmin, signOut, reloadProfile }`;
+`state.status` ist `loading | signedOut | signedIn`. `App.tsx` enthält
+QueryClientProvider, AuthProvider und RouterProvider; Routen in
+`src/router.tsx` (`routes`, `createAppRouter()`). React Router ist in
+Version 8 aktuell (API wie geplant). Vitest: 12 Tests grün.
+Manuelle Klickpfade im Browser konnten in der Cloud-Umgebung nicht
+ausgeführt werden (kein Browser verfügbar); Anmeldung gegen die lokale
+Auth-API wurde per HTTP geprüft. Klickpfade im Pilottest (AP-5.4) bzw.
+nach dem ersten Deployment nachholen.
 
 ---
 
@@ -2054,7 +2070,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-1.1 | Projektgerüst und Werkzeuge | sonnet | ☑ | – | – | |
 | AP-1.2 | Supabase-Projekte und Client (Nutzer-Schritt) | sonnet | ✗ | AP-1.1 | – | wartet auf Nutzer (Supabase-Konto) |
 | AP-1.3 | Datenmodell Basis mit RLS | opus | ☑ | AP-1.2 | AP-1.7 | |
-| AP-1.4 | Anmeldung und Sitzung | opus | ☐ | AP-1.3 | AP-1.7 | |
+| AP-1.4 | Anmeldung und Sitzung | opus | ☑ | AP-1.3 | AP-1.7 | |
 | AP-1.5 | App-Rahmen, Navigation, PWA | sonnet | ☐ | AP-1.4 | AP-1.7 | |
 | AP-1.6 | Verwaltung: Trainer, Saison, Mannschaften | opus | ☐ | AP-1.5 | AP-1.7 | |
 | AP-1.7 | CI, Deployment, Datensicherung (Nutzer-Schritt) | sonnet | ☐ | AP-1.1, AP-1.2 | AP-1.3 – AP-1.6 | |
@@ -2101,7 +2117,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-1.1 | lint, typecheck, test, build, check-ignore | bestanden | Claude |
 | | AP-1.2 | | | |
 | 2026-12-19 | AP-1.3 | pgTAP 21 Tests, db reset, Login per API | bestanden | Claude |
-| | AP-1.4 | | | |
+| 2026-12-19 | AP-1.4 | Vitest 12 Tests, lint, typecheck, build | bestanden (Klickpfade offen, siehe Notiz) | Claude |
 | | AP-1.5 | | | |
 | | AP-1.6 | | | |
 | | AP-1.7 | | | |
