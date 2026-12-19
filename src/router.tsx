@@ -8,8 +8,10 @@ import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage'
 import { LoginPage } from './features/auth/LoginPage'
 import { RequireAuth } from './features/auth/RequireAuth'
 import { SetPasswordPage } from './features/auth/SetPasswordPage'
+import { HomePage } from './features/teams/HomePage'
+import { TeamDetailPage } from './features/teams/TeamDetailPage'
+import { TeamsPage } from './features/teams/TeamsPage'
 import { ComingSoonPage } from './pages/ComingSoonPage'
-import { HomePlaceholder } from './pages/HomePlaceholder'
 import { MorePage } from './pages/MorePage'
 
 export const routes: RouteObject[] = [
@@ -22,7 +24,9 @@ export const routes: RouteObject[] = [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <HomePlaceholder /> },
+          { index: true, element: <HomePage /> },
+          { path: 'mannschaften', element: <TeamsPage /> },
+          { path: 'mannschaften/:teamId', element: <TeamDetailPage /> },
           { path: 'anwesenheit/*', element: <ComingSoonPage title="Anwesenheit" /> },
           { path: 'felder/*', element: <ComingSoonPage title="Felder" /> },
           { path: 'training/*', element: <ComingSoonPage title="Training" /> },

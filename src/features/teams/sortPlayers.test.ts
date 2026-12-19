@@ -1,0 +1,34 @@
+import type { Player } from './api'
+import { captainConflict, sortPlayers } from './sortPlayers'
+
+const p = (id: string, last: string, active = true, cap: 'C' | 'VC' | null = null): Player => ({
+  id,
+  team_id: 't',
+  first_name: 'X',
+  last_name: last,
+  birth_date: null,
+  captain_role: cap,
+  is_active: active,
+  created_at: '',
+})
+
+describe('sortPlayers', () => {
+  it('sortiert nach Nachname, inaktive ans Ende', () => {
+    const r = sortPlayers([p('1', 'Zeller'), p('2', 'Ahorn', false), p('3', 'Bauer')])
+    expect(r.map((x) => x.id)).toEqual(['3', '1', '2'])
+  })
+})
+
+describe('captainConflict', () => {
+  const list = [p('1', 'A', true, 'C'), p('2', 'B')]
+  it('meldet zweiten Kapitän', () => {
+    expect(captainConflict(list, 'C', '2')?.id).toBe('1')
+  })
+  it('erlaubt den bestehenden Kapitän selbst', () => {
+    expect(captainConflict(list, 'C', '1')).toBeNull()
+  })
+  it('kein Konflikt ohne Rolle oder bei freier Rolle', () => {
+    expect(captainConflict(list, null)).toBeNull()
+    expect(captainConflict(list, 'VC')).toBeNull()
+  })
+})

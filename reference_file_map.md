@@ -43,7 +43,6 @@ _Stand: 2026-12-19_
 | `src/features/auth/AuthCard.tsx` | Layout der Auth-Seiten | `AuthCard`, `inputClass`, `primaryButtonClass` | – |
 | `src/features/auth/passwordRules.ts` | Passwortregeln, sichere Weiterleitung | `validateNewPassword()`, `safeRedirectTarget()` | – |
 | `src/features/auth/*.test.ts(x)` | Tests für RequireAuth und Passwortregeln | – | – |
-| `src/pages/HomePlaceholder.tsx` | Vorläufige Startseite | `HomePlaceholder` | `useAuth.ts` |
 | `src/test/renderWithAuth.tsx` | Test-Helfer mit Fake-Auth und Memory-Router | `fakeAuth()`, `renderRoutes()` | `AuthContext.ts` |
 | `src/components/layout/AppLayout.tsx` | Rahmen aller angemeldeten Seiten | `AppLayout` | `BottomNav`, `SideNav` |
 | `src/components/layout/BottomNav.tsx` | Navigation unten (< 768 px) | `BottomNav` | `navItems.tsx` |
@@ -64,3 +63,11 @@ _Stand: 2026-12-19_
 | `src/features/admin/SeasonsAdmin.tsx` | `/admin/saisonen` | `SeasonsAdmin` | `api.ts` |
 | `src/features/admin/TeamsAdmin.tsx` | `/admin/mannschaften` | `TeamsAdmin` | `api.ts` |
 | `src/features/admin/TrainersAdmin.tsx` | `/admin/trainer`: einladen, zuordnen, Rollen | `TrainersAdmin` | `api.ts`, `useAuth` |
+| `src/features/teams/api.ts` | Daten-Hooks für Saison, Mannschaften, Spieler | `useTeams`, `useMyTeamIds`, `useCanEditTeam`, `usePlayers`, `useSavePlayer` u. a. | `lib/supabase.ts`, `canEditTeam.ts` |
+| `src/features/teams/canEditTeam.ts` | Bearbeitungsrecht in der Oberfläche | `canEditTeam(teamId, myTeamIds, isAdmin)` | – |
+| `src/features/teams/sortPlayers.ts` | Sortierung, Kapitänsregel | `sortPlayers()`, `captainConflict()` | – |
+| `src/features/teams/HomePage.tsx` | Startseite „Meine Mannschaften" | `HomePage` | `api.ts` |
+| `src/features/teams/TeamsPage.tsx` | `/mannschaften` (alle, eigene zuerst) | `TeamsPage` | `api.ts` |
+| `src/features/teams/TeamDetailPage.tsx` | `/mannschaften/:teamId` Spielerliste, bearbeiten | `TeamDetailPage` | `api.ts`, `PlayerForm.tsx` |
+| `src/features/teams/PlayerForm.tsx` | Formular Spieler anlegen/bearbeiten | `PlayerForm` | `sortPlayers.ts` |
+| `src/features/teams/*.test.ts(x)` | Tests canEditTeam, Sortierung, Detailseite | – | – |

@@ -1,0 +1,128 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { Button } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { Page } from '../../components/ui/Page'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { Spinner } from '../../components/ui/Spinner'
+import { useCanEditTeam, usePlayers, useSavePlayer, useTeam, type Player } from './api'
+import { PlayerForm } from './PlayerForm'
+import { sortPlayers } from './sortPlayers'
+
+function age(birthDate: string | null): string {
+  if (!birthDate) return ''
+  return `Jg. ${birthDate.slice(0, 4)}`
+}
+
+export function TeamDetailPage() {
+  const { teamId } = useParams()
+  const team = useTeam(teamId)
+  const players = usePlayers(teamId)
+  const canEdit = useCanEditTeam(teamId)
+  const save = useSavePlayer(teamId ?? '')
+  const [editing, setEditing] = useState<Player | 'new' | null>(null)
+
+  if (team.isLoading || players.isLoading) return <Spinner />
+  if (!team.data) {
+    return (
+      <Page>
+        <EmptyState>Mannschaft nicht gefunden.</EmptyState>
+      </Page>
+    )
+  }
+  const list = sortPlayers(players.data ?? [])
+
+  return (
+    <Page>
+      <Link to="/mannschaften" className="mb-2 inline-block text-sm text-primary underline">
+        ← Alle Mannschaften
+      </Link>
+      <PageHeader
+        title={team.data.name}
+        actions={
+          canEdit && editing === null ? (
+            <Button onClick={() => setEditing('new')}>Spieler hinzufügen</Button>
+          ) : undefined
+        }
+      />
+      {!canEdit && (
+        <p className="mb-3 text-sm text-slate-600">
+          Nur lesen – du bist nicht Trainer dieser Mannschaft.
+        </p>
+      )}
+      {editing === 'new' && (
+        <Card className="mb-4">
+          <h2 className="mb-3 font-semibold">Neuer Spieler</h2>
+          <PlayerForm
+            allPlayers={list}
+            busy={save.isPending}
+            error={save.error?.message}
+            onCancel={() => setEditing(null)}
+            onSave={(p) => save.mutate(p, { onSuccess: () => setEditing(null) })}
+          />
+        </Card>
+      )}
+      {list.length === 0 && <EmptyState>Noch keine Spieler eingetragen.</EmptyState>}
+      <ul className="space-y-2">
+        {list.map((p) =>
+          editing !== 'new' && editing?.id === p.id ? (
+            <li key={p.id}>
+              <Card>
+                <PlayerForm
+                  player={p}
+                  allPlayers={list}
+                  busy={save.isPending}
+                  error={save.error?.message}
+                  onCancel={() => setEditing(null)}
+                  onSave={(v) => save.mutate(v, { onSuccess: () => setEditing(null) })}
+                />
+              </Card>
+            </li>
+          ) : (
+            <li key={p.id}>
+              <Card
+                className={`flex items-center justify-between gap-2 ${p.is_active ? '' : 'opacity-50'}`}
+              >
+                <div>
+                  <p className="font-medium">
+                    {p.last_name} {p.first_name}
+                    {p.captain_role && (
+                      <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-bold text-primary">
+                        {p.captain_role}
+                      </span>
+                    )}
+                    {!p.is_active && <span className="ml-2 text-xs text-slate-500">inaktiv</span>}
+                  </p>
+                  <p className="text-sm text-slate-500">{age(p.birth_date)}</p>
+                </div>
+                {canEdit && editing === null && (
+                  <div className="flex gap-1">
+                    <Button variant="ghost" onClick={() => setEditing(p)}>
+                      Bearbeiten
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() =>
+                        save.mutate({
+                          id: p.id,
+                          first_name: p.first_name,
+                          last_name: p.last_name,
+                          birth_date: p.birth_date,
+                          captain_role: p.is_active ? null : p.captain_role,
+                          is_active: !p.is_active,
+                        })
+                      }
+                    >
+                      {p.is_active ? 'Inaktiv setzen' : 'Aktivieren'}
+                    </Button>
+                  </div>
+                )}
+              </Card>
+            </li>
+          ),
+        )}
+      </ul>
+    </Page>
+  )
+}

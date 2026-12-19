@@ -1,6 +1,6 @@
 # Projektplan: Vereinsapp – Version 1 (Trainer-App)
 
-_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.6)_
+_Erstellt am: 2026-12-19 · Letzte Aktualisierung: 2026-12-19 (AP-1.8)_
 
 ## 0. Anweisungen für den ausführenden Agenten
 
@@ -784,6 +784,19 @@ Bearbeiten-Knöpfe für fremde Mannschaften zusätzlich aus.
 - Manuell: Klickpfade oben bei 390 px.
 
 **Übergabenotiz:**
+Erledigt am 2026-12-19 (TDD für `canEditTeam`, rote Tests eigener
+Commit). Routen `/`, `/mannschaften`, `/mannschaften/:teamId`.
+`src/features/teams/api.ts`: `useCurrentSeason()`, `useTeams()` (liefert
+`{ season, teams, isLoading, error }`), `useMyTeamIds()`,
+`useCanEditTeam(teamId)`, `useTeam(id)`, `usePlayers(teamId)`,
+`useActivePlayerCounts(teamIds)`, `useSavePlayer(teamId)`. Zusätzlich
+`sortPlayers.ts` (`sortPlayers()`, `captainConflict()`), getestet.
+Kapitänsregel wird im Formular geprüft und in der DB per Unique-Index
+erzwungen. Inaktiv setzen entfernt eine C/VC-Markierung. Spieler werden
+in der Oberfläche nie gelöscht. `src/pages/HomePlaceholder.tsx` entfernt.
+Die Karte „Heute" kommt in AP-2.3. 30 Vitest-Tests grün; Schreibrechte
+per RLS bereits durch pgTAP (AP-1.3) abgedeckt. Klickpfade im Browser
+nach dem ersten Deployment prüfen.
 
 ---
 
@@ -2110,7 +2123,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-1.5 | App-Rahmen, Navigation, PWA | sonnet | ☑ | AP-1.4 | AP-1.7 | |
 | AP-1.6 | Verwaltung: Trainer, Saison, Mannschaften | opus | ☑ | AP-1.5 | AP-1.7 | |
 | AP-1.7 | CI, Deployment, Datensicherung (Nutzer-Schritt) | sonnet | ☐ | AP-1.1, AP-1.2 | AP-1.3 – AP-1.6 | |
-| AP-1.8 | Startseite und Spielerliste | sonnet | ☐ | AP-1.6 | – | |
+| AP-1.8 | Startseite und Spielerliste | sonnet | ☑ | AP-1.6 | – | |
 | AP-1.rev | Review Phase 1 | opus | ☐ | AP-1.1 – AP-1.8 | – | |
 | AP-1.doc | Doku Phase 1 | sonnet | ☐ | AP-1.rev | – | |
 | AP-2.1 | Datenmodell Termine und Anwesenheit | opus | ☐ | Phase 1 | – | |
@@ -2157,7 +2170,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-1.5 | Vitest 15 Tests, Build mit Manifest + Service Worker | bestanden (Browser-Prüfung nach Deployment) | Claude |
 | 2026-12-19 | AP-1.6 | Vitest 21, Function per HTTP (401/403/400/200), supabase-js invoke, RLS team_trainers | bestanden | Claude |
 | | AP-1.7 | | | |
-| | AP-1.8 | | | |
+| 2026-12-19 | AP-1.8 | Vitest 30 Tests, lint, typecheck, build | bestanden (Browser-Klickpfade nach Deployment) | Claude |
 | | Phase 1 Integration + Regression | | | |
 | | AP-1.rev | | | |
 | | AP-1.doc | | | |
