@@ -240,6 +240,7 @@ Jede Phase endet mit `AP-<N>.rev` (unabhängiges Review) und `AP-<N>.doc` (Dokum
 | 1 | Fundament | Eingeladene Trainer melden sich an, sehen ihre Mannschaft(en) und pflegen deren Spielerliste; Admin lädt Trainer ein und verwaltet Mannschaften; App ist online und installierbar | AP-1.1 … AP-1.8, AP-1.rev, AP-1.doc |
 | 2 | Anwesenheit | Trainer legen Termine und Trainingsserien (mit Start- und Enddatum) an, bearbeiten und löschen sie, erfassen Anwesenheit am Handy (Spieler, darunter Co-Trainer und Betreuer), sehen Auswertungen; andere Mannschaften nur lesend; Notizen je Spieler; Excel-Export; Spielerlisten-Import nur für Admins | AP-2.1 … AP-2.7, AP-2.rev, AP-2.doc |
 | 3 | Feldeinteilung | Raster der 6 Plätze im 15-Minuten-Takt wie in der Excel-Vorlage; Admin bucht, teilt und gibt frei; Trainer buchen freigegebene Kästchen und löschen eigene; Termine zeigen ihren Platz | AP-3.1 … AP-3.7, AP-3.rev, AP-3.doc |
+| 3b | Planungsassistent | Admin legt bespielbare Plätze, Spiele (mit Kabinen), Trainingszeiten fest; App verteilt Trainings fair nach Prioritäten; Busplanung | AP-3b.1 … AP-3b.5, AP-3b.rev, AP-3b.doc |
 | 4 | Trainingsphilosophie & -inhalte | Philosophie lesbar; Übungen nach Kategorien mit Suche, Filter, Medien und Favoriten; Admin pflegt Inhalte | AP-4.1 … AP-4.6, AP-4.rev, AP-4.doc |
 | 5 | Feinschliff & Einführung | Offline-Lesen, Installationshinweise, Datenschutzseite, Pilottest-Checkliste abgearbeitet | AP-5.1 … AP-5.4, AP-5.rev, AP-5.doc |
 
@@ -1779,6 +1780,83 @@ DOKUMENTATION.md (Datenmodell, Rechte, Trigger, Feldeinteilung, offene Punkte) u
 
 ---
 
+### Phase 3b: Planungsassistent für Admins
+
+Branch: `phase-3b-planung`
+
+> **Nutzerwunsch 2026-12-20:** Ein Werkzeug, mit dem der Admin die Feldeinteilung für alle
+> Mannschaften vornimmt:
+> - wöchentlich zuerst festlegen, welche Plätze verfügbar/bespielbar sind;
+> - Meisterschaftsspiele eintragen (später Import aus PDF-Spielplänen) und Kabinen verteilen:
+>   Kabine 1 reserviert für die Erste Mannschaft, 2 und 3 für Heimmannschaften, 4 und 5 für Gäste;
+> - Trainings eintragen: Mannschaft, Ort (Mortin/Moos), Trainingstage und Uhrzeit;
+> - Mannschaften gleichmäßig auf die Plätze verteilen, sodass jede auf Natur- und Kunstrasen
+>   trainiert (sofern bespielbar); vergangene Verteilungen berücksichtigen;
+> - Prioritäten der Felder (KR Nord, KR Süd, Naturrasen Süd, Naturrasen Nord, Moos …);
+> - Busplanung für Auswärtsspiele (3 Busse), verknüpft mit Kalender bzw. eigener Seite.
+> Offene Rückfragen an den Nutzer (Annahmen in Klammern): Verfügbarkeit pro Tag (ja, Standard
+> bespielbar); Training = ein Platz, in Mortin eine Hälfte (ja), automatisches Teilen (nein);
+> Trainingskabinen automatisch (ja, 2–5); Busnamen/Plätze und Abfahrtsvorschlag (offen).
+
+### AP-3b.1: Datenmodell Planung
+
+**Status:** ☐ offen · **Umfang:** M · **Modell:** opus · **Abhängigkeiten:** Phase 3
+
+**Vorgehen (TDD, pgTAP zuerst):**
+- `fields` erweitern: `surface text not null check (surface in ('naturrasen','kunstrasen'))`
+  (aus dem Namen vorbelegt), `priority int not null` (kleiner = zuerst; Vorbelegung KR Nord 10,
+  KR Süd 20, NR Süd 30, NR Nord 40, Moos Kunstrasen 50, Moos Naturrasen 60).
+- `field_unavailable(field_id, date, note, primary key (field_id, date))` – nicht bespielbar;
+  Trigger `check_field_booking`: Buchung auf nicht bespielbarem Platz → Fehler (auch Admin).
+- `team_training_slots(id, season_id, team_id, venue_id, weekday 1–7, start_time, end_time,
+  cabin_auto boolean default true)` – feste Trainingszeiten; nur Admin schreibt, alle lesen.
+- `field_bookings` erweitern: `cabin_guest text` (Gästekabine bei Heimspielen).
+- `buses(id, name unique, seats int, sort_order)`; `bus_trips(id, bus_id, event_id unique,
+  depart_at timestamptz, return_at timestamptz, note, check return_at > depart_at)`; Trigger:
+  Überschneidung desselben Busses → Fehler. Lesen alle, schreiben Admin.
+- Seed: 3 Busse (Platzhalternamen), Trainingszeiten der Seed-Mannschaften.
+
+### AP-3b.2: Verteil- und Kabinenlogik (reine Funktionen)
+
+**Status:** ☐ offen · **Umfang:** L · **Modell:** opus · **Abhängigkeiten:** AP-3b.1
+
+`src/features/planning/distribute.ts` + Tests:
+- `planWeek({ monday, slots, fields, unavailable, bookings, history })` → Vorschlag je
+  Trainingstermin: Platz (nur Plätze des gewählten Orts, bespielbar, frei inkl. Puffer), Kabine.
+  Reihenfolge: Mannschaften mit wenigsten Alternativen zuerst; je Mannschaft der Belag bevorzugt,
+  den sie in `history` (letzte 4 Wochen) seltener hatte; bei Gleichstand Feldpriorität; danach
+  der Platz, auf dem die Mannschaft zuletzt am seltensten war. Ohne freien Platz → Eintrag mit
+  Grund „kein Platz frei“.
+- `assignCabins(games, existing)`: Erste Mannschaft → 1; Heim 2/3, Gast 4/5 – gleichzeitig
+  laufende Spiele bekommen unterschiedliche Kabinen; Trainings 2–5 (nie 1 außer Erste).
+
+### AP-3b.3: Seite `/planung` (Admin) – Schritt 1 Plätze, Schritt 2 Spiele, Schritt 3 Trainings
+
+**Status:** ☐ offen · **Umfang:** L · **Modell:** sonnet · **Abhängigkeiten:** AP-3b.2
+
+Wochenauswahl; Tab „Plätze“: Raster Platz × Tag mit Schaltern bespielbar/nicht; Tab „Spiele“:
+Liste + Formular (Mannschaft, Datum, Anstoß, Dauer, Heim/Auswärts, Gegner, Ort) → legt Termin
+(`events`, Typ Meisterschaft/Freundschaftsspiel) an, bei Heimspiel Buchung (ganzes Feld je
+`field_need`) mit Kabinen; Tab „Trainings“: feste Trainingszeiten pflegen, „Woche planen“ zeigt
+Vorschlag, „Übernehmen“ legt Buchungen an. Feld-Prioritäten unter Verwaltung › Plätze.
+
+### AP-3b.4: Busplanung
+
+**Status:** ☐ offen · **Umfang:** M · **Modell:** sonnet · **Abhängigkeiten:** AP-3b.1
+
+Seite `/busse` (alle lesen, Admin bearbeitet): Auswärtsspiele der Woche, Bus zuordnen, Abfahrt/
+Rückkehr; Konflikte sichtbar. Termin-Ansicht zeigt „Bus: … · Abfahrt …“; Kalender zeigt ein
+Bus-Symbol.
+
+### AP-3b.5: Import Spielpläne aus PDF (später)
+
+**Status:** ☐ offen · Nur nach Rückmeldung des Nutzers mit Beispiel-PDF (ohne echte
+Personendaten im Repo).
+
+### AP-3b.rev / AP-3b.doc: Review und Dokumentation wie in den anderen Phasen.
+
+---
+
 ### Phase 4: Trainingsphilosophie und Trainingsinhalte
 
 Branch: `phase-4-inhalte`
@@ -2331,6 +2409,13 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-3.7 | Import Hinrunde (optional) | opus | ☐ | AP-3.4 | – | |
 | AP-3.rev | Review Phase 3 | opus | ☑ | AP-3.1 – AP-3.7 | – | |
 | AP-3.doc | Doku Phase 3 | sonnet | ☑ | AP-3.rev | – | |
+| AP-3b.1 | Datenmodell Planung | opus | ☐ | Phase 3 | – | |
+| AP-3b.2 | Verteil- und Kabinenlogik | opus | ☐ | AP-3b.1 | AP-3b.4 | |
+| AP-3b.3 | Seite /planung | sonnet | ☐ | AP-3b.2 | – | |
+| AP-3b.4 | Busplanung | sonnet | ☐ | AP-3b.1 | AP-3b.2 | |
+| AP-3b.5 | PDF-Import Spielpläne (später) | opus | ☐ | AP-3b.3 | – | |
+| AP-3b.rev | Review Phase 3b | opus | ☐ | AP-3b.1 – AP-3b.4 | – | |
+| AP-3b.doc | Doku Phase 3b | sonnet | ☐ | AP-3b.rev | – | |
 | AP-4.1 | Datenmodell Inhalte und Medien | opus | ☐ | Phase 3 | – | |
 | AP-4.2 | Trainingsphilosophie | sonnet | ☐ | AP-4.1 | AP-4.3 | |
 | AP-4.3 | Übungsliste, Suche, Filter | sonnet | ☐ | AP-4.1 | AP-4.2 | |
