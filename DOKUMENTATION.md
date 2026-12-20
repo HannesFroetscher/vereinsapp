@@ -184,8 +184,8 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   nächsten Tag, Notiz; belegte Busse gesperrt). In der Termin-Ansicht (`EventBusInfo`) können
   Trainer der Mannschaft und Admins Busse buchen, ändern und entfernen. `/busse` listet
   Auswärtsspiele, Mannschaftstage und sonstige Termine.
-- **Kalender** (Reiter, `/kalender`, `CalendarPage`): Umschalter Liste (Standard) / Monat
-  (`?ansicht=monat`). Liste: Termine des Monats nach Tagen, im laufenden Monat ab heute („Frühere
+- **Kalender** (Reiter, `/kalender`, `CalendarPage`): Umschalter Monat (Standard) / Liste
+  (`?ansicht=liste`). Liste: Termine des Monats nach Tagen, im laufenden Monat ab heute („Frühere
   Termine … anzeigen“), mit Vereinsterminen. Filter: Trainer „Meine“ oder „Alle Mannschaften“,
   Admins zusätzlich jede Mannschaft einzeln (ohne eigene Mannschaft Standard „Alle“). „+ Termin“
   für Trainer (eigene Mannschaften) und Admins (alle) über `NewEventDialog`.
@@ -206,6 +206,12 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Umgekehrt löscht das Löschen eines Termins seine Platzbuchungen (Fremdschlüssel `event_id`
   `on delete cascade`, Migration `20261220080000_booking_follows_event.sql`). Neue
   Mannschaftsbuchungen gibt es nur mit Termin (neu oder verknüpft).
+- **Training / Trainingsphilosophie** (`src/features/documents/`): Reiter „Training“
+  (`TrainingPage`) mit Knopf „Trainingsphilosophie“ oben (`/training/philosophie`,
+  `PhilosophyPage`). Das PDF liegt im privaten Storage-Bucket `dokumente`
+  (`trainingsphilosophie.pdf`, max. 20 MB, nur PDF; Migration `20261220090000_documents.sql`):
+  alle Angemeldeten lesen (Link 1 Stunde gültig, Vorschau ab Tablet-Breite), Admins laden hoch,
+  ersetzen und löschen. „Spielberichte“ steht nicht mehr unter „Mehr“ (Startseite hat den Knopf).
 - **Import alter Anwesenheitslisten**: Spalte A Name, B Geburtsdatum, ab C je Einheit; Zeile 1
   Datum (auch Text „05.09.2026“, „Di 08.09.26“), Zeile 2 Art (ausgeschrieben oder Kürzel,
   `eventTypeOf`; Spalte A darf beschriftet sein), ab Zeile 3 Spieler mit 1/E/U, leer oder 0 =

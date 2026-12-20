@@ -5,6 +5,8 @@ import { AttendancePage } from './features/attendance/AttendancePage'
 import { AttendanceListsPage } from './features/attendance/AttendanceListsPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { EventListPage } from './features/attendance/EventListPage'
+import { PhilosophyPage } from './features/documents/PhilosophyPage'
+import { TrainingPage } from './features/documents/TrainingPage'
 import { FieldsPage } from './features/fields/FieldsPage'
 import { BusesPage } from './features/buses/BusesPage'
 import { PlanningPage } from './features/planning/PlanningPage'
@@ -48,6 +50,8 @@ export const routes: RouteObject[] = [
           { path: 'felder', element: <FieldsPage /> },
           { path: 'spielberichte', element: <ReportsPage /> },
           { path: 'busse', element: <BusesPage /> },
+          { path: 'training', element: <TrainingPage /> },
+          { path: 'training/philosophie', element: <PhilosophyPage /> },
           { path: 'training/*', element: <ComingSoonPage title="Training" /> },
           { path: 'mehr', element: <MorePage /> },
           {

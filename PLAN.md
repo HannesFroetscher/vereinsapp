@@ -2517,6 +2517,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-20 | „+ Termin“ im Kalender; Termin mit Platz und Platzbuchung mit Termin verknüpft; Reiter „Präsenzen“ und „Felder“ | Vitest 139, tsc, oxlint, pgTAP 131, Playwright (regress 14 OK; Termin mit Platz, Buchung legt Termin an, belegter Platz → Hinweis, Admin-Mannschaftswahl) | bestanden | Claude |
 | 2026-12-20 | Buchung löschen löscht verknüpften Termin; Kopfzeile „AFC St. Martin Moos“ | Vitest 139, tsc, oxlint, Playwright (Buchung → Termin angelegt → beide gelöscht; Kopfzeile Handy) | bestanden | Claude |
 | 2026-12-20 | Termin löschen löscht Platzbuchung (FK cascade); keine Mannschaftsbuchung ohne Termin | pgTAP 134, Vitest 139, tsc, oxlint, Playwright (regress 14 OK, Buchung ↔ Termin löschen) | bestanden | Claude |
+| 2026-12-20 | Trainingsphilosophie als PDF im Reiter Training; Kalender standardmäßig Monat; Spielberichte aus „Mehr“ entfernt | pgTAP 138, Vitest 139, tsc, oxlint, Playwright (Admin lädt PDF hoch, Trainer öffnet es, kein Upload für Trainer, Monat Standard, regress OK) | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

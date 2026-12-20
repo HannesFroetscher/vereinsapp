@@ -97,6 +97,11 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/migrations/20261220060000_event_types_bus.sql` | Terminarten `mannschaftstag`, `sonstiges`; Trainer der Mannschaft dürfen Busfahrten buchen | Policy `bus_trips_write` | `planning.sql` |
 | `supabase/migrations/20261220070000_three_teams.sql` | Admins dürfen einen Platz mit bis zu drei Mannschaften gleichzeitig belegen | Funktion `check_field_booking` (Grenze 3) | `planning.sql` |
 | `supabase/migrations/20261220080000_booking_follows_event.sql` | Termin gelöscht → Platzbuchungen gelöscht | FK `field_bookings_event_id_fkey` on delete cascade | `fields.sql` |
+| `supabase/migrations/20261220090000_documents.sql` | Storage-Bucket `dokumente` mit Policies (lesen alle, schreiben Admin) | Bucket, Policies `dokumente_*` | Basis-Migration (`is_admin`) |
+| `supabase/tests/013_documents.test.sql` | pgTAP: Bucket privat, Trainer liest, Admin lädt hoch | 4 Tests | – |
+| `src/features/documents/api.ts` | Dokument laden (signierter Link), hochladen, löschen | `useDocument`, `useUploadDocument`, `useDeleteDocument`, `PHILOSOPHY_FILE` | `lib/supabase` |
+| `src/features/documents/PhilosophyPage.tsx` | Trainingsphilosophie als PDF ansehen, Admin verwaltet | `PhilosophyPage` | `api.ts` |
+| `src/features/documents/TrainingPage.tsx` | Reiter Training mit Knopf Trainingsphilosophie | `TrainingPage` | – |
 | `supabase/tests/012_booking_follows_event.test.sql` | pgTAP: Buchung verschwindet mit dem Termin | 3 Tests | – |
 | `supabase/tests/006_grants.test.sql` | pgTAP-Tests der Tabellenrechte | 3 Tests | – |
 | `supabase/tests/007_fields_rls.test.sql` | pgTAP: Rechte und Belegungsregeln der Feldeinteilung (20) | – | – |

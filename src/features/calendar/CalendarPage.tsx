@@ -23,7 +23,7 @@ import { monthGrid, monthTitle, shiftMonth } from './monthGrid'
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
 /**
- * Reiter „Kalender“: alle Termine als Liste (Standard) oder Monatsansicht (`?ansicht=monat`);
+ * Reiter „Kalender“: Monatsansicht (Standard) oder alle Termine als Liste (`?ansicht=liste`);
  * Filter eigene / alle / eine Mannschaft; Vereinstermine für alle.
  */
 export function CalendarPage() {
@@ -31,7 +31,7 @@ export function CalendarPage() {
   const [month, setMonth] = useState(today.slice(0, 7))
   const [selected, setSelected] = useState(today)
   const [params, setParams] = useSearchParams()
-  const view = params.get('ansicht') === 'monat' ? 'monat' : 'liste'
+  const view = params.get('ansicht') === 'liste' ? 'liste' : 'monat'
   const [filterChoice, setFilter] = useState<string | null>(null)
   const [showPast, setShowPast] = useState(false)
   const { teams } = useTeams()
@@ -209,7 +209,7 @@ export function CalendarPage() {
             role="tab"
             type="button"
             aria-selected={view === v}
-            onClick={() => setParams(v === 'monat' ? { ansicht: 'monat' } : {}, { replace: true })}
+            onClick={() => setParams(v === 'liste' ? { ansicht: 'liste' } : {}, { replace: true })}
             className={`min-h-9 rounded-md px-4 text-sm font-semibold ${view === v ? 'bg-white shadow-sm' : 'text-slate-600'}`}
           >
             {label}
