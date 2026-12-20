@@ -154,14 +154,37 @@ export function useUpdateBooking() {
   })
 }
 
+/**
+ * Buchung löschen. Ist sie mit einem Termin verknüpft (`event_id`) und hängt keine andere Buchung
+ * mehr an diesem Termin (z. B. die zweite Hälfte eines ganzen Feldes), wird der Termin samt
+ * Präsenzen ebenfalls gelöscht.
+ */
 export function useDeleteBooking() {
-  const invalidate = useInvalidate()
+  const qc = useQueryClient()
   return useMutation({
     mutationFn: async (id: string) => {
-      const res = check(await supabase.from('field_bookings').delete().eq('id', id).select('id'))
+      const res = check(
+        await supabase.from('field_bookings').delete().eq('id', id).select('id, event_id'),
+      )
       if (!res?.length) throw new Error('Buchung konnte nicht gelöscht werden.')
+      const eventId = res[0].event_id
+      if (!eventId) return
+      const rest = check(
+        await supabase.from('field_bookings').select('id').eq('event_id', eventId).limit(1),
+      )
+      if (rest?.length) return
+      const gone = check(await supabase.from('events').delete().eq('id', eventId).select('id'))
+      if (!gone?.length)
+        throw new Error('Buchung gelöscht, der Termin im Kalender aber nicht. Bitte dort löschen.')
     },
-    onSettled: invalidate,
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['field-bookings'] })
+      void qc.invalidateQueries({ queryKey: ['events'] })
+      void qc.invalidateQueries({ queryKey: ['event'] })
+      void qc.invalidateQueries({ queryKey: ['today-events'] })
+      void qc.invalidateQueries({ queryKey: ['matrix'] })
+      void qc.invalidateQueries({ queryKey: ['team-stats'] })
+    },
   })
 }
 

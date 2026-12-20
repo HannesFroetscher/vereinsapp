@@ -267,7 +267,16 @@ export function FieldsPage() {
                       variant="danger"
                       disabled={del.isPending}
                       onClick={() => {
-                        if (window.confirm('Buchung wirklich löschen?'))
+                        const shared =
+                          !!b.event_id &&
+                          (bookings.data ?? []).some(
+                            (o) => o.id !== b.id && o.event_id === b.event_id,
+                          )
+                        const msg =
+                          b.event_id && !shared
+                            ? 'Buchung und den verknüpften Termin im Kalender (mit erfassten Präsenzen) wirklich löschen?'
+                            : 'Buchung wirklich löschen?'
+                        if (window.confirm(msg))
                           del.mutate(b.id, { onSuccess: () => setDialog(null) })
                       }}
                     >
