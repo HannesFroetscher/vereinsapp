@@ -4,6 +4,11 @@ import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
 
 const sections = [
+  {
+    to: '/planung',
+    title: 'Wochenplanung',
+    text: 'Bespielbare Plätze, Spiele mit Kabinen, Trainings fair auf die Plätze verteilen',
+  },
   { to: '/admin/trainer', title: 'Trainer', text: 'Einladen, Mannschaften zuordnen, Rollen' },
   { to: '/admin/mannschaften', title: 'Mannschaften', text: 'Mannschaften der aktuellen Saison' },
   { to: '/admin/saisonen', title: 'Saisonen', text: 'Saisonen anlegen, aktuelle Saison festlegen' },

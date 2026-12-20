@@ -230,6 +230,7 @@ export function FieldsPage() {
                 <p className="text-sm text-slate-600">
                   {KIND_LABEL[b.kind]}
                   {b.cabin ? ` · Kabine ${b.cabin}` : ''}
+                  {b.cabin_guest ? ` · Gäste ${b.cabin_guest}` : ''}
                   {b.note ? ` · ${b.note}` : ''}
                 </p>
                 <ErrorText>{bookingError(del.error?.message)}</ErrorText>

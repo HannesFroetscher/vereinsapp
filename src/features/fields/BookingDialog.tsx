@@ -88,6 +88,7 @@ export function BookingDialog({
     existing ? toMin(existing.end_time) : Math.min(initialStart + DEFAULT_TRAINING_MINUTES, limit),
   )
   const [cabin, setCabin] = useState(existing?.cabin ?? '')
+  const [cabinGuest, setCabinGuest] = useState(existing?.cabin_guest ?? '')
   const [withBuffer, setWithBuffer] = useState(existing?.with_buffer ?? true)
   const [note, setNote] = useState(existing?.note ?? '')
   const [eventId, setEventId] = useState(existing?.event_id ?? '')
@@ -139,6 +140,7 @@ export function BookingDialog({
       team_id: teamId || null,
       kind,
       cabin: cabin.trim() || null,
+      cabin_guest: kind === 'spiel' && isAdmin ? cabinGuest.trim() || null : null,
       with_buffer: withBuffer,
       note: note.trim() || null,
       event_id: eventId || null,
@@ -254,6 +256,16 @@ export function BookingDialog({
               onChange={(e) => setCabin(e.target.value)}
             />
           </Field>
+          {isAdmin && kind === 'spiel' && (
+            <Field label="Kabine Gäste">
+              <input
+                className={inputClass}
+                value={cabinGuest}
+                maxLength={10}
+                onChange={(e) => setCabinGuest(e.target.value)}
+              />
+            </Field>
+          )}
           {isAdmin && (
             <label className="mt-6 flex min-h-11 items-center gap-2 text-sm">
               <input

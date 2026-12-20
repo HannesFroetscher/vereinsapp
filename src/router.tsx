@@ -6,6 +6,7 @@ import { AttendancePage } from './features/attendance/AttendancePage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { EventListPage } from './features/attendance/EventListPage'
 import { FieldsPage } from './features/fields/FieldsPage'
+import { PlanningPage } from './features/planning/PlanningPage'
 import { ReportsPage } from './features/reports/ReportsPage'
 import { TeamStatsPage } from './features/attendance/TeamStatsPage'
 import { SeasonsAdmin } from './features/admin/SeasonsAdmin'
@@ -56,6 +57,7 @@ export const routes: RouteObject[] = [
               { path: 'admin/saisonen', element: <SeasonsAdmin /> },
               { path: 'admin/import', element: <ImportPage /> },
               { path: 'admin/vereinsliste', element: <RosterImportPage /> },
+              { path: 'planung', element: <PlanningPage /> },
             ],
           },
           { path: '*', element: <ComingSoonPage title="Seite nicht gefunden" /> },

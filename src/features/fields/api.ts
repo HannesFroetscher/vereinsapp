@@ -29,13 +29,18 @@ export function useVenues() {
     queryFn: async () => {
       const venues = check(await supabase.from('venues').select('*').order('sort_order')) ?? []
       const fields = check(await supabase.from('fields').select('*').order('sort_order')) ?? []
-      return venues.map((v) => ({ ...v, fields: fields.filter((f) => f.venue_id === v.id) }))
+      return venues.map((v) => ({
+        ...v,
+        fields: fields
+          .filter((f) => f.venue_id === v.id)
+          .map((f) => ({ ...f, surface: f.surface as 'naturrasen' | 'kunstrasen' })),
+      }))
     },
   })
 }
 
 const BOOKING_COLS =
-  'id, field_id, date, start_time, end_time, team_id, kind, cabin, with_buffer, note, event_id, teams(name, color, field_need)'
+  'id, field_id, date, start_time, end_time, team_id, kind, cabin, cabin_guest, with_buffer, note, event_id, teams(name, color, field_need)'
 
 /** Buchungen von `from` bis einschließlich `to` (YYYY-MM-DD). */
 export function useBookings(from: string, to: string) {

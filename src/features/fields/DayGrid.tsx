@@ -142,7 +142,7 @@ export function DayGrid({
                           key={b.id}
                           type="button"
                           onClick={() => onBookingClick?.(b)}
-                          aria-label={`${label || 'Belegt'} ${fromMin(toMin(b.start_time))}–${fromMin(toMin(b.end_time))}${b.cabin ? `, Kabine ${b.cabin}` : ''}${lanes > 1 ? ', geteilt' : ''}`}
+                          aria-label={`${label || 'Belegt'} ${fromMin(toMin(b.start_time))}–${fromMin(toMin(b.end_time))}${b.cabin ? `, Kabine ${b.cabin}` : ''}${b.cabin_guest ? `, Gäste ${b.cabin_guest}` : ''}${lanes > 1 ? ', geteilt' : ''}`}
                           className={`absolute z-10 flex overflow-hidden rounded-sm text-left text-[11px] leading-tight shadow-sm ring-1 ring-black/10 ${
                             b.kind === 'spiel' ? 'ring-2 ring-slate-900' : ''
                           }`}
@@ -159,6 +159,7 @@ export function DayGrid({
                               style={{ width: `${((bufferEnd - from) / (to - from)) * 100}%` }}
                             >
                               {b.cabin}
+                              {b.cabin_guest ? `/${b.cabin_guest}` : ''}
                             </span>
                           )}
                           <span

@@ -1836,13 +1836,15 @@ Branch: `phase-3b-planung`
 
 ### AP-3b.3: Seite `/planung` (Admin) – Schritt 1 Plätze, Schritt 2 Spiele, Schritt 3 Trainings
 
-**Status:** ☐ offen · **Umfang:** L · **Modell:** sonnet · **Abhängigkeiten:** AP-3b.2
+**Status:** ☑ erledigt · **Umfang:** L · **Modell:** sonnet · **Abhängigkeiten:** AP-3b.2
 
 Wochenauswahl; Tab „Plätze“: Raster Platz × Tag mit Schaltern bespielbar/nicht; Tab „Spiele“:
 Liste + Formular (Mannschaft, Datum, Anstoß, Dauer, Heim/Auswärts, Gegner, Ort) → legt Termin
 (`events`, Typ Meisterschaft/Freundschaftsspiel) an, bei Heimspiel Buchung (ganzes Feld je
 `field_need`) mit Kabinen; Tab „Trainings“: feste Trainingszeiten pflegen, „Woche planen“ zeigt
 Vorschlag, „Übernehmen“ legt Buchungen an. Feld-Prioritäten unter Verwaltung › Plätze.
+
+**Übergabenotiz:** Seite `/planung` (nur Admin, Karte 'Wochenplanung' in Verwaltung): Wochenwahl (?woche=, ?tab=). Tab Plätze: Raster Platz×Tag bespielbar/nicht (+ganze Woche), Reihenfolge per ↑↓ (priority 10,20,…). Tab Spiele: Spiele aller Mannschaften der Woche; 'Spiel eintragen' legt Termin + bei Heimspiel Buchung(en) (ganz = beide Hälften in Mortin) mit vorgeschlagenen Kabinen an; 'Platz zuweisen' für vorhandene Heimspiele; Auswärts → Link /busse. Tab Trainings: feste Trainingszeiten (mehrere Tage auf einmal), 'Woche planen' (planWeek, Vorgeschichte 4 Wochen), Vorschlag editierbar, 'übernehmen' bucht einzeln und meldet Fehler. Gästekabine in Felder-Raster, Details und Buchungsdialog. Erste Mannschaft = Name enthält Erste/1. Mannschaft/Kampf.
 
 ### AP-3b.4: Busplanung
 
@@ -2415,7 +2417,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-3.doc | Doku Phase 3 | sonnet | ☑ | AP-3.rev | – | |
 | AP-3b.1 | Datenmodell Planung | opus | ☑ | Phase 3 | – | |
 | AP-3b.2 | Verteil- und Kabinenlogik | opus | ☑ | AP-3b.1 | AP-3b.4 | |
-| AP-3b.3 | Seite /planung | sonnet | ☐ | AP-3b.2 | – | |
+| AP-3b.3 | Seite /planung | sonnet | ☑ | AP-3b.2 | – | |
 | AP-3b.4 | Busplanung | sonnet | ☐ | AP-3b.1 | AP-3b.2 | |
 | AP-3b.5 | PDF-Import Spielpläne (später) | opus | ☐ | AP-3b.3 | – | |
 | AP-3b.rev | Review Phase 3b | opus | ☐ | AP-3b.1 – AP-3b.4 | – | |
@@ -2486,6 +2488,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-3.doc | Sichtprüfung | bestanden | Claude |
 | 2026-12-20 | AP-3b.1 | pgTAP 115 (009: 20 neu), Vitest 105, tsc, oxlint | bestanden | Claude |
 | 2026-12-20 | AP-3b.2 | Vitest 123 (18 neu), tsc, oxlint | bestanden | Claude |
+| 2026-12-20 | AP-3b.3 | Vitest 128, tsc, oxlint, Playwright plan.cjs (Plätze/Prio, 4 Spiele, 7 Trainings übernommen, 2. Planung 'schon gebucht', 390px), regress.cjs | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |
