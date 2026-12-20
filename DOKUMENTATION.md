@@ -53,6 +53,7 @@ Knöpfe nur zusätzlich aus.
 | `bus_trips` | Busfahrt zu einem Termin | `bus_id`, `event_id` (mehrere Busse je Termin, je Bus einmal), `depart_at`, `return_at`, `note` |
 | `field_bookings` | Feldeinteilung tagesgenau im 15-Minuten-Raster | `field_id`, `date`, `start_time`, `end_time` (Vielfache von 15 min), `team_id`, `kind` (`training`/`spiel`/`sperre`/`sonstiges`), `cabin`, `cabin_guest` (Gästekabine bei Heimspielen), `with_buffer` (graues Kästchen 15 min davor, belegt mit), `note`, `event_id`, `created_by` |
 | `field_open_weeks` | Vom Admin zur Buchung durch Trainer geöffnete Wochen | `week_start` (Montag), `opened_by`, `opened_at` |
+| `club_events` | Vereinstermine ohne Mannschaft (Sitzung, Fortbildung, Veranstaltung, Sonstiges) | `title`, `kind`, `starts_at`, `ends_at`, `location`, `note`, `important` (auf der Startseite unter „Demnächst“) |
 | `player_notes` | Notizen zu einer Person | `player_id`, `body` (1–2000 Zeichen), `created_by`, `created_at`, `updated_at` |
 
 **View `player_attendance_stats`** (`security_invoker`): je Person und Saison `events_total`
@@ -62,7 +63,7 @@ dieselben Werte im Browser (`matrixStats.ts`), weil sie zusätzlich nach Termina
 
 **Rechte (RLS):** Angemeldete lesen alle Tabellen. Schreiben: `seasons`, `teams`,
 `team_trainers` nur Admins; `players` nur Trainer der Mannschaft (`is_trainer_of(team_id)`) oder
-Admins; `venues`, `fields`, `field_open_weeks`, `field_unavailable`, `team_training_slots`, `buses`, `bus_trips` nur Admins; `field_bookings` anlegen Admin oder Trainer der Mannschaft, ändern nur Admin, löschen Admin bzw. Trainer nur Trainings der eigenen Mannschaft; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
+Admins; `venues`, `fields`, `field_open_weeks`, `field_unavailable`, `team_training_slots`, `buses`, `bus_trips`, `club_events` nur Admins; `field_bookings` anlegen Admin oder Trainer der Mannschaft, ändern nur Admin, löschen Admin bzw. Trainer nur Trainings der eigenen Mannschaft; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
 `protect_profile_role`). `events` und `attendance`: lesen alle Angemeldeten, schreiben Trainer der
 Mannschaft bzw. Admins. `player_notes` abweichend: lesen und anlegen nur Trainer der Mannschaft und
 Admins, ändern/löschen nur der Verfasser oder ein Admin. Nicht angemeldete (`anon`) sehen nichts.
@@ -172,6 +173,18 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Auswärtsspiele der Woche, „Bus zuordnen“ (Vorschlag Abfahrt 90 min vor Anstoß, Rückkehr 3 h
   danach; belegte Busse gesperrt), Bearbeiten/Entfernen, Wochenübersicht je Bus, Busse umbenennen
   und Sitzplätze. Termin-Ansicht eines Auswärtsspiels zeigt den Bus (`EventBusInfo`), der Kalender 🚌.
+
+- **Vereinstermine** (`src/features/club/`): Admins tragen im Kalender über „+ Vereinstermin“
+  Sitzungen, Fortbildungen usw. ein (`ClubEventDialog`, auch bearbeiten/löschen); alle sehen sie im
+  Kalender (gelb). Als „wichtig“ markierte erscheinen auf der Startseite unter „Demnächst“
+  (`UpcomingCard`: Termine der eigenen Mannschaften der nächsten 7 Tage und wichtige Vereinstermine
+  der nächsten 60 Tage, höchstens 8). Die Startseite hat Knöpfe zu Spielberichten und Kalender.
+- **Termine** (früher „Anwesenheit“, `/anwesenheit`): zeigt zuerst nur die eigenen Mannschaften,
+  „Alle Mannschaften ansehen“ (`?alle=1`) blendet die übrigen ein; ohne eigene Mannschaft alle.
+- **Import alter Anwesenheitslisten**: Spalte A Name, B Geburtsdatum, ab C je Einheit; Zeile 1
+  Datum (auch Text „05.09.2026“, „Di 08.09.26“), Zeile 2 Art (ausgeschrieben oder Kürzel,
+  `eventTypeOf`; Spalte A darf beschriftet sein), ab Zeile 3 Spieler mit 1/E/U, leer oder 0 =
+  abwesend (kein Eintrag). Die Import-Seite erklärt den Aufbau mit Beispiel.
 
 - **Spielberichte** (`src/features/reports/`): Bei Spielen (MS, FS, Turnier) tragen die Trainer
   der Mannschaft in der Termin-Ansicht Ergebnis und kurzen Bericht ein (`GameReportCard`, Spalten

@@ -86,3 +86,51 @@ describe('parseAttendanceSheet', () => {
     expect(x.warnings.length).toBeGreaterThan(0)
   })
 })
+
+describe('parseAttendanceSheet – einfacher Aufbau (Zeile 1 Datum, Zeile 2 Art, ab Zeile 3 Spieler)', () => {
+  const x = parseAttendanceSheet([
+    [
+      'Name',
+      'Geburtsdatum',
+      '05.09.2026',
+      'Di 08.09.26',
+      d('2026-09-12'),
+      '13.09.2026',
+      '20.09.2026',
+    ],
+    [
+      'Art',
+      null,
+      'Training',
+      'Hallentraining',
+      'Meisterschaftsspiel',
+      'Turnier',
+      'Freundschaftsspiel',
+    ],
+    ['Ahorn Lukas', '12.03.2015', 1, 'E', 'u', null, 0],
+    ['Birke Felix', null, null, 1, 1, 1, 'x'],
+  ])
+  it('liest Termine mit ausgeschriebener Art', () => {
+    expect(x.events).toEqual([
+      { date: '2026-09-05', type: 'training' },
+      { date: '2026-09-08', type: 'hallentraining' },
+      { date: '2026-09-12', type: 'meisterschaft' },
+      { date: '2026-09-13', type: 'turnier' },
+      { date: '2026-09-20', type: 'freundschaftsspiel' },
+    ])
+  })
+  it('die Art-Zeile ist kein Spieler, auch wenn in Spalte A etwas steht', () => {
+    expect(x.players.map((p) => p.lastName)).toEqual(['Ahorn', 'Birke'])
+    expect(x.players[0].birthDate).toBe('2015-03-12')
+  })
+  it('leer und 0 gelten als abwesend (kein Eintrag), andere Werte als Warnung', () => {
+    expect(x.marks.filter((m) => m.playerIndex === 0).map((m) => m.status)).toEqual([
+      'anwesend',
+      'entschuldigt',
+      'unentschuldigt',
+    ])
+    expect(x.marks.filter((m) => m.playerIndex === 1)).toHaveLength(3)
+    expect(x.warnings.join('\n')).toMatch(/„x“/)
+    expect(x.warnings.join('\n')).not.toMatch(/Terminart/)
+  })
+})

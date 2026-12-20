@@ -72,6 +72,58 @@ export function ImportPage() {
         übernehmen: Termine am selben Tag werden ergänzt, vorhandene Einträge bleiben unverändert.
         Trainer können einzelne Spieler weiterhin selbst anlegen.
       </p>
+      <details className="mb-4 rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200">
+        <summary className="cursor-pointer font-semibold text-primary">
+          So muss die Excel-Datei aufgebaut sein
+        </summary>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-700">
+          <li>Spalte A: Name (Nachname Vorname), Spalte B: Geburtsdatum</li>
+          <li>ab Spalte C: eine Spalte je Einheit</li>
+          <li>Zeile 1 (ab Spalte C): Datum der Einheit, z. B. 05.09.2026</li>
+          <li>
+            Zeile 2 (ab Spalte C): Art der Einheit – Training, Meisterschaft, Freundschaftsspiel,
+            Turnier oder Hallentraining (auch T, MS, FS, TN, HAT)
+          </li>
+          <li>
+            ab Zeile 3: je Spieler eine Zeile mit 1 = anwesend, E = entschuldigt, U =
+            unentschuldigt, leer = abwesend
+          </li>
+        </ul>
+        <div className="mt-2 overflow-x-auto">
+          <table className="text-xs">
+            <tbody className="[&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1">
+              <tr>
+                <td>Name</td>
+                <td>Geburtsdatum</td>
+                <td>05.09.2026</td>
+                <td>07.09.2026</td>
+                <td>12.09.2026</td>
+              </tr>
+              <tr>
+                <td></td>
+                <td></td>
+                <td>Training</td>
+                <td>Training</td>
+                <td>Meisterschaft</td>
+              </tr>
+              <tr>
+                <td>Muster Max</td>
+                <td>12.03.2015</td>
+                <td>1</td>
+                <td>E</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>Beispiel Anna</td>
+                <td>01.06.2015</td>
+                <td>1</td>
+                <td></td>
+                <td>U</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
       <Card className="mb-4 space-y-3">
         <Field label="Saison">
           <select

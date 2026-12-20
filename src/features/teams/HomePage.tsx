@@ -7,6 +7,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { TodayCard } from '../attendance/TodayCard'
 import { useAuth } from '../auth/useAuth'
 import { useActivePlayerCounts, useMyTeamIds, useTeams } from './api'
+import { UpcomingCard } from './UpcomingCard'
 
 export function HomePage() {
   const { state } = useAuth()
@@ -26,7 +27,22 @@ export function HomePage() {
           Dir ist noch keine Mannschaft zugeordnet. Wende dich an die Vereinsleitung.
         </EmptyState>
       )}
+      <div className="mb-5 flex flex-wrap gap-2">
+        <Link
+          to="/spielberichte"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 font-semibold text-white hover:bg-primary-dark"
+        >
+          ⚽ Spielberichte
+        </Link>
+        <Link
+          to="/kalender"
+          className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-primary ring-1 ring-slate-300 hover:bg-slate-50"
+        >
+          Kalender
+        </Link>
+      </div>
       <TodayCard teamIds={myTeams.map((t) => t.id)} />
+      {!mine.isLoading && <UpcomingCard teamIds={myTeams.map((t) => t.id)} />}
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
         Meine Mannschaften
       </h2>

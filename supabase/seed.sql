@@ -131,3 +131,10 @@ insert into public.team_training_slots (season_id, team_id, venue_id, weekday, s
   ('20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000099', '50000000-0000-0000-0000-000000000001', 1, '19:30', '21:00'),
   ('20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000099', '50000000-0000-0000-0000-000000000001', 3, '19:30', '21:00'),
   ('20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000099', '50000000-0000-0000-0000-000000000001', 5, '19:30', '21:00');
+
+-- ---------- Vereinstermine ----------
+insert into public.club_events (title, kind, starts_at, ends_at, location, important) values
+  ('Trainersitzung', 'sitzung', ((current_date + 3)::timestamp + time '19:30') at time zone 'Europe/Rome',
+   ((current_date + 3)::timestamp + time '21:00') at time zone 'Europe/Rome', 'Vereinsheim', true),
+  ('Erste-Hilfe-Kurs', 'fortbildung', ((current_date + 10)::timestamp + time '09:00') at time zone 'Europe/Rome',
+   null, 'Mortin', false);

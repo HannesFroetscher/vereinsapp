@@ -22,6 +22,21 @@ const TYPE_BY_SHORT: Record<string, EventType> = {
   HAT: 'hallentraining',
 }
 
+/** Terminart aus Kürzel (T, MS, FS, TN, HAT) oder ausgeschriebenem Wort; sonst null. */
+export function eventTypeOf(v: unknown): EventType | null {
+  const t = text(v)
+  const short = TYPE_BY_SHORT[t.toUpperCase()]
+  if (short) return short
+  const w = t.toLowerCase()
+  if (!w) return null
+  if (w.startsWith('halle')) return 'hallentraining'
+  if (w.startsWith('train')) return 'training'
+  if (w.startsWith('meister')) return 'meisterschaft'
+  if (w.startsWith('freund') || w.startsWith('test')) return 'freundschaftsspiel'
+  if (w.startsWith('turnier')) return 'turnier'
+  return null
+}
+
 /** Zeilen, die keine Personen sind (Legenden, Summen). */
 const SKIP_NAME =
   /^(name|anwesend|entschuldigt|unentschuldigt|abwesend|gesamt|summe|legende|prozent|anzahl|trainer|einheiten)\b/i
@@ -39,7 +54,11 @@ export function toIsoDate(v: unknown): string | null {
     return toIsoDate(d)
   }
   if (typeof v === 'string') {
-    const m = v.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/)
+    // „05.09.2026“, „5.9.26“, auch mit Wochentag davor („Di 08.09.26“)
+    const m = v
+      .trim()
+      .replace(/^[A-Za-zÄÖÜäöü]{2,3}\.?,?\s+/, '')
+      .match(/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/)
     if (m) {
       const year = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])
       const month = Number(m[2])
@@ -72,7 +91,8 @@ function splitName(raw: string): {
 
 function markOf(v: unknown): AttendanceStatus | null | 'invalid' {
   const t = text(v).toUpperCase()
-  if (t === '' || t === '-') return null
+  // leer, „-“ oder 0 = abwesend ohne Eintrag
+  if (t === '' || t === '-' || t === '0') return null
   if (t === '1') return 'anwesend'
   if (t === 'E') return 'entschuldigt'
   if (t === 'U') return 'unentschuldigt'
@@ -80,9 +100,9 @@ function markOf(v: unknown): AttendanceStatus | null | 'invalid' {
 }
 
 /**
- * Liest eine Anwesenheitsliste im Vereinsformat: Spalte A Name, Spalte B Geburtsdatum,
- * ab Spalte C eine Spalte je Termin (Datumszeile, darunter Kürzel T/MS/FS/TN/HAT),
- * Zellen 1/E/U. Fehler werden als Warnungen gesammelt, nie geworfen.
+ * Liest eine Anwesenheitsliste: Spalte A Name, Spalte B Geburtsdatum, ab Spalte C eine Spalte je
+ * Einheit (Datumszeile, darunter die Art: Training, Meisterschaft, Freundschaftsspiel, Turnier,
+ * Hallentraining oder Kürzel T/MS/FS/TN/HAT), Zellen 1/E/U, leer = abwesend. Fehler werden als Warnungen gesammelt, nie geworfen.
  */
 export function parseAttendanceSheet(rows: unknown[][]): ParsedSheet {
   const warnings: string[] = []
@@ -102,12 +122,14 @@ export function parseAttendanceSheet(rows: unknown[][]): ParsedSheet {
   if (events.length === 0) {
     warnings.push('Keine Termin-Spalten gefunden (Zeile mit Datum ab Spalte C fehlt).')
   } else {
-    // Zeile mit Kürzeln direkt unter der Datumszeile (Spalte A leer)
+    // Zeile mit der Terminart direkt unter der Datumszeile: Spalte A leer oder eine Terminart
+    // erkannt (z. B. „Art“ in Spalte A und „Training“, „Turnier“ … ab Spalte C)
     const typeRow = header + 1
-    const hasTypeRow = text(cell(typeRow, 0)) === ''
+    const hasTypeRow =
+      text(cell(typeRow, 0)) === '' || events.some((_e, i) => eventTypeOf(cell(typeRow, i + 2)))
     events.forEach((e, i) => {
-      const short = hasTypeRow ? text(cell(typeRow, i + 2)).toUpperCase() : ''
-      const type = TYPE_BY_SHORT[short]
+      const short = hasTypeRow ? text(cell(typeRow, i + 2)) : ''
+      const type = eventTypeOf(short)
       if (type) e.type = type
       else
         warnings.push(

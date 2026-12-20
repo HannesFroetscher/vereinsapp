@@ -248,7 +248,7 @@ export function useSetAttendance(eventId: string) {
 /** Heutige Termine der angegebenen Mannschaften (für die Startseite). */
 export function useTodayEvents(teamIds: string[], fromIso: string, toIso: string) {
   return useQuery({
-    queryKey: ['today-events', teamIds, fromIso],
+    queryKey: ['today-events', teamIds, fromIso, toIso],
     enabled: teamIds.length > 0,
     queryFn: async () =>
       check(

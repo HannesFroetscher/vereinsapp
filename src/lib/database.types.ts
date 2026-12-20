@@ -148,6 +148,46 @@ export type Database = {
         }
         Relationships: []
       }
+      club_events: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          important: boolean
+          kind: Database['public']['Enums']['club_event_kind']
+          location: string | null
+          note: string | null
+          starts_at: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          important?: boolean
+          kind?: Database['public']['Enums']['club_event_kind']
+          location?: string | null
+          note?: string | null
+          starts_at: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          important?: boolean
+          kind?: Database['public']['Enums']['club_event_kind']
+          location?: string | null
+          note?: string | null
+          starts_at?: string
+          title?: string
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           created_at: string
@@ -741,6 +781,7 @@ export type Database = {
       app_role: 'trainer' | 'admin'
       attendance_status: 'anwesend' | 'entschuldigt' | 'unentschuldigt'
       booking_kind: 'training' | 'spiel' | 'sperre' | 'sonstiges'
+      club_event_kind: 'sitzung' | 'fortbildung' | 'veranstaltung' | 'sonstiges'
       event_type: 'training' | 'meisterschaft' | 'freundschaftsspiel' | 'turnier' | 'hallentraining'
       squad_role: 'spieler' | 'co_trainer' | 'betreuer'
     }
@@ -860,6 +901,7 @@ export const Constants = {
       app_role: ['trainer', 'admin'],
       attendance_status: ['anwesend', 'entschuldigt', 'unentschuldigt'],
       booking_kind: ['training', 'spiel', 'sperre', 'sonstiges'],
+      club_event_kind: ['sitzung', 'fortbildung', 'veranstaltung', 'sonstiges'],
       event_type: ['training', 'meisterschaft', 'freundschaftsspiel', 'turnier', 'hallentraining'],
       squad_role: ['spieler', 'co_trainer', 'betreuer'],
     },

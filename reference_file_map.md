@@ -93,10 +93,12 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/migrations/20261220020000_fields_full_names.sql` | Plätze mit vollem Namen im Raster | – | `fields` |
 | `supabase/migrations/20261220030000_open_weeks.sql` | Freigabe ganzer Wochen (`field_open_weeks`) statt Zeitfenstern; `check_field_booking` neu; `field_windows` entfernt | `field_open_weeks` | `fields.sql` |
 | `supabase/migrations/20261220040000_planning.sql` | Phase 3b: Belag/Priorität der Plätze, nicht bespielbare Plätze, feste Trainingszeiten, Gästekabine, Busse und Busfahrten; `check_field_booking` neu | `field_unavailable`, `team_training_slots`, `buses`, `bus_trips`, `check_bus_trip`, `set_field_surface`, `fields.surface`, `fields.priority`, `field_bookings.cabin_guest` | `fields.sql`, `open_weeks.sql` |
+| `supabase/migrations/20261220050000_club_events.sql` | Vereinstermine für alle, nur Admin schreibt | `club_events`, `club_event_kind` | `is_admin` |
 | `supabase/tests/006_grants.test.sql` | pgTAP-Tests der Tabellenrechte | 3 Tests | – |
 | `supabase/tests/007_fields_rls.test.sql` | pgTAP: Rechte und Belegungsregeln der Feldeinteilung (20) | – | – |
 | `supabase/tests/008_game_reports.test.sql` | pgTAP: Spielergebnis/-bericht und Zusammenfassungen (7) | – | – |
 | `supabase/tests/009_planning.test.sql` | pgTAP: Planung – Belag/Priorität, gesperrte Plätze, Trainingszeiten, Gästekabine, Busse (23) | – | – |
+| `supabase/tests/010_club_events.test.sql` | pgTAP: Vereinstermine (7) | – | – |
 | `.github/workflows/first-admin.yml` | Manuell: Person einladen und zum Admin machen (erster Admin) | Eingaben `email`, `full_name` | Secret `SUPABASE_ACCESS_TOKEN` |
 | `src/config/club.ts` | Vereinsname, Kurzname, App-Titel, Logo-Pfad | `club` | – |
 
@@ -150,6 +152,9 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/buses/BusesPage.tsx` | `/busse` – Auswärtsspiele, Busse zuordnen, Wochenübersicht, Busse verwalten | `BusesPage` | `TripDialog`, `api` |
 | `src/features/buses/TripDialog.tsx` | Bus zuordnen / Fahrt bearbeiten | `TripDialog` | `api`, `trips` |
 | `src/features/buses/EventBusInfo.tsx` | Bereich „Bus“ in der Termin-Ansicht | `EventBusInfo` | `api` |
+| `src/features/club/api.ts` | Daten-Hooks Vereinstermine | `useClubEvents`, `useSaveClubEvent`, `useDeleteClubEvent`, `clubKindLabel`, `ClubEvent` | Supabase |
+| `src/features/club/ClubEventDialog.tsx` | Vereinstermin anlegen/bearbeiten/löschen (Admin) | `ClubEventDialog` | `api` |
+| `src/features/teams/UpcomingCard.tsx` | Startseite „Demnächst“ | `UpcomingCard`, `TEAM_DAYS`, `CLUB_DAYS` | `attendance/api`, `club/api` |
 | `src/features/import/parseAttendanceSheet.ts` (+ Test) | Excel-Anwesenheitsliste lesen (Spieler, Termine, 1/E/U, Warnungen) | `parseAttendanceSheet`, `toIsoDate`, `ParsedSheet` | `attendance/eventLabels` |
 | `src/features/import/planImport.ts` (+ Test) | Neue vs. vorhandene Spieler bestimmen | `planImport`, `nameKey` | – |
 | `src/features/import/matchEvents.ts` (+ Test) | Excel-Spalten vorhandenen Terminen am selben Tag zuordnen | `matchEvents` | `zonedTime` |

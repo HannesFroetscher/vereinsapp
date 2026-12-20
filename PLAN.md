@@ -2509,6 +2509,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-20 | AP-3b.4 | Vitest 132 (4 neu), tsc, oxlint, Playwright bus.cjs/busev.cjs (Admin 2 Busse, Konflikt-Anzeige, Umbenennen; Trainer nur lesen 390px; Termin + Kalender) | bestanden | Claude |
 | 2026-12-20 | AP-3b.rev | pgTAP 118, Vitest 134, tsc, oxlint, Playwright plan/bus/chk/regress | bestanden | Claude |
 | 2026-12-20 | AP-3b.doc | Sichtprüfung | bestanden | Claude |
+| 2026-12-20 | Änderungen: Vereinstermine (club_events, Kalender, Demnächst), Spielberichte-Knopf, „Termine“ mit eigenen Mannschaften zuerst, Import im einfachen Excel-Aufbau | pgTAP 125, Vitest 137, tsc, oxlint, Playwright aend.cjs, regress.cjs | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

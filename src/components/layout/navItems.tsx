@@ -26,7 +26,7 @@ export const navItems: NavItem[] = [
   { to: '/', label: 'Start', icon: svg(<path d="M3 11l9-8 9 8M5 10v10h14V10" />) },
   {
     to: '/anwesenheit',
-    label: 'Anwesenheit',
+    label: 'Termine',
     icon: svg(
       <>
         <path d="M9 11l3 3 8-8" />

@@ -14,6 +14,8 @@ import { useAuth } from '../auth/useAuth'
 import { canEditTeam } from '../teams/canEditTeam'
 import { useMyTeamIds, useTeams } from '../teams/api'
 import { useBusTrips } from '../buses/api'
+import { clubKindLabel, useClubEvents, type ClubEvent } from '../club/api'
+import { ClubEventDialog } from '../club/ClubEventDialog'
 import { useCalendarEvents } from './api'
 import { monthGrid, monthTitle, shiftMonth } from './monthGrid'
 
@@ -29,6 +31,7 @@ export function CalendarPage() {
   const myIds = useMyTeamIds().data
   const { isAdmin } = useAuth()
   const [editing, setEditing] = useState<EventRow | null>(null)
+  const [clubDialog, setClubDialog] = useState<{ event?: ClubEvent } | null>(null)
 
   const teamIds = useMemo(() => {
     if (filter === 'all') return teams.map((t) => t.id)
@@ -43,6 +46,12 @@ export function CalendarPage() {
   // Abfahrt kann am Vortag liegen
   const trips = useBusTrips(toUtcIso(addDays(weeks[0][0], -1), '00:00'), toIso)
   const withBus = new Set((trips.data ?? []).map((t) => t.event_id))
+  const club = useClubEvents(fromIso, toIso)
+  const clubByDay = new Map<string, ClubEvent[]>()
+  for (const c of club.data ?? []) {
+    const d = toZoned(c.starts_at).date
+    clubByDay.set(d, [...(clubByDay.get(d) ?? []), c])
+  }
 
   const byDay = useMemo(() => {
     const map = new Map<string, NonNullable<typeof events.data>>()
@@ -54,11 +63,21 @@ export function CalendarPage() {
   }, [events.data])
 
   const dayEvents = byDay.get(selected) ?? []
+  const dayClub = clubByDay.get(selected) ?? []
   const multiTeam = teamIds.length > 1
 
   return (
     <Page>
-      <PageHeader title="Kalender" />
+      <PageHeader
+        title="Kalender"
+        actions={
+          isAdmin ? (
+            <Button variant="secondary" onClick={() => setClubDialog({})}>
+              + Vereinstermin
+            </Button>
+          ) : undefined
+        }
+      />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="cal-filter">
           Mannschaften
@@ -125,6 +144,8 @@ export function CalendarPage() {
             <div key={week[0]} role="row" className="grid grid-cols-7">
               {week.map((d) => {
                 const list = byDay.get(d) ?? []
+                const clubList = clubByDay.get(d) ?? []
+                const count = list.length + clubList.length
                 const inMonth = d.startsWith(month)
                 const isSel = d === selected
                 return (
@@ -133,7 +154,7 @@ export function CalendarPage() {
                     type="button"
                     role="gridcell"
                     aria-selected={isSel}
-                    aria-label={`${formatDate(toUtcIso(d, '12:00'))}, ${list.length} ${list.length === 1 ? 'Termin' : 'Termine'}`}
+                    aria-label={`${formatDate(toUtcIso(d, '12:00'))}, ${count} ${count === 1 ? 'Termin' : 'Termine'}`}
                     onClick={() => setSelected(d)}
                     className={`flex min-h-14 flex-col items-stretch gap-0.5 border-b border-l border-slate-100 p-1 text-left md:min-h-24 ${
                       inMonth ? '' : 'bg-slate-50 text-slate-400'
@@ -150,6 +171,9 @@ export function CalendarPage() {
                     </span>
                     {/* Handy: Punkte; PC: kurze Einträge */}
                     <span className="flex flex-wrap justify-center gap-0.5 md:hidden">
+                      {clubList.slice(0, 2).map((c) => (
+                        <span key={c.id} className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                      ))}
                       {list.slice(0, 4).map((e) => (
                         <span
                           key={e.id}
@@ -158,6 +182,15 @@ export function CalendarPage() {
                       ))}
                     </span>
                     <span className="hidden flex-col gap-0.5 md:flex">
+                      {clubList.slice(0, 2).map((c) => (
+                        <span
+                          key={c.id}
+                          className="truncate rounded bg-amber-100 px-1 text-[11px] text-amber-900"
+                        >
+                          {c.important ? '★ ' : ''}
+                          {toZoned(c.starts_at).time} {c.title}
+                        </span>
+                      ))}
                       {list.slice(0, 3).map((e) => (
                         <span
                           key={e.id}
@@ -186,9 +219,47 @@ export function CalendarPage() {
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
           {formatDate(toUtcIso(selected, '12:00'))}
         </h2>
-        {dayEvents.length === 0 ? (
+        {dayClub.length > 0 && (
+          <ul className="mb-2 space-y-2">
+            {dayClub.map((c) => (
+              <li key={c.id}>
+                <Card className="flex items-center gap-2 border-l-4 border-amber-400 p-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">
+                      {toZoned(c.starts_at).time}
+                      {c.ends_at ? `–${toZoned(c.ends_at).time}` : ''} · {c.title}
+                      {c.important && (
+                        <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs font-semibold text-amber-900">
+                          wichtig
+                        </span>
+                      )}
+                    </span>
+                    <span className="block truncate text-sm text-slate-500">
+                      {['Verein', clubKindLabel[c.kind], c.location].filter(Boolean).join(' · ')}
+                    </span>
+                    {c.note && <span className="block text-sm text-slate-600">{c.note}</span>}
+                  </span>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      aria-label={`${c.title} bearbeiten oder löschen`}
+                      onClick={() => setClubDialog({ event: c })}
+                      className="flex h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary hover:bg-primary/10"
+                    >
+                      <span aria-hidden="true" className="text-xl">
+                        ✎
+                      </span>
+                      <span className="hidden sm:inline">Bearbeiten</span>
+                    </button>
+                  )}
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
+        {dayEvents.length === 0 && dayClub.length === 0 ? (
           <p className="text-sm text-slate-600">Keine Termine an diesem Tag.</p>
-        ) : (
+        ) : dayEvents.length === 0 ? null : (
           <ul className="space-y-2">
             {dayEvents.map((e) => (
               <li key={e.id}>
@@ -235,6 +306,13 @@ export function CalendarPage() {
         )}
       </section>
       {editing && <EventEditDialog event={editing} onClose={() => setEditing(null)} />}
+      {clubDialog && (
+        <ClubEventDialog
+          date={selected}
+          event={clubDialog.event}
+          onClose={() => setClubDialog(null)}
+        />
+      )}
     </Page>
   )
 }
