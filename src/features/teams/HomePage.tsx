@@ -27,14 +27,6 @@ export function HomePage() {
           Dir ist noch keine Mannschaft zugeordnet. Wende dich an die Vereinsleitung.
         </EmptyState>
       )}
-      <div className="mb-5 flex flex-wrap gap-2">
-        <Link
-          to="/spielberichte"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 font-semibold text-white hover:bg-primary-dark"
-        >
-          ⚽ Spielberichte aller Mannschaften
-        </Link>
-      </div>
       <TodayCard teamIds={myTeams.map((t) => t.id)} />
       {!mine.isLoading && <UpcomingCard teamIds={myTeams.map((t) => t.id)} />}
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
@@ -60,11 +52,20 @@ export function HomePage() {
           </li>
         ))}
       </ul>
-      <p className="mt-6">
-        <Link to="/mannschaften" className="text-primary underline">
-          Alle Mannschaften ansehen
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+        <Link
+          to="/mannschaften"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-semibold text-white hover:bg-primary-dark"
+        >
+          👥 Alle Mannschaftskader
         </Link>
-      </p>
+        <Link
+          to="/spielberichte"
+          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-semibold text-white hover:bg-primary-dark"
+        >
+          ⚽ Spielberichte aller Mannschaften
+        </Link>
+      </div>
     </Page>
   )
 }
