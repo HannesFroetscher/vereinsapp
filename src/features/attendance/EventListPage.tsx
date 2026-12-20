@@ -14,6 +14,7 @@ import { EventBadge } from './EventBadge'
 import { EventEditDialog } from './EventEditDialog'
 import { EventForm } from './EventForm'
 import { isGame } from './eventLabels'
+import { useSaveTrip } from '../buses/api'
 import { SeriesForm } from './SeriesForm'
 
 function timeRange(e: EventRow) {
@@ -39,6 +40,7 @@ export function EventListPage() {
   const season = useSeason(team.data?.season_id)
   const canEdit = useCanEditTeam(teamId)
   const create = useCreateEvents()
+  const saveTrip = useSaveTrip()
   const [tab, setTab] = useState<'upcoming' | 'past'>('upcoming')
   const [dialog, setDialog] = useState<'single' | 'series' | EventRow | null>(null)
   const [now] = useState(() => Date.now())
@@ -71,6 +73,12 @@ export function EventListPage() {
         ← Alle Mannschaften
       </Link>
       <PageHeader title={`${team.data.name} – Termine`} />
+      {saveTrip.error && (
+        <p role="alert" className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+          Der Termin wurde gespeichert, der Bus aber nicht gebucht: {saveTrip.error.message}. Du
+          kannst ihn in der Termin-Ansicht erneut buchen.
+        </p>
+      )}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {canEdit && (
           <>
@@ -175,9 +183,21 @@ export function EventListPage() {
             busy={create.isPending}
             error={create.error?.message}
             onCancel={() => setDialog(null)}
+            allowBus
             onSave={(r) =>
               create.mutate([{ ...r.values, team_id: team.data!.id }], {
-                onSuccess: () => setDialog(null),
+                onSuccess: (ids) => {
+                  setDialog(null)
+                  if (r.bus && ids[0]) {
+                    saveTrip.mutate({
+                      bus_id: r.bus.busId,
+                      event_id: ids[0],
+                      depart_at: r.bus.departAt,
+                      return_at: r.bus.returnAt,
+                      note: r.bus.note,
+                    })
+                  }
+                },
               })
             }
           />

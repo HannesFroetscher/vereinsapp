@@ -32,13 +32,7 @@ export function HomePage() {
           to="/spielberichte"
           className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 font-semibold text-white hover:bg-primary-dark"
         >
-          ⚽ Spielberichte
-        </Link>
-        <Link
-          to="/kalender"
-          className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-primary ring-1 ring-slate-300 hover:bg-slate-50"
-        >
-          Kalender
+          ⚽ Spielberichte aller Mannschaften
         </Link>
       </div>
       <TodayCard teamIds={myTeams.map((t) => t.id)} />

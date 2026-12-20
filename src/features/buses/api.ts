@@ -62,7 +62,10 @@ export function useEventBusTrips(eventId: string | undefined) {
   })
 }
 
-/** Auswärtsspiele aller Mannschaften von `from` bis einschließlich `to` (YYYY-MM-DD). */
+/**
+ * Termine aller Mannschaften mit möglicher Busfahrt von `from` bis einschließlich `to`:
+ * Auswärtsspiele, Mannschaftstage und sonstige Termine.
+ */
 export function useAwayGames(from: string, to: string) {
   return useQuery({
     queryKey: ['away-games', from, to],
@@ -70,9 +73,10 @@ export function useAwayGames(from: string, to: string) {
       check(
         await supabase
           .from('events')
-          .select('id, team_id, type, starts_at, ends_at, opponent, location, teams(name)')
-          .eq('is_home', false)
-          .in('type', ['meisterschaft', 'freundschaftsspiel', 'turnier'])
+          .select('id, team_id, type, starts_at, ends_at, is_home, opponent, location, teams(name)')
+          .or(
+            'and(is_home.eq.false,type.in.(meisterschaft,freundschaftsspiel,turnier)),type.in.(mannschaftstag,sonstiges)',
+          )
           .gte('starts_at', toUtcIso(from, '00:00'))
           .lte('starts_at', toUtcIso(to, '23:59'))
           .order('starts_at'),

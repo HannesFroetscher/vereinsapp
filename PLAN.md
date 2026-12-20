@@ -2510,6 +2510,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-20 | AP-3b.rev | pgTAP 118, Vitest 134, tsc, oxlint, Playwright plan/bus/chk/regress | bestanden | Claude |
 | 2026-12-20 | AP-3b.doc | Sichtprüfung | bestanden | Claude |
 | 2026-12-20 | Änderungen: Vereinstermine (club_events, Kalender, Demnächst), Spielberichte-Knopf, „Termine“ mit eigenen Mannschaften zuerst, Import im einfachen Excel-Aufbau | pgTAP 125, Vitest 137, tsc, oxlint, Playwright aend.cjs, regress.cjs | bestanden | Claude |
+| 2026-12-20 | Änderungen: Kalender-Knopf entfernt, „Spielberichte aller Mannschaften“, Terminarten Mannschaftstag/Sonstiges, Busbuchung beim Termin (auch Trainer) | pgTAP 130, Vitest 138, tsc, oxlint, Playwright tbus/tbus2, regress.cjs | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

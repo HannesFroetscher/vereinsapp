@@ -7,7 +7,7 @@ import { ErrorText } from '../../components/ui/form'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
 import { addDays, toUtcIso, toZoned, todayZoned, weekdayOf } from '../../lib/zonedTime'
-import { eventLabel } from '../attendance/eventLabels'
+import { eventLabel, isGame } from '../attendance/eventLabels'
 import { useAuth } from '../auth/useAuth'
 import { dayParam, fmtDay } from '../planning/games'
 import {
@@ -82,8 +82,12 @@ export function BusesPage() {
       ) : (
         <div className="space-y-6">
           <section>
-            <h2 className="mb-2 font-semibold">Auswärtsspiele</h2>
-            {!games.data?.length && <EmptyState>Keine Auswärtsspiele in dieser Woche.</EmptyState>}
+            <h2 className="mb-2 font-semibold">
+              Auswärtsspiele, Mannschaftstage und sonstige Termine
+            </h2>
+            {!games.data?.length && (
+              <EmptyState>Keine Auswärtsspiele oder Mannschaftstage in dieser Woche.</EmptyState>
+            )}
             <ul className="space-y-2">
               {(games.data ?? []).map((g) => {
                 const z = toZoned(g.starts_at)
@@ -98,7 +102,8 @@ export function BusesPage() {
                             {g.opponent ? ` bei ${g.opponent}` : ''}
                           </p>
                           <p className="text-sm text-slate-600">
-                            {fmtDay(z.date)}, Anstoß {z.time} · {eventLabel[g.type]}
+                            {fmtDay(z.date)}, {isGame(g.type) ? 'Anstoß ' : ''}
+                            {z.time} · {eventLabel[g.type]}
                             {g.location ? ` · ${g.location}` : ''}
                           </p>
                         </div>

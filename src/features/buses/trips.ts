@@ -30,3 +30,18 @@ export function busBusy(
       new Date(t.return_at).getTime() > a,
   )
 }
+
+export interface BusChoice {
+  busId: string
+  depart: string
+  back: string
+  returnNextDay: boolean
+  note: string
+}
+
+/** Prüft die Eingaben einer Busbuchung im Terminformular; leerer Text = in Ordnung. */
+export function busChoiceError(b: BusChoice) {
+  if (!b.busId) return 'Bitte einen Bus wählen.'
+  if (!b.returnNextDay && b.back <= b.depart) return 'Die Rückkehr muss nach der Abfahrt liegen.'
+  return ''
+}

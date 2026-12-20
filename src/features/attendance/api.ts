@@ -93,9 +93,8 @@ function useInvalidateEvents() {
 export function useCreateEvents() {
   const invalidate = useInvalidateEvents()
   return useMutation({
-    mutationFn: async (rows: EventInsert[]) => {
-      check(await supabase.from('events').insert(rows))
-    },
+    mutationFn: async (rows: EventInsert[]) =>
+      (check(await supabase.from('events').insert(rows).select('id')) ?? []).map((r) => r.id),
     onSuccess: invalidate,
   })
 }

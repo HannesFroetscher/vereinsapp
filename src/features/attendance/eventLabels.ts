@@ -9,6 +9,8 @@ export const EVENT_TYPES: EventType[] = [
   'freundschaftsspiel',
   'turnier',
   'hallentraining',
+  'mannschaftstag',
+  'sonstiges',
 ]
 
 export const eventLabel: Record<EventType, string> = {
@@ -17,6 +19,8 @@ export const eventLabel: Record<EventType, string> = {
   freundschaftsspiel: 'Freundschaftsspiel',
   turnier: 'Turnier',
   hallentraining: 'Hallentraining',
+  mannschaftstag: 'Mannschaftstag',
+  sonstiges: 'Sonstiges',
 }
 
 /** Kürzel wie in den bisherigen Excel-Listen. */
@@ -26,6 +30,8 @@ export const eventShort: Record<EventType, string> = {
   freundschaftsspiel: 'FS',
   turnier: 'TN',
   hallentraining: 'HAT',
+  mannschaftstag: 'MT',
+  sonstiges: 'S',
 }
 
 export const eventColor: Record<EventType, string> = {
@@ -34,6 +40,14 @@ export const eventColor: Record<EventType, string> = {
   freundschaftsspiel: 'bg-sky-100 text-sky-800',
   turnier: 'bg-amber-100 text-amber-800',
   hallentraining: 'bg-teal-100 text-teal-800',
+  mannschaftstag: 'bg-rose-100 text-rose-800',
+  sonstiges: 'bg-slate-200 text-slate-700',
+}
+
+/** Termine, für die ein Bus gebucht werden kann (Auswärtsspiele prüft `busPossible`). */
+export function busPossible(t: EventType, isHome: boolean | null): boolean {
+  if (t === 'mannschaftstag' || t === 'sonstiges') return true
+  return isGame(t) && isHome === false
 }
 
 /** Spielarten haben Gegner und Heim/Auswärts. */

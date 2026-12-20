@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { busBusy, defaultTripTimes } from './trips'
+import { busBusy, busChoiceError, defaultTripTimes } from './trips'
 
 describe('defaultTripTimes', () => {
   it('Abfahrt 90 min vor Anstoß, Rückkehr 3 h danach', () => {
@@ -30,5 +30,15 @@ describe('busBusy', () => {
     expect(
       busBusy('b1', '2030-10-12T11:00:00Z', '2030-10-12T12:00:00Z', trips, 't1'),
     ).toBeUndefined()
+  })
+})
+
+describe('busChoiceError', () => {
+  const b = { busId: 'b1', depart: '08:00', back: '13:00', returnNextDay: false, note: '' }
+  it('verlangt Bus und Rückkehr nach Abfahrt', () => {
+    expect(busChoiceError(b)).toBe('')
+    expect(busChoiceError({ ...b, busId: '' })).toMatch(/Bus wählen/)
+    expect(busChoiceError({ ...b, back: '07:00' })).toMatch(/Rückkehr/)
+    expect(busChoiceError({ ...b, back: '07:00', returnNextDay: true })).toBe('')
   })
 })

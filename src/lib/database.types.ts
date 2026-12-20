@@ -782,7 +782,14 @@ export type Database = {
       attendance_status: 'anwesend' | 'entschuldigt' | 'unentschuldigt'
       booking_kind: 'training' | 'spiel' | 'sperre' | 'sonstiges'
       club_event_kind: 'sitzung' | 'fortbildung' | 'veranstaltung' | 'sonstiges'
-      event_type: 'training' | 'meisterschaft' | 'freundschaftsspiel' | 'turnier' | 'hallentraining'
+      event_type:
+        | 'training'
+        | 'meisterschaft'
+        | 'freundschaftsspiel'
+        | 'turnier'
+        | 'hallentraining'
+        | 'mannschaftstag'
+        | 'sonstiges'
       squad_role: 'spieler' | 'co_trainer' | 'betreuer'
     }
     CompositeTypes: {
@@ -902,7 +909,15 @@ export const Constants = {
       attendance_status: ['anwesend', 'entschuldigt', 'unentschuldigt'],
       booking_kind: ['training', 'spiel', 'sperre', 'sonstiges'],
       club_event_kind: ['sitzung', 'fortbildung', 'veranstaltung', 'sonstiges'],
-      event_type: ['training', 'meisterschaft', 'freundschaftsspiel', 'turnier', 'hallentraining'],
+      event_type: [
+        'training',
+        'meisterschaft',
+        'freundschaftsspiel',
+        'turnier',
+        'hallentraining',
+        'mannschaftstag',
+        'sonstiges',
+      ],
       squad_role: ['spieler', 'co_trainer', 'betreuer'],
     },
   },

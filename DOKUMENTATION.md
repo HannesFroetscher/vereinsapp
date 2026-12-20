@@ -43,7 +43,7 @@ Knöpfe nur zusätzlich aus.
 | `profiles` | Ein Profil je Auth-Nutzer (per Trigger angelegt) | `id` = `auth.users.id`, `full_name`, `role` (`trainer` / `admin`) |
 | `team_trainers` | Zuordnung Trainer ↔ Mannschaft (n:m) | `team_id`, `profile_id` |
 | `players` | Kader einer Mannschaft | `first_name`, `last_name`, `birth_date`, `captain_role` (`C`/`VC`, je Mannschaft max. eins, nur bei Spielern), `is_active`, `squad_role` (`spieler` / `co_trainer` / `betreuer`) |
-| `events` | Termine einer Mannschaft | `type` (`training`, `meisterschaft`, `freundschaftsspiel`, `turnier`, `hallentraining`), `starts_at`, `ends_at`, `location`, `opponent`, `is_home`, `note`, `series_id` (gleich für alle Termine einer Trainingsserie), `created_by` |
+| `events` | Termine einer Mannschaft | `type` (`training`, `meisterschaft`, `freundschaftsspiel`, `turnier`, `hallentraining`, `mannschaftstag`, `sonstiges`), `starts_at`, `ends_at`, `location`, `opponent`, `is_home`, `note`, `series_id` (gleich für alle Termine einer Trainingsserie), `created_by` |
 | `attendance` | Anwesenheit je Termin und Person | Schlüssel `(event_id, player_id)`, `status` (`anwesend` / `entschuldigt` / `unentschuldigt`), `updated_by`, `updated_at` |
 | `venues` | Anlagen (Mortin, Moos) | `name`, `sort_order` |
 | `fields` | Buchbare Plätze | `venue_id`, `name`, `short_name`, `full_field_key` (gleicher Schlüssel = zwei Hälften eines ganzen Feldes; `null` = ganzes Feld), `surface` (`naturrasen`/`kunstrasen`, aus dem Namen vorbelegt), `priority` (kleiner = zuerst) |
@@ -63,7 +63,7 @@ dieselben Werte im Browser (`matrixStats.ts`), weil sie zusätzlich nach Termina
 
 **Rechte (RLS):** Angemeldete lesen alle Tabellen. Schreiben: `seasons`, `teams`,
 `team_trainers` nur Admins; `players` nur Trainer der Mannschaft (`is_trainer_of(team_id)`) oder
-Admins; `venues`, `fields`, `field_open_weeks`, `field_unavailable`, `team_training_slots`, `buses`, `bus_trips`, `club_events` nur Admins; `field_bookings` anlegen Admin oder Trainer der Mannschaft, ändern nur Admin, löschen Admin bzw. Trainer nur Trainings der eigenen Mannschaft; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
+Admins; `venues`, `fields`, `field_open_weeks`, `field_unavailable`, `team_training_slots`, `buses`, `club_events` nur Admins; `bus_trips` Admins und Trainer der Mannschaft des Termins; `field_bookings` anlegen Admin oder Trainer der Mannschaft, ändern nur Admin, löschen Admin bzw. Trainer nur Trainings der eigenen Mannschaft; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
 `protect_profile_role`). `events` und `attendance`: lesen alle Angemeldeten, schreiben Trainer der
 Mannschaft bzw. Admins. `player_notes` abweichend: lesen und anlegen nur Trainer der Mannschaft und
 Admins, ändern/löschen nur der Verfasser oder ein Admin. Nicht angemeldete (`anon`) sehen nichts.
@@ -179,6 +179,11 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Kalender (gelb). Als „wichtig“ markierte erscheinen auf der Startseite unter „Demnächst“
   (`UpcomingCard`: Termine der eigenen Mannschaften der nächsten 7 Tage und wichtige Vereinstermine
   der nächsten 60 Tage, höchstens 8). Die Startseite hat Knöpfe zu Spielberichten und Kalender.
+- **Busbuchung beim Termin:** Beim Anlegen eines Auswärtsspiels, Mannschaftstags oder sonstigen
+  Termins bietet das Formular „🚌 Bus buchen“ (`BusFields`: Bus, Abfahrt, Rückkehr, ggf. am
+  nächsten Tag, Notiz; belegte Busse gesperrt). In der Termin-Ansicht (`EventBusInfo`) können
+  Trainer der Mannschaft und Admins Busse buchen, ändern und entfernen. `/busse` listet
+  Auswärtsspiele, Mannschaftstage und sonstige Termine.
 - **Termine** (früher „Anwesenheit“, `/anwesenheit`): zeigt zuerst nur die eigenen Mannschaften,
   „Alle Mannschaften ansehen“ (`?alle=1`) blendet die übrigen ein; ohne eigene Mannschaft alle.
 - **Import alter Anwesenheitslisten**: Spalte A Name, B Geburtsdatum, ab C je Einheit; Zeile 1

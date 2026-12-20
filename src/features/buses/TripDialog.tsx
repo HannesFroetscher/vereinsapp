@@ -14,7 +14,9 @@ export function TripDialog({
   trips,
   onClose,
 }: {
-  game: AwayGame
+  game: Pick<AwayGame, 'id' | 'starts_at' | 'opponent' | 'location'> & {
+    teams: { name: string } | null
+  }
   trip?: BusTrip
   buses: { id: string; name: string; seats: number | null }[]
   trips: BusTrip[]

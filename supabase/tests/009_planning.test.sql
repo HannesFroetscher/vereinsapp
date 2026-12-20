@@ -22,6 +22,10 @@ insert into public.events (id, team_id, type, starts_at)
 values
   ('e3000000-0000-0000-0000-000000000001', 'c3000000-0000-0000-0000-00000000000a', 'meisterschaft', '2030-10-12 15:00+02'),
   ('e3000000-0000-0000-0000-000000000002', 'c3000000-0000-0000-0000-00000000000a', 'meisterschaft', '2030-10-12 16:00+02');
+insert into public.teams (id, season_id, name)
+values ('c3000000-0000-0000-0000-00000000000f', 'b3000000-0000-0000-0000-000000000001', 'Fremd');
+insert into public.events (id, team_id, type, starts_at)
+values ('e3000000-0000-0000-0000-00000000000f', 'c3000000-0000-0000-0000-00000000000f', 'meisterschaft', '2030-10-12 15:00+02');
 
 select ok(
   (select bool_and(relrowsecurity) from pg_class
@@ -48,8 +52,8 @@ select throws_ok(
   '42501', null, 'Trainer legt keine Trainingszeit an');
 select throws_ok(
   $$ insert into public.bus_trips (bus_id, event_id, depart_at, return_at)
-     select id, 'e3000000-0000-0000-0000-000000000001', '2030-10-12 12:00+02', '2030-10-12 19:00+02' from public.buses limit 1 $$,
-  '42501', null, 'Trainer plant keinen Bus');
+     select id, 'e3000000-0000-0000-0000-00000000000f', '2030-10-12 12:00+02', '2030-10-12 19:00+02' from public.buses limit 1 $$,
+  '42501', null, 'Trainer plant keinen Bus für eine fremde Mannschaft');
 select is((select count(*)::int from public.buses), 3, 'Trainer liest Busse');
 insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id, cabin, cabin_guest)
 values ('f7000000-0000-0000-0000-000000000001', 'f6000000-0000-0000-0000-000000000001', '2030-10-07', '17:00', '18:30', 'c3000000-0000-0000-0000-00000000000a', '2', '4');

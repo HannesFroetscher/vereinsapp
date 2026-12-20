@@ -20,6 +20,7 @@ const TYPE_BY_SHORT: Record<string, EventType> = {
   FS: 'freundschaftsspiel',
   TN: 'turnier',
   HAT: 'hallentraining',
+  MT: 'mannschaftstag',
 }
 
 /** Terminart aus Kürzel (T, MS, FS, TN, HAT) oder ausgeschriebenem Wort; sonst null. */
@@ -34,6 +35,8 @@ export function eventTypeOf(v: unknown): EventType | null {
   if (w.startsWith('meister')) return 'meisterschaft'
   if (w.startsWith('freund') || w.startsWith('test')) return 'freundschaftsspiel'
   if (w.startsWith('turnier')) return 'turnier'
+  if (w.startsWith('mannschaftstag')) return 'mannschaftstag'
+  if (w.startsWith('sonst')) return 'sonstiges'
   return null
 }
 

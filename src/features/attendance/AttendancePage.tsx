@@ -13,7 +13,7 @@ import { GameReportCard } from '../reports/GameReportCard'
 import { groupSquad } from '../teams/sortPlayers'
 import { useAdjacentEvents, useAttendance, useEvent, useSetAttendance } from './api'
 import { EventBadge } from './EventBadge'
-import { eventLabel, isGame, type AttendanceStatus } from './eventLabels'
+import { busPossible, eventLabel, isGame, type AttendanceStatus } from './eventLabels'
 import { AttendanceRow } from './AttendanceRow'
 import { countPresent, missingPlayers, toggleStatus, type Marks } from './toggleStatus'
 
@@ -86,9 +86,11 @@ export function AttendancePage() {
           {ev.location ? ` · ${ev.location}` : ''}
           {ev.opponent ? ` · ${ev.is_home === false ? 'bei' : 'gegen'} ${ev.opponent}` : ''}
         </p>
-        {ev.is_home !== false && <EventFieldInfo event={ev} />}
-        {ev.is_home === false && ev.type !== 'training' && ev.type !== 'hallentraining' && (
-          <EventBusInfo event={ev} />
+        {ev.is_home !== false && ev.type !== 'mannschaftstag' && ev.type !== 'sonstiges' && (
+          <EventFieldInfo event={ev} />
+        )}
+        {busPossible(ev.type, ev.is_home) && (
+          <EventBusInfo event={ev} teamName={team.data?.name ?? ''} canBook={canEdit} />
         )}
       </header>
       <nav aria-label="Termine blättern" className="mb-3 grid grid-cols-2 gap-2">
