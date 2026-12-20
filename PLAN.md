@@ -2512,6 +2512,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-20 | Änderungen: Vereinstermine (club_events, Kalender, Demnächst), Spielberichte-Knopf, „Termine“ mit eigenen Mannschaften zuerst, Import im einfachen Excel-Aufbau | pgTAP 125, Vitest 137, tsc, oxlint, Playwright aend.cjs, regress.cjs | bestanden | Claude |
 | 2026-12-20 | Änderungen: Kalender-Knopf entfernt, „Spielberichte aller Mannschaften“, Terminarten Mannschaftstag/Sonstiges, Busbuchung beim Termin (auch Trainer) | pgTAP 130, Vitest 138, tsc, oxlint, Playwright tbus/tbus2, regress.cjs | bestanden | Claude |
 | 2026-12-20 | Termine und Kalender zusammengelegt (Liste/Monat), Felder → Feldeinteilung | Vitest 138, tsc, oxlint, Playwright merge.cjs, regress.cjs | bestanden | Claude |
+| 2026-12-20 | Admin: bis zu drei Mannschaften gleichzeitig je Platz (DB-Grenze 3, Raster in drei Spuren, Spiel-Dialog „voll“ ab 3) | pgTAP 131, Vitest 139, tsc, oxlint, Playwright (regress 13 OK, drei Spuren sichtbar, vierte Buchung abgewiesen) | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

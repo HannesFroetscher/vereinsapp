@@ -9,7 +9,14 @@ import { fromMin, occupied, toMin } from '../fields/grid'
 import type { Team } from '../teams/api'
 import { GAME_TYPES, useSaveGame, type WeekGame } from './api'
 import { assignGameCabins, type PlanField } from './distribute'
-import { defaultGameMinutes, fmtDay, gameFieldOptions, isFirstTeam, WARMUP_MINUTES } from './games'
+import {
+  defaultGameMinutes,
+  fmtDay,
+  gameFieldOptions,
+  isFirstTeam,
+  MAX_TEAMS,
+  WARMUP_MINUTES,
+} from './games'
 
 type GameType = (typeof GAME_TYPES)[number]
 type Venue = { id: string; name: string; fields: (PlanField & { full_field_key: string | null })[] }
@@ -83,7 +90,7 @@ export function GameDialog({
   const blocked = (ids: string[]) => ids.some((id) => unavailable.has(`${id}|${date}`))
   const firstFree = options.find((o) => !blocked(o.fieldIds) && usage(o.fieldIds) === 0)
   // sonst ein Platz, der noch geteilt werden kann (höchstens 2 Mannschaften)
-  const firstShared = options.find((o) => !blocked(o.fieldIds) && usage(o.fieldIds) < 2)
+  const firstShared = options.find((o) => !blocked(o.fieldIds) && usage(o.fieldIds) < MAX_TEAMS)
   const chosen = options.find((o) => o.key === optionKey) ?? firstFree ?? firstShared ?? null
   const fieldVenue = new Map(venues.flatMap((v) => v.fields.map((f) => [f.id, v.id] as const)))
   const suggestion =
@@ -289,11 +296,11 @@ export function GameDialog({
                   const n = usage(o.fieldIds)
                   const off = blocked(o.fieldIds)
                   return (
-                    <option key={o.key} value={o.key} disabled={off || n >= 2}>
+                    <option key={o.key} value={o.key} disabled={off || n >= MAX_TEAMS}>
                       {o.label}
                       {off
                         ? ' – nicht bespielbar'
-                        : n >= 2
+                        : n >= MAX_TEAMS
                           ? ' – voll'
                           : n === 1
                             ? ' – geteilt'

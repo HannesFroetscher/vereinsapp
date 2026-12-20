@@ -51,3 +51,6 @@ export function dayParam(value: string | null, fallback: string) {
 
 /** Kalendertag (YYYY-MM-DD) als „Di., 03.09.2030“. */
 export const fmtDay = (date: string) => formatDate(toUtcIso(date, '12:00'))
+
+/** Höchstens so viele Mannschaften gleichzeitig je Platz (Admin; Grenze auch in der Datenbank). */
+export const MAX_TEAMS = 3

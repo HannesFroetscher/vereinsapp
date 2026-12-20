@@ -1,7 +1,7 @@
 -- AP-3.1: Plätze, Buchungen im 15-Minuten-Raster, Freigabefenster
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role)
 values
@@ -103,10 +103,14 @@ select lives_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
      values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '18:30', '19:30', 'c1000000-0000-0000-0000-00000000000a') $$,
   'Admin teilt belegten Platz');
-select throws_ok(
+select lives_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
      values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '19:00', '20:00', 'c1000000-0000-0000-0000-00000000000c') $$,
-  'P0001', 'Platz ist bereits von zwei Mannschaften belegt', 'Höchstens zwei Mannschaften je Platz');
+  'Admin legt dritte Mannschaft auf denselben Platz');
+select throws_ok(
+  $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
+     values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '19:00', '19:30', 'c1000000-0000-0000-0000-00000000000b') $$,
+  'P0001', 'Platz ist bereits von drei Mannschaften belegt', 'Höchstens drei Mannschaften je Platz');
 select lives_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind)
      values ('f2000000-0000-0000-0000-000000000002', '2030-09-02', '10:00', '12:00', 'c1000000-0000-0000-0000-00000000000c', 'spiel') $$,

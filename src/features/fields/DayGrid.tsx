@@ -162,8 +162,8 @@ export function DayGrid({
                           style={{
                             left: pct(Math.max(start, from)),
                             width: `calc(${pct(Math.min(end, to))} - ${pct(Math.max(start, from))})`,
-                            top: lanes > 1 ? `${lane * 50}%` : 0,
-                            height: lanes > 1 ? '50%' : '100%',
+                            top: `${(lane * 100) / lanes}%`,
+                            height: `${100 / lanes}%`,
                           }}
                         >
                           {b.with_buffer && (

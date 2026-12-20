@@ -63,9 +63,23 @@ export function layoutField<T extends Booking>(bookings: T[]): LaidOut<T>[] {
     it.lane = lane === -1 ? laneEnd.length : lane
     laneEnd[it.lane] = it.to
   }
-  for (const it of items) {
-    if (items.some((o) => o !== it && overlap([o.from, o.to], [it.from, it.to]))) it.lanes = 2
+  // Spurenzahl: je zusammenhängender Gruppe sich überschneidender Buchungen (bis zu drei
+  // Mannschaften je Platz) die höchste Spur plus eins, damit sich nichts überdeckt
+  let group: typeof items = []
+  let groupEnd = -Infinity
+  const close = () => {
+    const lanes = Math.max(...group.map((o) => o.lane)) + 1
+    for (const o of group) o.lanes = lanes
   }
+  for (const it of items) {
+    if (group.length && it.from >= groupEnd) {
+      close()
+      group = []
+    }
+    group.push(it)
+    groupEnd = Math.max(groupEnd, it.to)
+  }
+  if (group.length) close()
   return items
 }
 

@@ -95,6 +95,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/migrations/20261220040000_planning.sql` | Phase 3b: Belag/Priorität der Plätze, nicht bespielbare Plätze, feste Trainingszeiten, Gästekabine, Busse und Busfahrten; `check_field_booking` neu | `field_unavailable`, `team_training_slots`, `buses`, `bus_trips`, `check_bus_trip`, `set_field_surface`, `fields.surface`, `fields.priority`, `field_bookings.cabin_guest` | `fields.sql`, `open_weeks.sql` |
 | `supabase/migrations/20261220050000_club_events.sql` | Vereinstermine für alle, nur Admin schreibt | `club_events`, `club_event_kind` | `is_admin` |
 | `supabase/migrations/20261220060000_event_types_bus.sql` | Terminarten `mannschaftstag`, `sonstiges`; Trainer der Mannschaft dürfen Busfahrten buchen | Policy `bus_trips_write` | `planning.sql` |
+| `supabase/migrations/20261220070000_three_teams.sql` | Admins dürfen einen Platz mit bis zu drei Mannschaften gleichzeitig belegen | Funktion `check_field_booking` (Grenze 3) | `planning.sql` |
 | `supabase/tests/006_grants.test.sql` | pgTAP-Tests der Tabellenrechte | 3 Tests | – |
 | `supabase/tests/007_fields_rls.test.sql` | pgTAP: Rechte und Belegungsregeln der Feldeinteilung (20) | – | – |
 | `supabase/tests/008_game_reports.test.sql` | pgTAP: Spielergebnis/-bericht und Zusammenfassungen (7) | – | – |

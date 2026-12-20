@@ -73,7 +73,7 @@ der Mannschaft des Termins (`check_attendance_team`); Termine behalten `created_
 Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser und Datum.
 `check_field_booking` (security definer, mit Advisory-Lock je Platz und Tag): Trainer buchen nur
 Trainings, nur in einer geöffneten Woche und nur freie Kästchen (Puffer erzwungen, keine Notiz);
-Admins dürfen teilen, aber höchstens 2 Buchungen gleichzeitig; Sperren vertragen keine andere
+Admins dürfen teilen, aber höchstens 3 Buchungen gleichzeitig (Migration `20261220070000_three_teams.sql`); Sperren vertragen keine andere
 Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperrt (bei Änderungen nur, wenn Platz oder Tag wechseln); Trainer setzen keine Gästekabine; ein verknüpfter Termin muss zur Mannschaft gehören. `check_bus_trip`: ein Bus kann nicht gleichzeitig zwei Fahrten machen. Ohne Benutzer-JWT (Seed) bzw. als
 `service_role` gelten Admin-Regeln.
 
@@ -144,7 +144,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Feldeinteilung** (`src/features/fields/`, `/felder`): Raster wie im Excel-Gesamtplan
   (`DayGrid`): Zeilen = Plätze je Anlage, Spalten = 15-Minuten-Kästchen (Mo–Fr 15–21 Uhr, Sa/So ab
   9 Uhr, erweitert auf Buchungen/Freigaben), farbige Blöcke je Mannschaft mit grauem
-  Kabinen-Kästchen davor, geteilte Plätze in zwei Spuren, für Trainer buchbare Kästchen hellgrün, Anlagen- und Platznamen bleiben beim
+  Kabinen-Kästchen davor, geteilte Plätze in zwei oder drei Spuren, für Trainer buchbare Kästchen hellgrün, Anlagen- und Platznamen bleiben beim
   seitlichen Scrollen sichtbar, Tag/Woche,
   `?datum=`. Admin bucht direkt durch Antippen eines leeren Kästchens (`BookingDialog`, Spiele mit Hinweis „ganzes Feld“ und Knopf für
   die Partnerhälfte; „Platz teilen“ in den Details), Knopf „Woche für Trainer öffnen/schließen“
@@ -288,7 +288,7 @@ backup/schema.sql -f backup/data.sql` (nur in ein leeres Projekt).
 ## 8. Offene Punkte / bekannte Einschränkungen
 
 - Feldeinteilung: Annahmen (beim Nutzer nachgefragt): Moos-Plätze sind je ein ganzes Feld; das
-  graue Kästchen belegt den Platz; Teilen nur durch den Admin, max. 2 Mannschaften. Spalten
+  graue Kästchen belegt den Platz; Teilen nur durch den Admin, max. 3 Mannschaften. Spalten
   „Spiele auf anderen“, „Reservierung Bus“, „Sonstiges“ des Excel sind nicht übernommen. Übernahme
   der Hinrunde aus dem Excel (AP-3.7) ist optional und noch offen.
 - Wochenplanung (Annahmen, beim Nutzer nachgefragt): Bespielbarkeit je Platz und Tag; ein

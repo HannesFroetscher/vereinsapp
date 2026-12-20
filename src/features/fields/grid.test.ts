@@ -72,6 +72,22 @@ describe('layoutField', () => {
       ['d', 0, 1],
     ])
   })
+  it('drei Mannschaften: drei Spuren für die ganze Gruppe', () => {
+    const l = layoutField([
+      b({ id: 'a', start_time: '17:00', end_time: '19:00' }),
+      b({ id: 'c', start_time: '17:00', end_time: '18:00' }),
+      b({ id: 'd', start_time: '17:30', end_time: '19:00' }),
+      b({ id: 'e', start_time: '18:30', end_time: '19:30' }),
+      b({ id: 'f', start_time: '20:00', end_time: '21:00' }),
+    ])
+    expect(l.map((x) => [x.booking.id, x.lane, x.lanes])).toEqual([
+      ['c', 0, 3],
+      ['a', 1, 3],
+      ['d', 2, 3],
+      ['e', 0, 3],
+      ['f', 0, 1],
+    ])
+  })
 })
 
 describe('trainerMaxEnd', () => {
