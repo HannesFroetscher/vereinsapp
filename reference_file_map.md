@@ -126,7 +126,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/attendance/AttendancePage.tsx` (+ Test) | `/anwesenheit/termin/:eventId` – Anwesenheit erfassen | `AttendancePage` | `AttendanceRow`, `toggleStatus` |
 | `src/features/attendance/AttendanceRow.tsx` | Zeile mit ✓/E/U-Knöpfen | `AttendanceRow` | – |
 | `src/features/attendance/TodayCard.tsx` | Startseite: heutige Termine | `TodayCard` | `api` |
-| `src/features/attendance/TeamShortcuts.tsx` | Mannschaften im Reiter Termine (eigene zuerst, alle ansehen, Auswertung) | `TeamShortcuts` | `teams/api` |
+| `src/features/attendance/AttendanceListsPage.tsx` | Reiter „Anwesenheitslisten“: alle Mannschaften (eigene zuerst), Links Anwesenheitsliste und Termine | `AttendanceListsPage` | `teams/api`, `auth/useAuth` |
 | `src/features/attendance/TeamStatsPage.tsx` | `/anwesenheit/:teamId/auswertung` – Tabelle und Matrix | `TeamStatsPage` | `matrixStats`, `AttendanceMatrix` |
 | `src/features/attendance/AttendanceMatrix.tsx` | Matrix Spieler × Termine | `AttendanceMatrix` | `matrixStats` |
 | `src/features/attendance/exportXlsx.ts` (+ Test) | Excel-Export im Layout der Vereinslisten | `buildAttendanceRows`, `exportFileName`, `downloadAttendanceXlsx` | `write-excel-file` (dynamisch geladen) |
@@ -164,7 +164,7 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/import/matchEvents.ts` (+ Test) | Excel-Spalten vorhandenen Terminen am selben Tag zuordnen | `matchEvents` | `zonedTime` |
 | `src/features/calendar/monthGrid.ts` (+ Test) | Monatsraster Mo–So, Monat blättern, Titel | `monthGrid`, `shiftMonth`, `monthTitle` | `zonedTime` |
 | `src/features/calendar/api.ts` | Termine mehrerer Mannschaften im Zeitraum | `useCalendarEvents` | Supabase |
-| `src/features/calendar/CalendarPage.tsx` | Reiter „Termine“: Liste/Monat, Filter, Vereinstermine, Bearbeiten | `CalendarPage` | `monthGrid`, `api`, `teams/api`, `attendance/EventEditDialog` |
+| `src/features/calendar/CalendarPage.tsx` | Reiter „Kalender“: Liste/Monat, Filter (einzelne Mannschaften nur Admin), Vereinstermine, Bearbeiten | `CalendarPage` | `monthGrid`, `api`, `teams/api`, `attendance/EventEditDialog` |
 | `src/features/import/rosterImport.ts` (+ Test) | Vereinsliste lesen und Mannschaften/Spieler zuordnen | `parseRosterSheet`, `planRoster`, `teamKey`, `RosterRow` | `parseAttendanceSheet` (`toIsoDate`), `planImport` (`nameKey`) |
 | `src/features/import/rosterApi.ts` | Daten-Hooks Vereinsliste | `useRosterContext`, `useImportRoster`, `RosterResult` | `rosterImport` |
 | `src/features/import/RosterImportPage.tsx` | `/admin/vereinsliste` – Saison, Datei, Vorschau, übernehmen | `RosterImportPage` | `read-excel-file` (dynamisch), `rosterApi` |

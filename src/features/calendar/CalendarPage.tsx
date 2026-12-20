@@ -18,12 +18,11 @@ import { clubKindLabel, useClubEvents, type ClubEvent } from '../club/api'
 import { ClubEventDialog } from '../club/ClubEventDialog'
 import { useCalendarEvents } from './api'
 import { monthGrid, monthTitle, shiftMonth } from './monthGrid'
-import { TeamShortcuts } from '../attendance/TeamShortcuts'
 
 const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
 /**
- * Reiter „Termine“: alle Termine als Liste (Standard) oder Monatsansicht (`?ansicht=monat`);
+ * Reiter „Kalender“: alle Termine als Liste (Standard) oder Monatsansicht (`?ansicht=monat`);
  * Filter eigene / alle / eine Mannschaft; Vereinstermine für alle.
  */
 export function CalendarPage() {
@@ -178,7 +177,7 @@ export function CalendarPage() {
   return (
     <Page>
       <PageHeader
-        title="Termine"
+        title="Kalender"
         actions={
           isAdmin ? (
             <Button variant="secondary" onClick={() => setClubDialog({})}>
@@ -210,7 +209,6 @@ export function CalendarPage() {
           </button>
         ))}
       </div>
-      {view === 'liste' && <TeamShortcuts />}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="cal-filter">
           Mannschaften
@@ -223,11 +221,13 @@ export function CalendarPage() {
         >
           <option value="mine">Meine Mannschaften</option>
           <option value="all">Alle Mannschaften</option>
-          {teams.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.name}
-            </option>
-          ))}
+          {/* einzelne Mannschaften nur für Admins; Trainer wählen eigene oder alle */}
+          {isAdmin &&
+            teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
         </select>
         <div className="ml-auto flex items-center gap-1">
           <Button

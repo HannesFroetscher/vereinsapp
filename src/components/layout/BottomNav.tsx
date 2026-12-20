@@ -21,7 +21,13 @@ export function BottomNav() {
               }
             >
               {item.icon}
-              <span>{item.label}</span>
+              <span
+                className="max-w-full px-0.5 text-center leading-tight break-words hyphens-manual"
+                aria-hidden={item.short ? true : undefined}
+              >
+                {item.short ?? item.label}
+              </span>
+              {item.short && <span className="sr-only">{item.label}</span>}
             </NavLink>
           </li>
         ))}

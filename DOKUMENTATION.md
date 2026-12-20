@@ -184,12 +184,15 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   nächsten Tag, Notiz; belegte Busse gesperrt). In der Termin-Ansicht (`EventBusInfo`) können
   Trainer der Mannschaft und Admins Busse buchen, ändern und entfernen. `/busse` listet
   Auswärtsspiele, Mannschaftstage und sonstige Termine.
-- **Termine** (Reiter, `/anwesenheit`, Termine und Kalender zusammengelegt; `CalendarPage`):
-  Umschalter Liste (Standard) / Monat (`?ansicht=monat`, `/kalender` leitet dorthin um). Liste:
-  Termine des Monats nach Tagen, im laufenden Monat ab heute („Frühere Termine … anzeigen“), mit
-  Vereinsterminen; darüber `TeamShortcuts` (eigene Mannschaften, „Alle Mannschaften ansehen“, je
-  Mannschaft Termine verwalten und Auswertung). Filter Meine/Alle/eine Mannschaft (ohne eigene
-  Mannschaft Standard „Alle“). Der Reiter „Felder“ heißt „Feldeinteilung“.
+- **Kalender** (Reiter, `/kalender`, `CalendarPage`): Umschalter Liste (Standard) / Monat
+  (`?ansicht=monat`). Liste: Termine des Monats nach Tagen, im laufenden Monat ab heute („Frühere
+  Termine … anzeigen“), mit Vereinsterminen. Filter: Trainer „Meine“ oder „Alle Mannschaften“,
+  Admins zusätzlich jede Mannschaft einzeln (ohne eigene Mannschaft Standard „Alle“).
+- **Anwesenheitslisten** (Reiter, `/anwesenheit`, `AttendanceListsPage`): alle Mannschaften, eigene
+  zuerst; je Mannschaft „Anwesenheitsliste“ (`/anwesenheit/:teamId/auswertung`, Tabelle/Matrix) und
+  „Termine & Anwesenheit“ (`/anwesenheit/:teamId`). Fremde Mannschaften für Trainer „nur lesen“,
+  Admins dürfen alle bearbeiten (Rechte über RLS). Am Handy kurze Beschriftungen mit
+  Silbentrennung (`navItems.short`). Der Reiter „Felder“ heißt „Feldeinteilung“.
 - **Import alter Anwesenheitslisten**: Spalte A Name, B Geburtsdatum, ab C je Einheit; Zeile 1
   Datum (auch Text „05.09.2026“, „Di 08.09.26“), Zeile 2 Art (ausgeschrieben oder Kürzel,
   `eventTypeOf`; Spalte A darf beschriftet sein), ab Zeile 3 Spieler mit 1/E/U, leer oder 0 =

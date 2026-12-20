@@ -73,7 +73,7 @@ export function TeamStatsPage() {
       >
         ← Termine {team.data.name}
       </Link>
-      <PageHeader title={`Auswertung ${team.data.name}`} />
+      <PageHeader title={`Anwesenheitsliste ${team.data.name}`} />
       {!canEdit && <p className="mb-3 text-sm text-slate-600">Nur lesen.</p>}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Segmented
