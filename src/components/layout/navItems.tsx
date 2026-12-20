@@ -3,8 +3,6 @@ import type { ReactNode } from 'react'
 export interface NavItem {
   to: string
   label: string
-  /** kürzere Beschriftung für die schmale Leiste am Handy */
-  short?: string
   icon: ReactNode
 }
 
@@ -38,8 +36,7 @@ export const navItems: NavItem[] = [
   },
   {
     to: '/anwesenheit',
-    label: 'Anwesenheitslisten',
-    short: 'Anwesen\u00adheit',
+    label: 'Präsenzen',
     icon: svg(
       <>
         <path d="M9 11l3 3 8-8" />
@@ -49,8 +46,7 @@ export const navItems: NavItem[] = [
   },
   {
     to: '/felder',
-    label: 'Feldeinteilung',
-    short: 'Feld\u00adeinteilung',
+    label: 'Felder',
     icon: svg(
       <>
         <rect x="3" y="5" width="18" height="14" rx="1" />

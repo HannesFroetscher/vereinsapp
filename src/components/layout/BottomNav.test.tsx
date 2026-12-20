@@ -18,10 +18,7 @@ describe('BottomNav', () => {
       '/training',
       '/mehr',
     ])
-    expect(screen.getByRole('link', { name: 'Anwesenheitslisten' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Feldeinteilung' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    expect(screen.getByRole('link', { name: 'Präsenzen' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Felder' })).toHaveAttribute('aria-current', 'page')
   })
 })

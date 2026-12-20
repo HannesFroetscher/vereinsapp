@@ -33,7 +33,7 @@ export function TodayCard({ teamIds }: { teamIds: string[] }) {
                     <span className="block font-semibold">
                       {toZoned(e.starts_at).time} · {eventLabel[e.type]} {e.teams?.name}
                     </span>
-                    <span className="block text-sm text-slate-600">Anwesenheit erfassen →</span>
+                    <span className="block text-sm text-slate-600">Präsenz erfassen →</span>
                   </span>
                 </Card>
               </Link>

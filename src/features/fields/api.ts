@@ -105,6 +105,42 @@ export function useSaveBookings() {
   })
 }
 
+/**
+ * Platz buchen und dazu gleich einen Termin im Kalender anlegen (`event`), oder mit einem
+ * bestehenden verknüpfen (`rows[].event_id`). Scheitert die Buchung, wird der neue Termin wieder
+ * entfernt.
+ */
+export function useBookWithEvent() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      event,
+      rows,
+    }: {
+      event?: TablesInsert<'events'>
+      rows: TablesInsert<'field_bookings'>[]
+    }) => {
+      let eventId: string | null = null
+      if (event) {
+        const created = check(await supabase.from('events').insert(event).select('id').single())
+        eventId = created!.id
+      }
+      const res = await supabase
+        .from('field_bookings')
+        .insert(eventId ? rows.map((r) => ({ ...r, event_id: eventId })) : rows)
+      if (res.error) {
+        if (eventId) await supabase.from('events').delete().eq('id', eventId)
+        throw new Error(res.error.message)
+      }
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['field-bookings'] })
+      void qc.invalidateQueries({ queryKey: ['events'] })
+      void qc.invalidateQueries({ queryKey: ['today-events'] })
+    },
+  })
+}
+
 export function useUpdateBooking() {
   const invalidate = useInvalidate()
   return useMutation({

@@ -7,7 +7,7 @@ import { useAuth } from '../auth/useAuth'
 import { useMyTeamIds, useTeams, type Team } from '../teams/api'
 
 /**
- * Reiter „Anwesenheitslisten“: alle Mannschaften mit ihrer Anwesenheitsliste (Auswertung/Matrix)
+ * Reiter „Präsenzen“: alle Mannschaften mit ihrer Präsenzliste (Auswertung/Matrix)
  * und ihren Terminen. Eigene Mannschaften zuerst und bearbeitbar, die übrigen nur lesen
  * (Admins dürfen alle bearbeiten; die Rechte prüft die Datenbank).
  */
@@ -18,7 +18,7 @@ export function AttendanceListsPage() {
   if (isLoading || myIds.isLoading) {
     return (
       <Page>
-        <PageHeader title="Anwesenheitslisten" />
+        <PageHeader title="Präsenzen" />
         <Spinner />
       </Page>
     )
@@ -40,13 +40,13 @@ export function AttendanceListsPage() {
         to={`/anwesenheit/${t.id}/auswertung`}
         className="inline-flex min-h-11 items-center rounded-lg bg-primary px-3 text-sm font-semibold text-white hover:bg-primary/90"
       >
-        Anwesenheitsliste
+        Präsenzliste
       </Link>
       <Link
         to={`/anwesenheit/${t.id}`}
         className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary ring-1 ring-slate-200 hover:bg-primary/10"
       >
-        {editable ? 'Termine & Anwesenheit' : 'Termine'}
+        {editable ? 'Termine & Präsenz' : 'Termine'}
       </Link>
     </li>
   )
@@ -63,7 +63,7 @@ export function AttendanceListsPage() {
 
   return (
     <Page>
-      <PageHeader title="Anwesenheitslisten" />
+      <PageHeader title="Präsenzen" />
       {teams.length === 0 && <EmptyState>Noch keine Mannschaften angelegt.</EmptyState>}
       {section('Meine Mannschaften', own, true)}
       {section(own.length ? 'Weitere Mannschaften' : 'Alle Mannschaften', others, isAdmin)}

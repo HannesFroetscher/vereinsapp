@@ -187,12 +187,20 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Kalender** (Reiter, `/kalender`, `CalendarPage`): Umschalter Liste (Standard) / Monat
   (`?ansicht=monat`). Liste: Termine des Monats nach Tagen, im laufenden Monat ab heute („Frühere
   Termine … anzeigen“), mit Vereinsterminen. Filter: Trainer „Meine“ oder „Alle Mannschaften“,
-  Admins zusätzlich jede Mannschaft einzeln (ohne eigene Mannschaft Standard „Alle“).
-- **Anwesenheitslisten** (Reiter, `/anwesenheit`, `AttendanceListsPage`): alle Mannschaften, eigene
-  zuerst; je Mannschaft „Anwesenheitsliste“ (`/anwesenheit/:teamId/auswertung`, Tabelle/Matrix) und
-  „Termine & Anwesenheit“ (`/anwesenheit/:teamId`). Fremde Mannschaften für Trainer „nur lesen“,
-  Admins dürfen alle bearbeiten (Rechte über RLS). Am Handy kurze Beschriftungen mit
-  Silbentrennung (`navItems.short`). Der Reiter „Felder“ heißt „Feldeinteilung“.
+  Admins zusätzlich jede Mannschaft einzeln (ohne eigene Mannschaft Standard „Alle“). „+ Termin“
+  für Trainer (eigene Mannschaften) und Admins (alle) über `NewEventDialog`.
+- **Präsenzen** (Reiter, `/anwesenheit`, `AttendanceListsPage`): alle Mannschaften, eigene zuerst;
+  je Mannschaft „Präsenzliste“ (`/anwesenheit/:teamId/auswertung`, Tabelle/Matrix) und
+  „Termine & Präsenz“ (`/anwesenheit/:teamId`). Fremde Mannschaften für Trainer „nur lesen“, Admins
+  dürfen alle bearbeiten (Rechte über RLS). Der Reiter für die Platzbuchung heißt „Felder“.
+- **Termin und Platz verknüpft**: `NewEventDialog` (Kalender und Termine einer Mannschaft) legt den
+  Termin an und bucht auf Wunsch Bus und Platz (`FieldPicker`, zeigt belegte Plätze; Buchung mit
+  `event_id`, ohne Ende 90 Minuten; Art `spiel`/`training`/`sonstiges` nach Terminart; nicht bei
+  Auswärtsspielen). Scheitert Bus oder Platz, bleibt der Termin und der Dialog nennt den Grund. Im
+  `BookingDialog` legt eine neue Buchung mit Mannschaft (Training/Spiel) gleich einen Termin an
+  (`useBookWithEvent`, Ort „Anlage · Platz“; scheitert die Buchung, wird der Termin wieder
+  gelöscht), außer es gibt schon einen passenden Termin (wird verknüpft) oder „Ohne Termin“ ist
+  gewählt.
 - **Import alter Anwesenheitslisten**: Spalte A Name, B Geburtsdatum, ab C je Einheit; Zeile 1
   Datum (auch Text „05.09.2026“, „Di 08.09.26“), Zeile 2 Art (ausgeschrieben oder Kürzel,
   `eventTypeOf`; Spalte A darf beschriftet sein), ab Zeile 3 Spieler mit 1/E/U, leer oder 0 =

@@ -16,6 +16,7 @@ import { useMyTeamIds, useTeams } from '../teams/api'
 import { useBusTrips } from '../buses/api'
 import { clubKindLabel, useClubEvents, type ClubEvent } from '../club/api'
 import { ClubEventDialog } from '../club/ClubEventDialog'
+import { NewEventDialog } from '../attendance/NewEventDialog'
 import { useCalendarEvents } from './api'
 import { monthGrid, monthTitle, shiftMonth } from './monthGrid'
 
@@ -40,6 +41,9 @@ export function CalendarPage() {
   const { isAdmin } = useAuth()
   const [editing, setEditing] = useState<EventRow | null>(null)
   const [clubDialog, setClubDialog] = useState<{ event?: ClubEvent } | null>(null)
+  const [newEvent, setNewEvent] = useState(false)
+  // Trainer legen Termine für ihre Mannschaften an, Admins für alle
+  const creatable = isAdmin ? teams : teams.filter((t) => (myIds ?? []).includes(t.id))
 
   const teamIds = useMemo(() => {
     if (filter === 'all') return teams.map((t) => t.id)
@@ -179,11 +183,14 @@ export function CalendarPage() {
       <PageHeader
         title="Kalender"
         actions={
-          isAdmin ? (
-            <Button variant="secondary" onClick={() => setClubDialog({})}>
-              + Vereinstermin
-            </Button>
-          ) : undefined
+          <>
+            {creatable.length > 0 && <Button onClick={() => setNewEvent(true)}>+ Termin</Button>}
+            {isAdmin && (
+              <Button variant="secondary" onClick={() => setClubDialog({})}>
+                + Vereinstermin
+              </Button>
+            )}
+          </>
         }
       />
       <div
@@ -395,6 +402,13 @@ export function CalendarPage() {
           date={selected}
           event={clubDialog.event}
           onClose={() => setClubDialog(null)}
+        />
+      )}
+      {newEvent && (
+        <NewEventDialog
+          teams={creatable}
+          defaultDate={selected >= today ? selected : today}
+          onClose={() => setNewEvent(false)}
         />
       )}
     </Page>

@@ -4,6 +4,7 @@ import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { addDays, toUtcIso, toZoned, todayZoned } from '../../lib/zonedTime'
 import { BusFields } from '../buses/BusFields'
 import { busChoiceError, type BusChoice } from '../buses/trips'
+import { FieldPicker } from '../fields/FieldPicker'
 import type { EventRow, EventValues, Scope } from './api'
 import { busPossible, EVENT_TYPES, eventLabel, isGame, type EventType } from './eventLabels'
 
@@ -14,6 +15,8 @@ export interface EventFormResult {
   endTime: string
   /** Nur bei neuen Terminen mit `allowBus`: gleich einen Bus buchen */
   bus?: { busId: string; departAt: string; returnAt: string; note: string | null }
+  /** Nur bei neuen Terminen mit `allowField`: gewünschter Platz (wird gleich gebucht) */
+  fieldId?: string
 }
 
 interface Props {
@@ -24,11 +27,26 @@ interface Props {
   onCancel: () => void
   /** Beim Anlegen: Busbuchung für Auswärtsspiele, Mannschaftstage und Sonstiges anbieten */
   allowBus?: boolean
+  /** Beim Anlegen: gewünschten Platz eintragen (nicht bei Auswärtsspielen) */
+  allowField?: boolean
+  /** Vorschlag für das Datum eines neuen Termins */
+  defaultDate?: string
 }
 
 /** Einzeltermin anlegen oder bearbeiten; bei Serienterminen mit Auswahl des Umfangs. */
-export function EventForm({ event, busy, error, onSave, onCancel, allowBus }: Props) {
-  const start = event ? toZoned(event.starts_at) : { date: todayZoned(), time: '17:00' }
+export function EventForm({
+  event,
+  busy,
+  error,
+  onSave,
+  onCancel,
+  allowBus,
+  allowField,
+  defaultDate,
+}: Props) {
+  const start = event
+    ? toZoned(event.starts_at)
+    : { date: defaultDate ?? todayZoned(), time: '17:00' }
   const end = event?.ends_at ? toZoned(event.ends_at).time : event ? '' : '18:30'
   const [type, setType] = useState<EventType>(event?.type ?? 'training')
   const [date, setDate] = useState(start.date)
@@ -47,11 +65,14 @@ export function EventForm({ event, busy, error, onSave, onCancel, allowBus }: Pr
   const game = isGame(type)
   const showBus = !!allowBus && busPossible(type, game && home ? home === 'heim' : null)
   const busError = showBus && bus ? busChoiceError(bus) : ''
+  const [fieldId, setFieldId] = useState('')
+  const showField = !!allowField && !(game && home === 'auswaerts')
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (timeError || busError) return
     onSave({
+      fieldId: showField && fieldId ? fieldId : undefined,
       bus:
         showBus && bus
           ? {
@@ -181,6 +202,15 @@ export function EventForm({ event, busy, error, onSave, onCancel, allowBus }: Pr
           onChange={(e) => setNote(e.target.value)}
         />
       </Field>
+      {showField && (
+        <FieldPicker
+          date={date}
+          startTime={startTime}
+          endTime={endTime}
+          value={fieldId}
+          onChange={setFieldId}
+        />
+      )}
       {showBus && <BusFields date={date} startTime={startTime} value={bus} onChange={setBus} />}
       <ErrorText>{timeError || busError || error}</ErrorText>
       <div className="flex gap-2">

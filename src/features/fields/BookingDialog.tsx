@@ -6,8 +6,15 @@ import { Modal } from '../../components/ui/Modal'
 import { supabase } from '../../lib/supabase'
 import { formatDate, toUtcIso, toZoned } from '../../lib/zonedTime'
 import type { Tables } from '../../lib/database.types'
-import { eventLabel } from '../attendance/eventLabels'
-import { bookingError, useSaveBookings, useUpdateBooking, type BookingRow } from './api'
+import { eventLabel, type EventType } from '../attendance/eventLabels'
+import {
+  bookingError,
+  useBookWithEvent,
+  useSaveBookings,
+  useUpdateBooking,
+  useVenues,
+  type BookingRow,
+} from './api'
 import {
   DEFAULT_TRAINING_MINUTES,
   fieldNeedWarning,
@@ -79,6 +86,8 @@ export function BookingDialog({
 }) {
   const save = useSaveBookings()
   const update = useUpdateBooking()
+  const bookWithEvent = useBookWithEvent()
+  const venues = useVenues()
   const [teamId, setTeamId] = useState(existing?.team_id ?? (teams.length === 1 ? teams[0].id : ''))
   const [field, setField] = useState(existing?.field_id ?? fieldId)
   const [kind, setKind] = useState<Kind>(existing?.kind ?? 'training')
@@ -93,6 +102,9 @@ export function BookingDialog({
   const [note, setNote] = useState(existing?.note ?? '')
   const [eventId, setEventId] = useState(existing?.event_id ?? '')
   const [alsoPartner, setAlsoPartner] = useState(true)
+  // neue Buchung: '' = automatisch (passender Termin, sonst neuer), 'neu', 'ohne' oder Termin-ID
+  const [eventChoice, setEventChoice] = useState('')
+  const [gameType, setGameType] = useState<EventType>('meisterschaft')
   const events = useTeamEvents(teamId, date)
 
   const team = teams.find((t) => t.id === teamId)
@@ -128,8 +140,18 @@ export function BookingDialog({
     endOptions.push(m)
 
   const needsTeam = kind === 'training' || kind === 'spiel'
-  const busy = save.isPending || update.isPending
-  const error = bookingError(save.error?.message ?? update.error?.message)
+  const busy = save.isPending || update.isPending || bookWithEvent.isPending
+  const error = bookingError(
+    save.error?.message ?? update.error?.message ?? bookWithEvent.error?.message,
+  )
+  // passender Termin derselben Mannschaft (Zeit überschneidet sich)
+  const matching = (events.data ?? []).find((ev) => {
+    const s = toMin(toZoned(ev.starts_at).time)
+    const e = ev.ends_at ? toMin(toZoned(ev.ends_at).time) : s + DEFAULT_TRAINING_MINUTES
+    return s < end && e > start
+  })
+  const linkEvents = !existing && needsTeam && !!teamId
+  const resolvedChoice = eventChoice || (events.isLoading ? 'ohne' : (matching?.id ?? 'neu'))
 
   function submit() {
     const row = {
@@ -143,7 +165,11 @@ export function BookingDialog({
       cabin_guest: kind === 'spiel' && isAdmin ? cabinGuest.trim() || null : null,
       with_buffer: withBuffer,
       note: note.trim() || null,
-      event_id: eventId || null,
+      event_id: linkEvents
+        ? resolvedChoice === 'neu' || resolvedChoice === 'ohne'
+          ? null
+          : resolvedChoice
+        : eventId || null,
     }
     if (existing) {
       update.mutate({ id: existing.id, ...row }, { onSuccess: onClose })
@@ -151,6 +177,25 @@ export function BookingDialog({
     }
     const rows = [row]
     if (warning && alsoPartner) rows.push({ ...row, field_id: warning.partner.id })
+    if (linkEvents && resolvedChoice === 'neu') {
+      const fieldInfo = fields.find((f) => f.id === field)
+      const venue = venues.data?.find((v) => v.id === fieldInfo?.venue_id)
+      bookWithEvent.mutate(
+        {
+          event: {
+            team_id: teamId,
+            type: kind === 'spiel' ? gameType : 'training',
+            starts_at: toUtcIso(date, fromMin(start)),
+            ends_at: toUtcIso(date, fromMin(end)),
+            location: venue ? `${venue.name} · ${fieldInfo?.name}` : null,
+            is_home: kind === 'spiel' ? true : null,
+          },
+          rows,
+        },
+        { onSuccess: onClose },
+      )
+      return
+    }
     save.mutate(rows, { onSuccess: onClose })
   }
 
@@ -277,7 +322,40 @@ export function BookingDialog({
             </label>
           )}
         </div>
-        {teamId && (events.data?.length ?? 0) > 0 && (
+        {linkEvents && (
+          <Field label="Termin im Kalender">
+            <select
+              className={inputClass}
+              value={resolvedChoice}
+              onChange={(e) => setEventChoice(e.target.value)}
+            >
+              <option value="neu">Neuen Termin anlegen</option>
+              {(events.data ?? []).map((ev) => (
+                <option key={ev.id} value={ev.id}>
+                  Mit {toZoned(ev.starts_at).time} {eventLabel[ev.type]}
+                  {ev.opponent ? ` gegen ${ev.opponent}` : ''} verknüpfen
+                </option>
+              ))}
+              <option value="ohne">Ohne Termin</option>
+            </select>
+          </Field>
+        )}
+        {linkEvents && resolvedChoice === 'neu' && kind === 'spiel' && (
+          <Field label="Terminart">
+            <select
+              className={inputClass}
+              value={gameType}
+              onChange={(e) => setGameType(e.target.value as EventType)}
+            >
+              {(['meisterschaft', 'freundschaftsspiel', 'turnier'] as const).map((t) => (
+                <option key={t} value={t}>
+                  {eventLabel[t]}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        {existing && teamId && (events.data?.length ?? 0) > 0 && (
           <Field label="Termin verknüpfen">
             <select
               className={inputClass}
@@ -322,13 +400,16 @@ export function BookingDialog({
         {isAdmin && shared.length > 0 && kind !== 'sperre' && (
           <p className="rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
             Der Platz ist in dieser Zeit schon belegt (
-            {shared.map((b) => b.teams?.name ?? 'Belegung').join(', ')}). Er wird geteilt – jede
-            Mannschaft hat dann ein Viertelfeld.
+            {shared.map((b) => b.teams?.name ?? 'Belegung').join(', ')}). Er wird geteilt (höchstens
+            drei Mannschaften gleichzeitig).
           </p>
         )}
         <ErrorText>{error}</ErrorText>
         <div className="flex gap-2">
-          <Button type="submit" disabled={busy || (needsTeam && !teamId)}>
+          <Button
+            type="submit"
+            disabled={busy || (needsTeam && !teamId) || (linkEvents && events.isLoading)}
+          >
             {existing ? 'Speichern' : 'Buchen'}
           </Button>
           <Button type="button" variant="secondary" onClick={onClose}>

@@ -126,7 +126,9 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/attendance/AttendancePage.tsx` (+ Test) | `/anwesenheit/termin/:eventId` – Anwesenheit erfassen | `AttendancePage` | `AttendanceRow`, `toggleStatus` |
 | `src/features/attendance/AttendanceRow.tsx` | Zeile mit ✓/E/U-Knöpfen | `AttendanceRow` | – |
 | `src/features/attendance/TodayCard.tsx` | Startseite: heutige Termine | `TodayCard` | `api` |
-| `src/features/attendance/AttendanceListsPage.tsx` | Reiter „Anwesenheitslisten“: alle Mannschaften (eigene zuerst), Links Anwesenheitsliste und Termine | `AttendanceListsPage` | `teams/api`, `auth/useAuth` |
+| `src/features/attendance/NewEventDialog.tsx` | „Neuer Termin“ mit Mannschaftswahl, Bus und Platz (Buchung mit `event_id`) | `NewEventDialog` | `EventForm`, `fields/api`, `buses/api` |
+| `src/features/fields/FieldPicker.tsx` | Platzauswahl beim Anlegen eines Termins, zeigt Belegung | `FieldPicker` | `fields/api`, `grid` |
+| `src/features/attendance/AttendanceListsPage.tsx` | Reiter „Präsenzen“: alle Mannschaften (eigene zuerst), Links Präsenzliste und Termine | `AttendanceListsPage` | `teams/api`, `auth/useAuth` |
 | `src/features/attendance/TeamStatsPage.tsx` | `/anwesenheit/:teamId/auswertung` – Tabelle und Matrix | `TeamStatsPage` | `matrixStats`, `AttendanceMatrix` |
 | `src/features/attendance/AttendanceMatrix.tsx` | Matrix Spieler × Termine | `AttendanceMatrix` | `matrixStats` |
 | `src/features/attendance/exportXlsx.ts` (+ Test) | Excel-Export im Layout der Vereinslisten | `buildAttendanceRows`, `exportFileName`, `downloadAttendanceXlsx` | `write-excel-file` (dynamisch geladen) |
