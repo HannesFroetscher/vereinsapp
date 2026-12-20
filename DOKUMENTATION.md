@@ -46,8 +46,12 @@ Knöpfe nur zusätzlich aus.
 | `events` | Termine einer Mannschaft | `type` (`training`, `meisterschaft`, `freundschaftsspiel`, `turnier`, `hallentraining`), `starts_at`, `ends_at`, `location`, `opponent`, `is_home`, `note`, `series_id` (gleich für alle Termine einer Trainingsserie), `created_by` |
 | `attendance` | Anwesenheit je Termin und Person | Schlüssel `(event_id, player_id)`, `status` (`anwesend` / `entschuldigt` / `unentschuldigt`), `updated_by`, `updated_at` |
 | `venues` | Anlagen (Mortin, Moos) | `name`, `sort_order` |
-| `fields` | Buchbare Plätze | `venue_id`, `name`, `short_name`, `full_field_key` (gleicher Schlüssel = zwei Hälften eines ganzen Feldes; `null` = ganzes Feld) |
-| `field_bookings` | Feldeinteilung tagesgenau im 15-Minuten-Raster | `field_id`, `date`, `start_time`, `end_time` (Vielfache von 15 min), `team_id`, `kind` (`training`/`spiel`/`sperre`/`sonstiges`), `cabin`, `with_buffer` (graues Kästchen 15 min davor, belegt mit), `note`, `event_id`, `created_by` |
+| `fields` | Buchbare Plätze | `venue_id`, `name`, `short_name`, `full_field_key` (gleicher Schlüssel = zwei Hälften eines ganzen Feldes; `null` = ganzes Feld), `surface` (`naturrasen`/`kunstrasen`, aus dem Namen vorbelegt), `priority` (kleiner = zuerst) |
+| `field_unavailable` | Platz an einem Tag nicht bespielbar | Schlüssel `(field_id, date)`, `note` |
+| `team_training_slots` | Feste Trainingszeiten je Mannschaft und Saison | `season_id`, `team_id`, `venue_id` (Ort), `weekday` (1 = Mo … 7 = So), `start_time`, `end_time`, `cabin_auto` |
+| `buses` | Vereinsbusse | `name` (eindeutig), `seats`, `sort_order` (3 Platzhalter „Bus 1–3“ per Migration) |
+| `bus_trips` | Busfahrt zu einem Termin | `bus_id`, `event_id` (mehrere Busse je Termin, je Bus einmal), `depart_at`, `return_at`, `note` |
+| `field_bookings` | Feldeinteilung tagesgenau im 15-Minuten-Raster | `field_id`, `date`, `start_time`, `end_time` (Vielfache von 15 min), `team_id`, `kind` (`training`/`spiel`/`sperre`/`sonstiges`), `cabin`, `cabin_guest` (Gästekabine bei Heimspielen), `with_buffer` (graues Kästchen 15 min davor, belegt mit), `note`, `event_id`, `created_by` |
 | `field_open_weeks` | Vom Admin zur Buchung durch Trainer geöffnete Wochen | `week_start` (Montag), `opened_by`, `opened_at` |
 | `player_notes` | Notizen zu einer Person | `player_id`, `body` (1–2000 Zeichen), `created_by`, `created_at`, `updated_at` |
 
@@ -58,7 +62,7 @@ dieselben Werte im Browser (`matrixStats.ts`), weil sie zusätzlich nach Termina
 
 **Rechte (RLS):** Angemeldete lesen alle Tabellen. Schreiben: `seasons`, `teams`,
 `team_trainers` nur Admins; `players` nur Trainer der Mannschaft (`is_trainer_of(team_id)`) oder
-Admins; `venues`, `fields`, `field_open_weeks` nur Admins; `field_bookings` anlegen Admin oder Trainer der Mannschaft, ändern nur Admin, löschen Admin bzw. Trainer nur Trainings der eigenen Mannschaft; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
+Admins; `venues`, `fields`, `field_open_weeks`, `field_unavailable`, `team_training_slots`, `buses`, `bus_trips` nur Admins; `field_bookings` anlegen Admin oder Trainer der Mannschaft, ändern nur Admin, löschen Admin bzw. Trainer nur Trainings der eigenen Mannschaft; `profiles` eigener Name bzw. Admin; Rollen ändern nur Admins (Trigger
 `protect_profile_role`). `events` und `attendance`: lesen alle Angemeldeten, schreiben Trainer der
 Mannschaft bzw. Admins. `player_notes` abweichend: lesen und anlegen nur Trainer der Mannschaft und
 Admins, ändern/löschen nur der Verfasser oder ein Admin. Nicht angemeldete (`anon`) sehen nichts.
@@ -69,7 +73,7 @@ Mannschaft nicht wechseln (`protect_event_update`); Notizen behalten Verfasser u
 `check_field_booking` (security definer, mit Advisory-Lock je Platz und Tag): Trainer buchen nur
 Trainings, nur in einer geöffneten Woche und nur freie Kästchen (Puffer erzwungen, keine Notiz);
 Admins dürfen teilen, aber höchstens 2 Buchungen gleichzeitig; Sperren vertragen keine andere
-Belegung; ein verknüpfter Termin muss zur Mannschaft gehören. Ohne Benutzer-JWT (Seed) bzw. als
+Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperrt (bei Änderungen nur, wenn Platz oder Tag wechseln); Trainer setzen keine Gästekabine; ein verknüpfter Termin muss zur Mannschaft gehören. `check_bus_trip`: ein Bus kann nicht gleichzeitig zwei Fahrten machen. Ohne Benutzer-JWT (Seed) bzw. als
 `service_role` gelten Admin-Regeln.
 
 **Funktionen:** `is_admin()`, `is_trainer_of(team_id)` (security definer), `set_current_season(id)`
@@ -148,6 +152,26 @@ Belegung; ein verknüpfter Termin muss zur Mannschaft gehören. Ohne Benutzer-JW
   `grid.ts`. Termin-Ansicht zeigt den Platz (`EventFieldInfo`, Zuordnung über `event_id` oder
   gleiche Mannschaft und Zeit) oder „Noch kein Feld zugewiesen“. Farbe und Feldbedarf je
   Mannschaft pflegt der Admin unter Verwaltung › Mannschaften.
+
+- **Wochenplanung** (`src/features/planning/`, `/planung`, nur Admin, Karte in Verwaltung):
+  Wochenwahl `?woche=`, drei Schritte `?tab=`. *Plätze*: Raster Platz × Tag bespielbar/nicht
+  (`field_unavailable`, Knopf „Woche“), Warnliste für Buchungen auf gesperrten Plätzen,
+  Reihenfolge der Plätze per ↑↓ (`priority`). *Spiele*: alle Spiele der Woche; „Spiel eintragen“
+  legt den Termin an und bucht bei Heimspielen das Feld je `field_need` (ganz = beide Hälften in
+  Mortin) mit Aufwärmzeit und Kabinen (`assignGameCabins`: Erste Mannschaft 1, Heim 2/3, Gäste 4/5,
+  je Ort, belegt bis 30 min nach Ende); „Platz zuweisen“ für vorhandene Spiele; Auswärtsspiele
+  verweisen auf `/busse`. *Trainings*: feste Trainingszeiten pflegen; „Woche planen“ (`planWeek`)
+  schlägt je Termin einen freien, bespielbaren Platz am gewählten Ort vor (wenigste Möglichkeiten
+  zuerst; Belag, den die Mannschaft in den letzten 4 Wochen seltener hatte; dann seltener genutzter
+  Platz; dann Priorität; kein automatisches Teilen) und eine Kabine (2–5, Erste Mannschaft 1);
+  Vorschläge sind änderbar, „übernehmen“ bucht einzeln und meldet Fehler. Erste Mannschaft =
+  Name enthält „Erste“, „1. Mannschaft“ oder „Kampf“ (`isFirstTeam`). `/felder` zeigt nicht
+  bespielbare Plätze schraffiert und nicht buchbar.
+
+- **Busse** (`src/features/buses/`, `/busse`, Mehr › Busse): alle lesen, Admin plant.
+  Auswärtsspiele der Woche, „Bus zuordnen“ (Vorschlag Abfahrt 90 min vor Anstoß, Rückkehr 3 h
+  danach; belegte Busse gesperrt), Bearbeiten/Entfernen, Wochenübersicht je Bus, Busse umbenennen
+  und Sitzplätze. Termin-Ansicht eines Auswärtsspiels zeigt den Bus (`EventBusInfo`), der Kalender 🚌.
 
 - **Spielberichte** (`src/features/reports/`): Bei Spielen (MS, FS, Turnier) tragen die Trainer
   der Mannschaft in der Termin-Ansicht Ergebnis und kurzen Bericht ein (`GameReportCard`, Spalten
@@ -245,6 +269,10 @@ backup/schema.sql -f backup/data.sql` (nur in ein leeres Projekt).
   graue Kästchen belegt den Platz; Teilen nur durch den Admin, max. 2 Mannschaften. Spalten
   „Spiele auf anderen“, „Reservierung Bus“, „Sonstiges“ des Excel sind nicht übernommen. Übernahme
   der Hinrunde aus dem Excel (AP-3.7) ist optional und noch offen.
+- Wochenplanung (Annahmen, beim Nutzer nachgefragt): Bespielbarkeit je Platz und Tag; ein
+  Training belegt einen Platz (in Mortin eine Hälfte); Trainingskabinen automatisch 2–5; Busse
+  heißen vorerst „Bus 1–3“. Ändert der Admin im Vorschlag den Platz, wird die Kabine nicht neu
+  berechnet. Import der Spielpläne aus PDF (AP-3b.5) folgt später.
 
 - Spielerlisten-Import: Namen werden als „Nachname Vorname“ gelesen (erstes Wort = Nachname);
   Doppelnamen bitte in der Vorschau korrigieren. Neu angelegte Termine aus dem Import haben 17:00 als

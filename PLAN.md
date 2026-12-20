@@ -1871,12 +1871,14 @@ Unabhängiges, nur lesendes Review wie in den anderen Phasen; Befunde beheben.
 
 ### AP-3b.doc: Dokumentation Phase 3b
 
-**Status:** ☐ offen · **Umfang:** S · **Modell:** sonnet · **Abhängigkeiten:** AP-3b.rev
+**Status:** ☑ erledigt · **Umfang:** S · **Modell:** sonnet · **Abhängigkeiten:** AP-3b.rev
 
 `DOKUMENTATION.md` und `reference_file_map.md` auf den Stand von Phase 3b bringen.
 
 
 ---
+
+**Übergabenotiz:** DOKUMENTATION.md (Datenmodell, Rechte, Trigger, Komponenten Wochenplanung/Busse, offene Annahmen) und reference_file_map.md ergänzt.
 
 ### Phase 4: Trainingsphilosophie und Trainingsinhalte
 
@@ -2436,7 +2438,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-3b.4 | Busplanung | sonnet | ☑ | AP-3b.1 | AP-3b.2 | |
 | AP-3b.5 | PDF-Import Spielpläne (später) | opus | ☐ | AP-3b.3 | – | |
 | AP-3b.rev | Review Phase 3b | opus | ☑ | AP-3b.1 – AP-3b.4 | – | |
-| AP-3b.doc | Doku Phase 3b | sonnet | ☐ | AP-3b.rev | – | |
+| AP-3b.doc | Doku Phase 3b | sonnet | ☑ | AP-3b.rev | – | |
 | AP-4.1 | Datenmodell Inhalte und Medien | opus | ☐ | Phase 3 | – | |
 | AP-4.2 | Trainingsphilosophie | sonnet | ☐ | AP-4.1 | AP-4.3 | |
 | AP-4.3 | Übungsliste, Suche, Filter | sonnet | ☐ | AP-4.1 | AP-4.2 | |
@@ -2506,6 +2508,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-20 | AP-3b.3 | Vitest 128, tsc, oxlint, Playwright plan.cjs (Plätze/Prio, 4 Spiele, 7 Trainings übernommen, 2. Planung 'schon gebucht', 390px), regress.cjs | bestanden | Claude |
 | 2026-12-20 | AP-3b.4 | Vitest 132 (4 neu), tsc, oxlint, Playwright bus.cjs/busev.cjs (Admin 2 Busse, Konflikt-Anzeige, Umbenennen; Trainer nur lesen 390px; Termin + Kalender) | bestanden | Claude |
 | 2026-12-20 | AP-3b.rev | pgTAP 118, Vitest 134, tsc, oxlint, Playwright plan/bus/chk/regress | bestanden | Claude |
+| 2026-12-20 | AP-3b.doc | Sichtprüfung | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |
