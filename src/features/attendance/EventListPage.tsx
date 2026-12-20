@@ -70,7 +70,7 @@ export function EventListPage() {
   return (
     <Page>
       <Link to="/anwesenheit" className="mb-2 inline-block text-sm text-primary underline">
-        ← Alle Mannschaften
+        ← Termine
       </Link>
       <PageHeader title={`${team.data.name} – Termine`} />
       {saveTrip.error && (

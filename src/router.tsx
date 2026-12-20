@@ -1,7 +1,6 @@
-import { createBrowserRouter, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppLayout } from './components/layout/AppLayout'
 import { AdminPage } from './features/admin/AdminPage'
-import { AttendanceOverviewPage } from './features/attendance/AttendanceOverviewPage'
 import { AttendancePage } from './features/attendance/AttendancePage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { EventListPage } from './features/attendance/EventListPage'
@@ -40,11 +39,11 @@ export const routes: RouteObject[] = [
           { path: 'mannschaften', element: <TeamsPage /> },
           { path: 'mannschaften/:teamId', element: <TeamDetailPage /> },
           { path: 'mannschaften/:teamId/spieler/:playerId', element: <PlayerPage /> },
-          { path: 'anwesenheit', element: <AttendanceOverviewPage /> },
+          { path: 'anwesenheit', element: <CalendarPage /> },
           { path: 'anwesenheit/termin/:eventId', element: <AttendancePage /> },
           { path: 'anwesenheit/:teamId', element: <EventListPage /> },
           { path: 'anwesenheit/:teamId/auswertung', element: <TeamStatsPage /> },
-          { path: 'kalender', element: <CalendarPage /> },
+          { path: 'kalender', element: <Navigate to="/anwesenheit?ansicht=monat" replace /> },
           { path: 'felder', element: <FieldsPage /> },
           { path: 'spielberichte', element: <ReportsPage /> },
           { path: 'busse', element: <BusesPage /> },

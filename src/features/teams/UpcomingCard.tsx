@@ -59,7 +59,7 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
       id: c.id,
       at: c.starts_at,
       node: (
-        <Link to="/kalender">
+        <Link to="/anwesenheit">
           <Card className="flex min-h-11 items-center gap-3 border-l-4 border-amber-400 p-3 hover:ring-primary">
             <span aria-hidden="true" className="text-xl text-amber-500">
               ★

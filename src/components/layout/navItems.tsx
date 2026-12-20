@@ -35,18 +35,8 @@ export const navItems: NavItem[] = [
     ),
   },
   {
-    to: '/kalender',
-    label: 'Kalender',
-    icon: svg(
-      <>
-        <rect x="3" y="5" width="18" height="16" rx="1" />
-        <path d="M3 10h18M8 3v4M16 3v4" />
-      </>,
-    ),
-  },
-  {
     to: '/felder',
-    label: 'Felder',
+    label: 'Feldeinteilung',
     icon: svg(
       <>
         <rect x="3" y="5" width="18" height="14" rx="1" />

@@ -79,7 +79,7 @@ export function FieldsPage() {
 
   return (
     <main className="mx-auto w-full max-w-7xl p-4 md:p-8">
-      <PageHeader title="Felder" />
+      <PageHeader title="Feldeinteilung" />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
           <Button variant="ghost" aria-label="Zurück" onClick={() => go(addDays(date, -step))}>
