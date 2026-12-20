@@ -1848,11 +1848,13 @@ Vorschlag, „Übernehmen“ legt Buchungen an. Feld-Prioritäten unter Verwaltu
 
 ### AP-3b.4: Busplanung
 
-**Status:** ☐ offen · **Umfang:** M · **Modell:** sonnet · **Abhängigkeiten:** AP-3b.1
+**Status:** ☑ erledigt · **Umfang:** M · **Modell:** sonnet · **Abhängigkeiten:** AP-3b.1
 
 Seite `/busse` (alle lesen, Admin bearbeitet): Auswärtsspiele der Woche, Bus zuordnen, Abfahrt/
 Rückkehr; Konflikte sichtbar. Termin-Ansicht zeigt „Bus: … · Abfahrt …“; Kalender zeigt ein
 Bus-Symbol.
+
+**Übergabenotiz:** Seite `/busse` (Link in Mehr; alle lesen, Admin plant): Auswärtsspiele der Woche (events is_home=false, Spielarten), 'Bus zuordnen' (Vorschlag Abfahrt 90 min vor Anstoß, Rückkehr 3 h danach; belegte Busse gesperrt; mehrere Busse je Spiel), Bearbeiten/Entfernen, Wochenübersicht je Bus, 'Busse verwalten' (Name, Sitzplätze). `EventBusInfo` in der Termin-Ansicht bei Auswärtsspielen, Kalender zeigt 🚌. Hilfsfunktionen `src/features/buses/trips.ts`.
 
 ### AP-3b.5: Import Spielpläne aus PDF (später)
 
@@ -2418,7 +2420,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-3b.1 | Datenmodell Planung | opus | ☑ | Phase 3 | – | |
 | AP-3b.2 | Verteil- und Kabinenlogik | opus | ☑ | AP-3b.1 | AP-3b.4 | |
 | AP-3b.3 | Seite /planung | sonnet | ☑ | AP-3b.2 | – | |
-| AP-3b.4 | Busplanung | sonnet | ☐ | AP-3b.1 | AP-3b.2 | |
+| AP-3b.4 | Busplanung | sonnet | ☑ | AP-3b.1 | AP-3b.2 | |
 | AP-3b.5 | PDF-Import Spielpläne (später) | opus | ☐ | AP-3b.3 | – | |
 | AP-3b.rev | Review Phase 3b | opus | ☐ | AP-3b.1 – AP-3b.4 | – | |
 | AP-3b.doc | Doku Phase 3b | sonnet | ☐ | AP-3b.rev | – | |
@@ -2489,6 +2491,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-20 | AP-3b.1 | pgTAP 115 (009: 20 neu), Vitest 105, tsc, oxlint | bestanden | Claude |
 | 2026-12-20 | AP-3b.2 | Vitest 123 (18 neu), tsc, oxlint | bestanden | Claude |
 | 2026-12-20 | AP-3b.3 | Vitest 128, tsc, oxlint, Playwright plan.cjs (Plätze/Prio, 4 Spiele, 7 Trainings übernommen, 2. Planung 'schon gebucht', 390px), regress.cjs | bestanden | Claude |
+| 2026-12-20 | AP-3b.4 | Vitest 132 (4 neu), tsc, oxlint, Playwright bus.cjs/busev.cjs (Admin 2 Busse, Konflikt-Anzeige, Umbenennen; Trainer nur lesen 390px; Termin + Kalender) | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

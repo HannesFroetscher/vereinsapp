@@ -24,6 +24,12 @@ export function MorePage() {
         >
           Spielberichte
         </Link>
+        <Link
+          to="/busse"
+          className="flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-primary ring-1 ring-slate-200"
+        >
+          Busse
+        </Link>
         {isAdmin && (
           <Link
             to="/admin"

@@ -13,6 +13,7 @@ import { eventColor, eventLabel } from '../attendance/eventLabels'
 import { useAuth } from '../auth/useAuth'
 import { canEditTeam } from '../teams/canEditTeam'
 import { useMyTeamIds, useTeams } from '../teams/api'
+import { useBusTrips } from '../buses/api'
 import { useCalendarEvents } from './api'
 import { monthGrid, monthTitle, shiftMonth } from './monthGrid'
 
@@ -39,6 +40,8 @@ export function CalendarPage() {
   const fromIso = toUtcIso(weeks[0][0], '00:00')
   const toIso = toUtcIso(addDays(weeks.at(-1)![6], 1), '00:00')
   const events = useCalendarEvents(teamIds, fromIso, toIso)
+  const trips = useBusTrips(fromIso, toIso)
+  const withBus = new Set((trips.data ?? []).map((t) => t.event_id))
 
   const byDay = useMemo(() => {
     const map = new Map<string, NonNullable<typeof events.data>>()
@@ -159,6 +162,7 @@ export function CalendarPage() {
                           key={e.id}
                           className={`truncate rounded px-1 text-[11px] ${eventColor[e.type]}`}
                         >
+                          {withBus.has(e.id) && <span aria-label="mit Bus">🚌 </span>}
                           {toZoned(e.starts_at).time}{' '}
                           {multiTeam ? e.teams?.name : eventLabel[e.type]}
                         </span>
@@ -197,6 +201,7 @@ export function CalendarPage() {
                       <span className="block font-medium">
                         {toZoned(e.starts_at).time}
                         {e.ends_at ? `–${toZoned(e.ends_at).time}` : ''} · {e.teams?.name}
+                        {withBus.has(e.id) && <span title="Bus eingeplant"> · 🚌 Bus</span>}
                       </span>
                       <span className="block truncate text-sm text-slate-500">
                         {[eventLabel[e.type], e.opponent && `gegen ${e.opponent}`, e.location]
