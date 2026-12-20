@@ -29,6 +29,7 @@ export function DayGrid({
   isClickable,
   onCellClick,
   onBookingClick,
+  unavailableFieldIds,
 }: {
   date: string
   venues: GridVenue[]
@@ -37,6 +38,8 @@ export function DayGrid({
   isClickable?: (fieldId: string, minute: number) => boolean
   onCellClick?: (fieldId: string, minute: number) => void
   onBookingClick?: (b: BookingRow) => void
+  /** Plätze, die an diesem Tag nicht bespielbar sind (nicht buchbar, schraffiert) */
+  unavailableFieldIds?: Set<string>
 }) {
   const [start, end] = gridRange(date, bookings)
   const slots = (end - start) / SLOT_MINUTES
@@ -86,17 +89,27 @@ export function DayGrid({
             {v.fields.map((f) => {
               const fb = bookings.filter((b) => b.field_id === f.id)
               const laid = layoutField(fb)
+              const off = unavailableFieldIds?.has(f.id) ?? false
               return (
                 <div
                   key={f.id}
                   role="row"
-                  aria-label={`${v.name} ${f.name}`}
+                  aria-label={`${v.name} ${f.name}${off ? ', nicht bespielbar' : ''}`}
                   className="flex border-b border-slate-100 last:border-b-0"
                 >
                   <div className="sticky left-0 z-20 flex w-24 shrink-0 items-center border-r border-slate-200 bg-white px-2 text-xs leading-tight font-medium md:w-36 md:text-sm">
-                    {f.short_name}
+                    <span>
+                      {f.short_name}
+                      {off && (
+                        <span className="block text-[10px] font-semibold text-red-700">
+                          nicht bespielbar
+                        </span>
+                      )}
+                    </span>
                   </div>
-                  <div className="relative h-12 flex-1">
+                  <div
+                    className={`relative h-12 flex-1 ${off ? 'bg-[repeating-linear-gradient(45deg,#fee2e2_0,#fee2e2_6px,#fff_6px,#fff_12px)]' : ''}`}
+                  >
                     {/* Kästchen */}
                     <div
                       className="absolute inset-0 grid"
@@ -104,7 +117,7 @@ export function DayGrid({
                     >
                       {Array.from({ length: slots }, (_, i) => {
                         const m = start + i * SLOT_MINUTES
-                        const clickable = !!onCellClick && (isClickable?.(f.id, m) ?? true)
+                        const clickable = !off && !!onCellClick && (isClickable?.(f.id, m) ?? true)
                         const selected =
                           selection?.fieldId === f.id && m >= selection.start && m < selection.end
                         const cls = `h-full border-l ${m % 60 === 0 ? 'border-slate-300' : 'border-slate-100'} ${

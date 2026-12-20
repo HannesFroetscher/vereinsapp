@@ -78,6 +78,7 @@ export interface PlanInput {
 /** Kabine bleibt nach dem Ende noch so lange belegt (Duschen/Umziehen). */
 export const CABIN_AFTER_MINUTES = 30
 export const NO_FIELD_FREE = 'Kein Platz frei'
+export const FIELD_BLOCKED = 'Gebuchter Platz ist nicht bespielbar – bitte umbuchen'
 
 const TRAINING_CABINS = ['2', '3', '4', '5']
 const HOME_CABINS = ['2', '3']
@@ -189,6 +190,7 @@ export function planWeek(input: PlanInput): Proposal[] {
         field_id: own.field_id,
         cabin: own.cabin,
         status: 'vorhanden',
+        ...(blocked.has(`${own.field_id}|${date}`) ? { reason: FIELD_BLOCKED } : {}),
       })
       history.push({ team_id: slot.team_id, field_id: own.field_id })
       todo.splice(i, 1)

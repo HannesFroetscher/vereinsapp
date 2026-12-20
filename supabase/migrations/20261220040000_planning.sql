@@ -158,6 +158,7 @@ begin
     -- graues Kästchen (Aufbaupuffer) ist für Trainer Pflicht; Notizen pflegt nur der Admin
     new.with_buffer := true;
     new.note := null;
+    new.cabin_guest := null;
     v_from := public.booking_from(new.start_time, true);
     if not exists (
       select 1 from public.field_open_weeks ow
@@ -168,7 +169,8 @@ begin
   end if;
 
   -- Nicht bespielbare Plätze sind für alle gesperrt (auch für den Admin)
-  if exists (
+  -- (bei Änderungen nur, wenn Platz oder Tag wechseln: Notiz/Kabine bleiben änderbar)
+  if (tg_op = 'INSERT' or new.field_id <> old.field_id or new.date <> old.date) and exists (
     select 1 from public.field_unavailable u where u.field_id = new.field_id and u.date = new.date
   ) then
     raise exception 'Platz ist an diesem Tag nicht bespielbar';

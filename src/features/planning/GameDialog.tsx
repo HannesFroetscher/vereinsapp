@@ -47,7 +47,12 @@ export function GameDialog({
   const [kickoff, setKickoff] = useState(start ? Math.floor(toMin(start.time) / 15) * 15 : 15 * 60)
   const team = teams.find((t) => t.id === teamId)
   const need = (team?.field_need ?? 'ganz') as 'halb' | 'ganz'
-  const [duration, setDuration] = useState<number | null>(null)
+  const [duration, setDuration] = useState<number | null>(() => {
+    if (!game?.ends_at || !start) return null
+    const end = toZoned(game.ends_at)
+    const m = toMin(end.time) - toMin(start.time)
+    return end.date === start.date && DURATIONS.includes(m) ? m : null
+  })
   const minutes = duration ?? defaultGameMinutes(need)
   const [warmup, setWarmup] = useState(WARMUP_MINUTES)
   const [isHome, setIsHome] = useState(game?.is_home ?? true)
@@ -171,8 +176,13 @@ export function GameDialog({
               type="date"
               className={inputClass}
               value={date}
+              min={monday}
+              max={addDays(monday, 6)}
               disabled={!!game}
-              onChange={(e) => e.target.value && setDate(e.target.value)}
+              onChange={(e) => {
+                const v = e.target.value
+                if (v && v >= monday && v <= addDays(monday, 6)) setDate(v)
+              }}
             />
           </Field>
           <Field label="Anstoß">

@@ -4,7 +4,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { addDays, todayZoned, weekdayOf } from '../../lib/zonedTime'
 import { BackToAdmin } from '../admin/AdminPage'
 import { AvailabilityTab } from './AvailabilityTab'
-import { fmtDay } from './games'
+import { dayParam, fmtDay } from './games'
 import { GamesTab } from './GamesTab'
 import { TrainingsTab } from './TrainingsTab'
 
@@ -22,7 +22,7 @@ const short = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`
 export function PlanningPage() {
   const [params, setParams] = useSearchParams()
   const today = todayZoned()
-  const raw = params.get('woche') ?? today
+  const raw = dayParam(params.get('woche'), today)
   const monday = addDays(raw, 1 - weekdayOf(raw))
   const tab = (TABS.find(([t]) => t === params.get('tab'))?.[0] ?? 'plaetze') as Tab
   const set = (next: { woche?: string; tab?: Tab }) =>
@@ -75,9 +75,9 @@ export function PlanningPage() {
           </button>
         ))}
       </div>
-      {tab === 'plaetze' && <AvailabilityTab monday={monday} />}
-      {tab === 'spiele' && <GamesTab monday={monday} />}
-      {tab === 'trainings' && <TrainingsTab monday={monday} />}
+      {tab === 'plaetze' && <AvailabilityTab key={monday} monday={monday} />}
+      {tab === 'spiele' && <GamesTab key={monday} monday={monday} />}
+      {tab === 'trainings' && <TrainingsTab key={monday} monday={monday} />}
     </main>
   )
 }

@@ -1861,7 +1861,20 @@ Bus-Symbol.
 **Status:** ☐ offen · Nur nach Rückmeldung des Nutzers mit Beispiel-PDF (ohne echte
 Personendaten im Repo).
 
-### AP-3b.rev / AP-3b.doc: Review und Dokumentation wie in den anderen Phasen.
+### AP-3b.rev: Review Phase 3b
+
+**Status:** ☑ erledigt · **Umfang:** M · **Modell:** opus · **Abhängigkeiten:** AP-3b.1 – AP-3b.4
+
+Unabhängiges, nur lesendes Review wie in den anderen Phasen; Befunde beheben.
+
+**Übergabenotiz:** Unabhängiges Review (nur lesend): nichts Kritisches. Behoben: Trigger leert cabin_guest bei Trainern; Sperrprüfung bei Updates nur bei Platz-/Tageswechsel; vorhandene Spiele werden als Heimspiel markiert und ends_at angepasst; Tabs mit key=Woche; Spieldatum auf die Woche begrenzt; planWeek meldet eigene Buchung auf gesperrtem Platz; Warnliste im Tab Plätze; /felder zeigt nicht bespielbare Plätze schraffiert und nicht buchbar; Platzauswahl im Vorschlag sperrt belegte/gesperrte/doppelte Plätze; Aufräumfehler gemeldet; mehr Query-Invalidierung; ungültiges ?woche= abgefangen; Kalender-Busfenster +1 Tag; Platzspalte sticky. Bewusst offen: Platzwechsel im Vorschlag berechnet die Kabine nicht neu.
+
+### AP-3b.doc: Dokumentation Phase 3b
+
+**Status:** ☐ offen · **Umfang:** S · **Modell:** sonnet · **Abhängigkeiten:** AP-3b.rev
+
+`DOKUMENTATION.md` und `reference_file_map.md` auf den Stand von Phase 3b bringen.
+
 
 ---
 
@@ -2422,7 +2435,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-3b.3 | Seite /planung | sonnet | ☑ | AP-3b.2 | – | |
 | AP-3b.4 | Busplanung | sonnet | ☑ | AP-3b.1 | AP-3b.2 | |
 | AP-3b.5 | PDF-Import Spielpläne (später) | opus | ☐ | AP-3b.3 | – | |
-| AP-3b.rev | Review Phase 3b | opus | ☐ | AP-3b.1 – AP-3b.4 | – | |
+| AP-3b.rev | Review Phase 3b | opus | ☑ | AP-3b.1 – AP-3b.4 | – | |
 | AP-3b.doc | Doku Phase 3b | sonnet | ☐ | AP-3b.rev | – | |
 | AP-4.1 | Datenmodell Inhalte und Medien | opus | ☐ | Phase 3 | – | |
 | AP-4.2 | Trainingsphilosophie | sonnet | ☐ | AP-4.1 | AP-4.3 | |
@@ -2492,6 +2505,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-20 | AP-3b.2 | Vitest 123 (18 neu), tsc, oxlint | bestanden | Claude |
 | 2026-12-20 | AP-3b.3 | Vitest 128, tsc, oxlint, Playwright plan.cjs (Plätze/Prio, 4 Spiele, 7 Trainings übernommen, 2. Planung 'schon gebucht', 390px), regress.cjs | bestanden | Claude |
 | 2026-12-20 | AP-3b.4 | Vitest 132 (4 neu), tsc, oxlint, Playwright bus.cjs/busev.cjs (Admin 2 Busse, Konflikt-Anzeige, Umbenennen; Trainer nur lesen 390px; Termin + Kalender) | bestanden | Claude |
+| 2026-12-20 | AP-3b.rev | pgTAP 118, Vitest 134, tsc, oxlint, Playwright plan/bus/chk/regress | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

@@ -40,7 +40,8 @@ export function CalendarPage() {
   const fromIso = toUtcIso(weeks[0][0], '00:00')
   const toIso = toUtcIso(addDays(weeks.at(-1)![6], 1), '00:00')
   const events = useCalendarEvents(teamIds, fromIso, toIso)
-  const trips = useBusTrips(fromIso, toIso)
+  // Abfahrt kann am Vortag liegen
+  const trips = useBusTrips(toUtcIso(addDays(weeks[0][0], -1), '00:00'), toIso)
   const withBus = new Set((trips.data ?? []).map((t) => t.event_id))
 
   const byDay = useMemo(() => {

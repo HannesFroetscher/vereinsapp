@@ -43,5 +43,11 @@ export const WARMUP_MINUTES = 30
 /** Erste Mannschaft (eigene Kabine 1): Name enthält „Erste“, „1. Mannschaft“ oder „Kampf“. */
 export const isFirstTeam = (name: string) => /erste|1\.\s*mannschaft|kampf/i.test(name)
 
+/** Gültiger Kalendertag aus der Adresse (?woche=), sonst `fallback`. */
+export function dayParam(value: string | null, fallback: string) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return fallback
+  return Number.isNaN(new Date(`${value}T12:00:00Z`).getTime()) ? fallback : value
+}
+
 /** Kalendertag (YYYY-MM-DD) als „Di., 03.09.2030“. */
 export const fmtDay = (date: string) => formatDate(toUtcIso(date, '12:00'))

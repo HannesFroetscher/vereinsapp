@@ -9,7 +9,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { addDays, toUtcIso, toZoned, todayZoned, weekdayOf } from '../../lib/zonedTime'
 import { eventLabel } from '../attendance/eventLabels'
 import { useAuth } from '../auth/useAuth'
-import { fmtDay } from '../planning/games'
+import { dayParam, fmtDay } from '../planning/games'
 import {
   useAwayGames,
   useBuses,
@@ -33,7 +33,7 @@ export function BusesPage() {
   const [params, setParams] = useSearchParams()
   const { isAdmin } = useAuth()
   const today = todayZoned()
-  const raw = params.get('woche') ?? today
+  const raw = dayParam(params.get('woche'), today)
   const monday = addDays(raw, 1 - weekdayOf(raw))
   const sunday = addDays(monday, 6)
   const games = useAwayGames(monday, sunday)

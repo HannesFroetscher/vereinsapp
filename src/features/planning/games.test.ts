@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { gameFieldOptions, isFirstTeam } from './games'
+import { dayParam, gameFieldOptions, isFirstTeam } from './games'
 
 const f = (id: string, name: string, key: string | null, priority: number) => ({
   id,
@@ -35,6 +35,15 @@ describe('gameFieldOptions', () => {
     expect(gameFieldOptions([f('moos', 'Naturrasen', null, 60)], 'ganz')).toEqual([
       { key: 'moos', label: 'Naturrasen', fieldIds: ['moos'] },
     ])
+  })
+})
+
+describe('dayParam', () => {
+  it('nimmt nur gültige Tage', () => {
+    expect(dayParam('2030-09-05', 'x')).toBe('2030-09-05')
+    expect(dayParam('abc', 'x')).toBe('x')
+    expect(dayParam('2030-13-45', 'x')).toBe('x')
+    expect(dayParam(null, 'x')).toBe('x')
   })
 })
 

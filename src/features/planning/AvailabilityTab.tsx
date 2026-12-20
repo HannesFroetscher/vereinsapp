@@ -3,7 +3,7 @@ import { Card } from '../../components/ui/Card'
 import { ErrorText } from '../../components/ui/form'
 import { Spinner } from '../../components/ui/Spinner'
 import { addDays } from '../../lib/zonedTime'
-import { useVenues } from '../fields/api'
+import { useBookings, useVenues } from '../fields/api'
 import { useSetPriorities, useSetUnavailable, useUnavailable } from './api'
 import { fmtDay } from './games'
 
@@ -14,10 +14,14 @@ export function AvailabilityTab({ monday }: { monday: string }) {
   const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
   const venues = useVenues()
   const unavailable = useUnavailable(days[0], days[6])
+  const bookings = useBookings(days[0], days[6])
   const setUn = useSetUnavailable()
   const setPrio = useSetPriorities()
   const off = new Set((unavailable.data ?? []).map((u) => `${u.field_id}|${u.date}`))
   const allFields = (venues.data ?? []).flatMap((v) => v.fields)
+  const conflicts = (bookings.data ?? []).filter(
+    (b) => b.kind !== 'sperre' && off.has(`${b.field_id}|${b.date}`),
+  )
 
   if (venues.isLoading || unavailable.isLoading) return <Spinner />
 
@@ -50,6 +54,25 @@ export function AvailabilityTab({ monday }: { monday: string }) {
           Pflege). Nicht bespielbare Plätze können an diesem Tag nicht gebucht werden.
         </p>
         <ErrorText>{unavailable.error?.message ?? setUn.error?.message}</ErrorText>
+        {conflicts.length > 0 && (
+          <div
+            role="alert"
+            className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900"
+          >
+            <p className="font-semibold">
+              Buchungen auf nicht bespielbaren Plätzen – bitte umbuchen:
+            </p>
+            <ul className="list-disc pl-5">
+              {conflicts.map((b) => (
+                <li key={b.id}>
+                  {fmtDay(b.date)}, {b.start_time.slice(0, 5)} ·{' '}
+                  {b.teams?.name ?? 'ohne Mannschaft'} ·{' '}
+                  {allFields.find((f) => f.id === b.field_id)?.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-separate border-spacing-1 text-sm">
             <thead>
@@ -67,7 +90,10 @@ export function AvailabilityTab({ monday }: { monday: string }) {
               {(venues.data ?? []).map((v) =>
                 v.fields.map((f, idx) => (
                   <tr key={f.id}>
-                    <th scope="row" className="whitespace-nowrap pr-2 text-left font-normal">
+                    <th
+                      scope="row"
+                      className="sticky left-0 z-10 bg-white pr-2 text-left font-normal whitespace-nowrap"
+                    >
                       {idx === 0 && (
                         <span className="block text-xs font-bold uppercase text-primary">
                           {v.name}

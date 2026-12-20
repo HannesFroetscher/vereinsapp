@@ -52,7 +52,7 @@ export function GamesTab({ monday }: { monday: string }) {
       <ul className="space-y-2">
         {(games.data ?? []).map((g) => {
           const z = toZoned(g.starts_at)
-          const own = g.is_home ? bookingsForEvent(g, bookings.data ?? []) : []
+          const own = g.is_home !== false ? bookingsForEvent(g, bookings.data ?? []) : []
           const cabins = own.find((b) => b.cabin || b.cabin_guest)
           return (
             <li key={g.id}>

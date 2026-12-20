@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   assignGameCabins,
   cabinsOf,
+  FIELD_BLOCKED,
   planWeek,
   type PlanBooking,
   type PlanField,
@@ -139,6 +140,17 @@ describe('planWeek', () => {
       bookings: [booking({ field_id: 'nr-nord', date: '2030-09-03', team_id: 'u11', cabin: '3' })],
     })
     expect(p).toMatchObject({ field_id: 'nr-nord', status: 'vorhanden', cabin: '3' })
+    expect(p.reason).toBeUndefined()
+  })
+
+  it('meldet eine vorhandene Buchung auf einem nicht bespielbaren Platz', () => {
+    const [p] = planWeek({
+      ...base,
+      slots: [slot('u11', 2, '17:00', '18:30')],
+      bookings: [booking({ field_id: 'nr-nord', date: '2030-09-03', team_id: 'u11' })],
+      unavailable: [{ field_id: 'nr-nord', date: '2030-09-03' }],
+    })
+    expect(p).toMatchObject({ status: 'vorhanden', reason: FIELD_BLOCKED })
   })
 
   it('plant Mannschaften mit den wenigsten Möglichkeiten zuerst', () => {

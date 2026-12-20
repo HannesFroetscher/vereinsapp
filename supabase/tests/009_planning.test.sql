@@ -1,7 +1,7 @@
 -- AP-3b.1: Planung – Platzbelag/Priorität, nicht bespielbare Plätze, Trainingszeiten, Busse
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(23);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role)
 values
@@ -51,6 +51,9 @@ select throws_ok(
      select id, 'e3000000-0000-0000-0000-000000000001', '2030-10-12 12:00+02', '2030-10-12 19:00+02' from public.buses limit 1 $$,
   '42501', null, 'Trainer plant keinen Bus');
 select is((select count(*)::int from public.buses), 3, 'Trainer liest Busse');
+insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id, cabin, cabin_guest)
+values ('f7000000-0000-0000-0000-000000000001', 'f6000000-0000-0000-0000-000000000001', '2030-10-07', '17:00', '18:30', 'c3000000-0000-0000-0000-00000000000a', '2', '4');
+select is((select cabin_guest from public.field_bookings where id = 'f7000000-0000-0000-0000-000000000001'), null, 'Trainer setzt keine Gästekabine');
 
 -- ---------- Admin ----------
 set local request.jwt.claims to '{"sub":"a3000000-0000-0000-0000-000000000003","role":"authenticated"}';
@@ -61,6 +64,13 @@ select throws_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
      values ('f6000000-0000-0000-0000-000000000001', '2030-10-08', '17:00', '18:30', 'c3000000-0000-0000-0000-00000000000a') $$,
   'P0001', 'Platz ist an diesem Tag nicht bespielbar', 'Auch Admin bucht keinen gesperrten Platz');
+insert into public.field_unavailable (field_id, date) values ('f6000000-0000-0000-0000-000000000001', '2030-10-07');
+select lives_ok(
+  $$ update public.field_bookings set cabin = '3' where id = 'f7000000-0000-0000-0000-000000000001' $$,
+  'Kabine einer bestehenden Buchung auf gesperrtem Platz bleibt änderbar');
+select throws_ok(
+  $$ update public.field_bookings set date = '2030-10-08' where id = 'f7000000-0000-0000-0000-000000000001' $$,
+  'P0001', 'Platz ist an diesem Tag nicht bespielbar', 'Verschieben auf gesperrten Tag abgelehnt');
 select lives_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind, cabin, cabin_guest)
      values ('f6000000-0000-0000-0000-000000000001', '2030-10-09', '15:00', '17:00', 'c3000000-0000-0000-0000-00000000000a', 'spiel', '2', '4') $$,

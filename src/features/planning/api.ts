@@ -147,7 +147,15 @@ export function useSaveGame() {
     }) => {
       let eventId = event.id
       const created = !eventId
-      if (created) {
+      if (!created) {
+        // vorhandenes Spiel: als Heimspiel markieren und Ende an die Spieldauer anpassen
+        check(
+          await supabase
+            .from('events')
+            .update({ is_home: event.is_home, ends_at: event.ends_at })
+            .eq('id', eventId!),
+        )
+      } else {
         const row = check(await supabase.from('events').insert(event).select('id').single())
         if (!row) throw new Error('Termin konnte nicht angelegt werden.')
         eventId = row.id
@@ -157,7 +165,13 @@ export function useSaveGame() {
           .from('field_bookings')
           .insert(bookings.map((b) => ({ ...b, event_id: eventId })))
         if (res.error) {
-          if (created) await supabase.from('events').delete().eq('id', eventId!)
+          if (created) {
+            const undo = await supabase.from('events').delete().eq('id', eventId!)
+            if (undo.error)
+              throw new Error(
+                `${res.error.message} (Der Termin wurde angelegt, konnte aber nicht wieder entfernt werden – bitte im Kalender löschen.)`,
+              )
+          }
           throw new Error(res.error.message)
         }
       }
@@ -166,7 +180,8 @@ export function useSaveGame() {
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['planning-games'] })
       void qc.invalidateQueries({ queryKey: ['field-bookings'] })
-      void qc.invalidateQueries({ queryKey: ['events'] })
+      for (const key of ['events', 'event', 'away-games', 'adjacent-events', 'today-events'])
+        void qc.invalidateQueries({ queryKey: [key] })
     },
   })
 }

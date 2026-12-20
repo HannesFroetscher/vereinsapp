@@ -16,6 +16,7 @@ import {
   useVenues,
   type BookingRow,
 } from './api'
+import { useUnavailable } from '../planning/api'
 import { BookingDialog } from './BookingDialog'
 import { CopyWeekDialog } from './CopyWeekDialog'
 import { DayGrid } from './DayGrid'
@@ -52,6 +53,7 @@ export function FieldsPage() {
   const from = days[0]
   const to = days.at(-1)!
   const bookings = useBookings(from, to)
+  const unavailable = useUnavailable(from, to)
   const openWeeks = useOpenWeeks(addDays(from, 1 - weekdayOf(from)), to)
   const setOpen = useSetWeekOpen()
   const weekOpen = openWeeks.data?.has(monday) ?? false
@@ -165,6 +167,11 @@ export function FieldsPage() {
                 date={d}
                 venues={venues.data ?? []}
                 bookings={dayBookings}
+                unavailableFieldIds={
+                  new Set(
+                    (unavailable.data ?? []).filter((u) => u.date === d).map((u) => u.field_id),
+                  )
+                }
                 isClickable={
                   isAdmin
                     ? undefined

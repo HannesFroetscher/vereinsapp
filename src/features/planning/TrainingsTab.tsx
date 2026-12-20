@@ -6,7 +6,7 @@ import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { Spinner } from '../../components/ui/Spinner'
 import { addDays } from '../../lib/zonedTime'
 import { bookingError, useBookings, useSaveBookings, useVenues } from '../fields/api'
-import { fromMin, toMin } from '../fields/grid'
+import { fromMin, occupied, toMin } from '../fields/grid'
 import { useTeams } from '../teams/api'
 import { useAddTrainingSlots, useDeleteTrainingSlot, useTrainingSlots, useUnavailable } from './api'
 import { planWeek, type Proposal } from './distribute'
@@ -78,6 +78,32 @@ export function TrainingsTab({ monday }: { monday: string }) {
       firstTeamIds: new Set(teams.filter((t) => isFirstTeam(t.name)).map((t) => t.id)),
     })
     setRows(proposals.map((p) => ({ ...p, include: p.status === 'neu' })))
+  }
+
+  /** Warum ein Platz für eine Vorschlagszeile nicht wählbar ist (kein automatisches Teilen). */
+  const fieldProblem = (fieldId: string, r: Row, index: number) => {
+    if ((unavailable.data ?? []).some((u) => u.field_id === fieldId && u.date === r.date))
+      return 'nicht bespielbar'
+    const range = occupied({ start_time: r.start_time, end_time: r.end_time, with_buffer: true })
+    const hit = (b: { start_time: string; end_time: string; with_buffer: boolean }) => {
+      const [a, z] = occupied(b)
+      return a < range[1] && z > range[0]
+    }
+    if ((week.data ?? []).some((b) => b.field_id === fieldId && b.date === r.date && hit(b)))
+      return 'belegt'
+    if (
+      rows?.some(
+        (o, k) =>
+          k !== index &&
+          o.include &&
+          o.status === 'neu' &&
+          o.field_id === fieldId &&
+          o.date === r.date &&
+          hit({ ...o, with_buffer: true }),
+      )
+    )
+      return 'schon vorgeschlagen'
+    return null
   }
 
   const patch = (i: number, values: Partial<Row>) =>
@@ -180,7 +206,15 @@ export function TrainingsTab({ monday }: { monday: string }) {
                             />
                           ) : (
                             <span className="text-xs text-slate-500">
-                              {r.status === 'vorhanden' ? 'schon gebucht' : r.reason}
+                              {r.status === 'vorhanden' ? (
+                                r.reason ? (
+                                  <span className="font-semibold text-red-700">{r.reason}</span>
+                                ) : (
+                                  'schon gebucht'
+                                )
+                              ) : (
+                                r.reason
+                              )}
                             </span>
                           )}
                         </td>
@@ -197,11 +231,15 @@ export function TrainingsTab({ monday }: { monday: string }) {
                               value={r.field_id ?? ''}
                               onChange={(e) => patch(i, { field_id: e.target.value })}
                             >
-                              {options.map((f) => (
-                                <option key={f.id} value={f.id}>
-                                  {venueName(f.venue_id)} · {f.name}
-                                </option>
-                              ))}
+                              {options.map((f) => {
+                                const why = fieldProblem(f.id, r, i)
+                                return (
+                                  <option key={f.id} value={f.id} disabled={!!why}>
+                                    {venueName(f.venue_id)} · {f.name}
+                                    {why ? ` – ${why}` : ''}
+                                  </option>
+                                )
+                              })}
                             </select>
                           ) : (
                             fieldName(r.field_id)
