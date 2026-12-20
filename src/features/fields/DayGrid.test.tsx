@@ -18,6 +18,7 @@ const booking: BookingRow = {
   team_id: 't',
   kind: 'training',
   cabin: '3',
+  cabin_guest: null,
   with_buffer: true,
   note: null,
   event_id: null,

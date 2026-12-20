@@ -77,6 +77,77 @@ export type Database = {
           },
         ]
       }
+      bus_trips: {
+        Row: {
+          bus_id: string
+          created_at: string
+          created_by: string | null
+          depart_at: string
+          event_id: string
+          id: string
+          note: string | null
+          return_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bus_id: string
+          created_at?: string
+          created_by?: string | null
+          depart_at: string
+          event_id: string
+          id?: string
+          note?: string | null
+          return_at: string
+        }
+        Update: {
+          bus_id?: string
+          created_at?: string
+          created_by?: string | null
+          depart_at?: string
+          event_id?: string
+          id?: string
+          note?: string | null
+          return_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'bus_trips_bus_id_fkey'
+            columns: ['bus_id']
+            isOneToOne: false
+            referencedRelation: 'buses'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'bus_trips_event_id_fkey'
+            columns: ['event_id']
+            isOneToOne: false
+            referencedRelation: 'events'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      buses: {
+        Row: {
+          id: string
+          name: string
+          seats: number | null
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          name: string
+          seats?: number | null
+          sort_order?: number
+        }
+        Update: {
+          id?: string
+          name?: string
+          seats?: number | null
+          sort_order?: number
+        }
+        Relationships: []
+      }
       events: {
         Row: {
           created_at: string
@@ -156,6 +227,7 @@ export type Database = {
       field_bookings: {
         Row: {
           cabin: string | null
+          cabin_guest: string | null
           created_at: string
           created_by: string | null
           date: string
@@ -172,6 +244,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cabin?: string | null
+          cabin_guest?: string | null
           created_at?: string
           created_by?: string | null
           date: string
@@ -187,6 +260,7 @@ export type Database = {
         }
         Update: {
           cabin?: string | null
+          cabin_guest?: string | null
           created_at?: string
           created_by?: string | null
           date?: string
@@ -243,13 +317,42 @@ export type Database = {
         }
         Relationships: []
       }
+      field_unavailable: {
+        Row: {
+          date: string
+          field_id: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          date: string
+          field_id: string
+          note?: string | null
+        }
+        Update: {
+          date?: string
+          field_id?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'field_unavailable_field_id_fkey'
+            columns: ['field_id']
+            isOneToOne: false
+            referencedRelation: 'fields'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       fields: {
         Row: {
           full_field_key: string | null
           id: string
           name: string
+          priority: number
           short_name: string
           sort_order: number
+          surface: string
           venue_id: string
         }
         ComputedFields: never
@@ -257,16 +360,20 @@ export type Database = {
           full_field_key?: string | null
           id?: string
           name: string
+          priority?: number
           short_name: string
           sort_order?: number
+          surface?: string
           venue_id: string
         }
         Update: {
           full_field_key?: string | null
           id?: string
           name?: string
+          priority?: number
           short_name?: string
           sort_order?: number
+          surface?: string
           venue_id?: string
         }
         Relationships: [
@@ -473,6 +580,65 @@ export type Database = {
             columns: ['team_id']
             isOneToOne: false
             referencedRelation: 'teams'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      team_training_slots: {
+        Row: {
+          cabin_auto: boolean
+          created_at: string
+          end_time: string
+          id: string
+          season_id: string
+          start_time: string
+          team_id: string
+          venue_id: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          cabin_auto?: boolean
+          created_at?: string
+          end_time: string
+          id?: string
+          season_id: string
+          start_time: string
+          team_id: string
+          venue_id: string
+          weekday: number
+        }
+        Update: {
+          cabin_auto?: boolean
+          created_at?: string
+          end_time?: string
+          id?: string
+          season_id?: string
+          start_time?: string
+          team_id?: string
+          venue_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'team_training_slots_season_id_fkey'
+            columns: ['season_id']
+            isOneToOne: false
+            referencedRelation: 'seasons'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'team_training_slots_team_id_fkey'
+            columns: ['team_id']
+            isOneToOne: false
+            referencedRelation: 'teams'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'team_training_slots_venue_id_fkey'
+            columns: ['venue_id']
+            isOneToOne: false
+            referencedRelation: 'venues'
             referencedColumns: ['id']
           },
         ]

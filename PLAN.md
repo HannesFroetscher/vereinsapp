@@ -1800,7 +1800,7 @@ Branch: `phase-3b-planung`
 
 ### AP-3b.1: Datenmodell Planung
 
-**Status:** ☐ offen · **Umfang:** M · **Modell:** opus · **Abhängigkeiten:** Phase 3
+**Status:** ☑ erledigt · **Umfang:** M · **Modell:** opus · **Abhängigkeiten:** Phase 3
 
 **Vorgehen (TDD, pgTAP zuerst):**
 - `fields` erweitern: `surface text not null check (surface in ('naturrasen','kunstrasen'))`
@@ -1811,10 +1811,12 @@ Branch: `phase-3b-planung`
 - `team_training_slots(id, season_id, team_id, venue_id, weekday 1–7, start_time, end_time,
   cabin_auto boolean default true)` – feste Trainingszeiten; nur Admin schreibt, alle lesen.
 - `field_bookings` erweitern: `cabin_guest text` (Gästekabine bei Heimspielen).
-- `buses(id, name unique, seats int, sort_order)`; `bus_trips(id, bus_id, event_id unique,
+- `buses(id, name unique, seats int, sort_order)`; `bus_trips(id, bus_id, event_id; unique(bus_id, event_id),
   depart_at timestamptz, return_at timestamptz, note, check return_at > depart_at)`; Trigger:
   Überschneidung desselben Busses → Fehler. Lesen alle, schreiben Admin.
 - Seed: 3 Busse (Platzhalternamen), Trainingszeiten der Seed-Mannschaften.
+
+**Übergabenotiz:** Migration `20261220040000_planning.sql`: fields.surface/priority (+Trigger Belag aus Name), field_unavailable (check_field_booking lehnt ab, auch Admin), team_training_slots, field_bookings.cabin_guest, buses (3 Platzhalter 'Bus 1–3' per Migration, IDs 52000000-…), bus_trips (mehrere Busse pro Termin erlaubt, unique(bus_id,event_id), Überschneidungs-Trigger). Seed: Trainingszeiten U11/U13/Erste. Typen neu generiert.
 
 ### AP-3b.2: Verteil- und Kabinenlogik (reine Funktionen)
 
@@ -2409,7 +2411,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-3.7 | Import Hinrunde (optional) | opus | ☐ | AP-3.4 | – | |
 | AP-3.rev | Review Phase 3 | opus | ☑ | AP-3.1 – AP-3.7 | – | |
 | AP-3.doc | Doku Phase 3 | sonnet | ☑ | AP-3.rev | – | |
-| AP-3b.1 | Datenmodell Planung | opus | ☐ | Phase 3 | – | |
+| AP-3b.1 | Datenmodell Planung | opus | ☑ | Phase 3 | – | |
 | AP-3b.2 | Verteil- und Kabinenlogik | opus | ☐ | AP-3b.1 | AP-3b.4 | |
 | AP-3b.3 | Seite /planung | sonnet | ☐ | AP-3b.2 | – | |
 | AP-3b.4 | Busplanung | sonnet | ☐ | AP-3b.1 | AP-3b.2 | |
@@ -2480,6 +2482,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | | Phase 3 Integration + Regression | | | |
 | 2026-12-19 | AP-3.rev | Review-Bericht | bestanden | Claude |
 | 2026-12-19 | AP-3.doc | Sichtprüfung | bestanden | Claude |
+| 2026-12-20 | AP-3b.1 | pgTAP 115 (009: 20 neu), Vitest 105, tsc, oxlint | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

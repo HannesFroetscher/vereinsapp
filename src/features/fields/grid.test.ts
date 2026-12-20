@@ -21,6 +21,7 @@ const b = (p: Partial<Booking>): Booking => ({
   team_id: p.team_id === undefined ? 't1' : p.team_id,
   kind: p.kind ?? 'training',
   cabin: p.cabin ?? null,
+  cabin_guest: null,
   with_buffer: p.with_buffer ?? true,
   note: null,
   event_id: p.event_id ?? null,
