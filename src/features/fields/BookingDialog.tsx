@@ -102,7 +102,8 @@ export function BookingDialog({
   const [note, setNote] = useState(existing?.note ?? '')
   const [eventId, setEventId] = useState(existing?.event_id ?? '')
   const [alsoPartner, setAlsoPartner] = useState(true)
-  // neue Buchung: '' = automatisch (passender Termin, sonst neuer), 'neu', 'ohne' oder Termin-ID
+  // neue Buchung: '' = automatisch (passender Termin, sonst neuer), 'neu' oder Termin-ID;
+  // Mannschaftsbuchungen gibt es nur mit Termin (Termin gelöscht → Buchung gelöscht)
   const [eventChoice, setEventChoice] = useState('')
   const [gameType, setGameType] = useState<EventType>('meisterschaft')
   const events = useTeamEvents(teamId, date)
@@ -336,7 +337,6 @@ export function BookingDialog({
                   {ev.opponent ? ` gegen ${ev.opponent}` : ''} verknüpfen
                 </option>
               ))}
-              <option value="ohne">Ohne Termin</option>
             </select>
           </Field>
         )}

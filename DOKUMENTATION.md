@@ -203,6 +203,9 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   gewählt.
   Wird unter „Felder“ eine verknüpfte Buchung gelöscht, löscht `useDeleteBooking` auch den Termin
   (mit Präsenzen), sofern keine andere Buchung mehr daran hängt; die Rückfrage sagt das an.
+  Umgekehrt löscht das Löschen eines Termins seine Platzbuchungen (Fremdschlüssel `event_id`
+  `on delete cascade`, Migration `20261220080000_booking_follows_event.sql`). Neue
+  Mannschaftsbuchungen gibt es nur mit Termin (neu oder verknüpft).
 - **Import alter Anwesenheitslisten**: Spalte A Name, B Geburtsdatum, ab C je Einheit; Zeile 1
   Datum (auch Text „05.09.2026“, „Di 08.09.26“), Zeile 2 Art (ausgeschrieben oder Kürzel,
   `eventTypeOf`; Spalte A darf beschriftet sein), ab Zeile 3 Spieler mit 1/E/U, leer oder 0 =

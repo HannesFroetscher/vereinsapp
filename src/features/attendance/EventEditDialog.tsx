@@ -31,7 +31,7 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
         </>
       ) : (
         <div className="space-y-3">
-          <p>Die Anwesenheit dieses Termins wird ebenfalls gelöscht.</p>
+          <p>Die Präsenzen und die Platzbuchung dieses Termins werden ebenfalls gelöscht.</p>
           {isSeries && (
             <fieldset className="rounded-lg bg-slate-50 p-3">
               <legend className="sr-only">Umfang</legend>

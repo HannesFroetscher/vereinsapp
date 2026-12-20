@@ -2516,6 +2516,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-20 | Reiter „Kalender“ (statt Termine, Filter für Trainer nur Meine/Alle, Admins auch einzeln) und neuer Reiter „Anwesenheitslisten“ (alle Mannschaften, eigene bearbeiten) | Vitest 139, tsc, oxlint, Playwright (regress 14 OK, Kalender-/Listen-Check Trainer und Admin, Handy-Leiste) | bestanden | Claude |
 | 2026-12-20 | „+ Termin“ im Kalender; Termin mit Platz und Platzbuchung mit Termin verknüpft; Reiter „Präsenzen“ und „Felder“ | Vitest 139, tsc, oxlint, pgTAP 131, Playwright (regress 14 OK; Termin mit Platz, Buchung legt Termin an, belegter Platz → Hinweis, Admin-Mannschaftswahl) | bestanden | Claude |
 | 2026-12-20 | Buchung löschen löscht verknüpften Termin; Kopfzeile „AFC St. Martin Moos“ | Vitest 139, tsc, oxlint, Playwright (Buchung → Termin angelegt → beide gelöscht; Kopfzeile Handy) | bestanden | Claude |
+| 2026-12-20 | Termin löschen löscht Platzbuchung (FK cascade); keine Mannschaftsbuchung ohne Termin | pgTAP 134, Vitest 139, tsc, oxlint, Playwright (regress 14 OK, Buchung ↔ Termin löschen) | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |
