@@ -1820,17 +1820,19 @@ Branch: `phase-3b-planung`
 
 ### AP-3b.2: Verteil- und Kabinenlogik (reine Funktionen)
 
-**Status:** ☐ offen · **Umfang:** L · **Modell:** opus · **Abhängigkeiten:** AP-3b.1
+**Status:** ☑ erledigt · **Umfang:** L · **Modell:** opus · **Abhängigkeiten:** AP-3b.1
 
 `src/features/planning/distribute.ts` + Tests:
 - `planWeek({ monday, slots, fields, unavailable, bookings, history })` → Vorschlag je
   Trainingstermin: Platz (nur Plätze des gewählten Orts, bespielbar, frei inkl. Puffer), Kabine.
   Reihenfolge: Mannschaften mit wenigsten Alternativen zuerst; je Mannschaft der Belag bevorzugt,
-  den sie in `history` (letzte 4 Wochen) seltener hatte; bei Gleichstand Feldpriorität; danach
-  der Platz, auf dem die Mannschaft zuletzt am seltensten war. Ohne freien Platz → Eintrag mit
+  den sie in `history` (letzte 4 Wochen) seltener hatte; bei Gleichstand der Platz, auf dem die
+  Mannschaft zuletzt am seltensten war; danach Feldpriorität. Ohne freien Platz → Eintrag mit
   Grund „kein Platz frei“.
 - `assignCabins(games, existing)`: Erste Mannschaft → 1; Heim 2/3, Gast 4/5 – gleichzeitig
   laufende Spiele bekommen unterschiedliche Kabinen; Trainings 2–5 (nie 1 außer Erste).
+
+**Übergabenotiz:** `src/features/planning/distribute.ts`: planWeek (Plätze nur am gewählten Ort, bespielbar, frei inkl. Puffer; wenigste Möglichkeiten zuerst; Belag seltener → Platz seltener → Priorität; vorhandene Buchung der Mannschaft wird übernommen; 'Kein Platz frei'), assignGameCabins (Erste 1, Heim 2/3, Gäste 4/5, je Ort, Kabine belegt bis 30 min nach Ende), cabinsOf. Trainings teilen keine Plätze automatisch.
 
 ### AP-3b.3: Seite `/planung` (Admin) – Schritt 1 Plätze, Schritt 2 Spiele, Schritt 3 Trainings
 
@@ -2412,7 +2414,7 @@ Wird während der Ausführung gepflegt. Legende: ☐ offen · ◐ in Arbeit · �
 | AP-3.rev | Review Phase 3 | opus | ☑ | AP-3.1 – AP-3.7 | – | |
 | AP-3.doc | Doku Phase 3 | sonnet | ☑ | AP-3.rev | – | |
 | AP-3b.1 | Datenmodell Planung | opus | ☑ | Phase 3 | – | |
-| AP-3b.2 | Verteil- und Kabinenlogik | opus | ☐ | AP-3b.1 | AP-3b.4 | |
+| AP-3b.2 | Verteil- und Kabinenlogik | opus | ☑ | AP-3b.1 | AP-3b.4 | |
 | AP-3b.3 | Seite /planung | sonnet | ☐ | AP-3b.2 | – | |
 | AP-3b.4 | Busplanung | sonnet | ☐ | AP-3b.1 | AP-3b.2 | |
 | AP-3b.5 | PDF-Import Spielpläne (später) | opus | ☐ | AP-3b.3 | – | |
@@ -2483,6 +2485,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-19 | AP-3.rev | Review-Bericht | bestanden | Claude |
 | 2026-12-19 | AP-3.doc | Sichtprüfung | bestanden | Claude |
 | 2026-12-20 | AP-3b.1 | pgTAP 115 (009: 20 neu), Vitest 105, tsc, oxlint | bestanden | Claude |
+| 2026-12-20 | AP-3b.2 | Vitest 123 (18 neu), tsc, oxlint | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |
