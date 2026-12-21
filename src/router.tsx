@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AppLayout } from './components/layout/AppLayout'
 import { AdminPage } from './features/admin/AdminPage'
 import { AttendancePage } from './features/attendance/AttendancePage'
@@ -53,7 +53,8 @@ export const routes: RouteObject[] = [
           { path: 'spielberichte', element: <ReportsPage /> },
           { path: 'busse', element: <BusesPage /> },
           { path: 'training', element: <TrainingPage /> },
-          { path: 'training/philosophie', element: <PhilosophyPage /> },
+          { path: 'training/prinzipien', element: <PhilosophyPage /> },
+          { path: 'training/philosophie', element: <Navigate to="/training/prinzipien" replace /> },
           { path: 'training/ajax-turnier', element: <AjaxPage /> },
           { path: 'training/:kategorie', element: <CategoryPage /> },
           { path: 'training/*', element: <ComingSoonPage title="Training" /> },

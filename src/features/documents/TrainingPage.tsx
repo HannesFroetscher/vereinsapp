@@ -4,17 +4,17 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { useUnitCounts } from '../training/api'
 import { TRAINING_CATEGORIES } from '../training/categories'
 
-/** Reiter „Training“: oben die Trainingsphilosophie (PDF), darunter die Kategorien der Übungen. */
+/** Reiter „Training“: oben die Trainingsprinzipien (PDF), darunter die Kategorien der Übungen. */
 export function TrainingPage() {
   const counts = useUnitCounts()
   return (
     <Page>
       <PageHeader title="Training" />
       <Link
-        to="/training/philosophie"
+        to="/training/prinzipien"
         className="mb-6 flex min-h-12 items-center justify-center gap-2 rounded-lg bg-primary px-4 font-semibold text-white hover:bg-primary/90"
       >
-        <span aria-hidden="true">📘</span> Trainingsphilosophie
+        <span aria-hidden="true">📘</span> Trainingsprinzipien
       </Link>
       <h2 className="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">
         Trainingsübungen

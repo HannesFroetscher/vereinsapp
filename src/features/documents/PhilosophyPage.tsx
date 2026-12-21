@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { PdfViewer } from '../../components/pdf/PdfViewer'
 import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorText } from '../../components/ui/form'
@@ -9,7 +10,7 @@ import { formatDate } from '../../lib/zonedTime'
 import { useAuth } from '../auth/useAuth'
 import { PHILOSOPHY_FILE, useDeleteDocument, useDocument, useUploadDocument } from './api'
 
-/** Trainingsphilosophie des Vereins als PDF: alle lesen, Admins laden hoch, ersetzen, löschen. */
+/** Trainingsprinzipien des Vereins als PDF: alle lesen, Admins laden hoch, ersetzen, löschen. */
 export function PhilosophyPage() {
   const { isAdmin } = useAuth()
   const doc = useDocument(PHILOSOPHY_FILE)
@@ -21,12 +22,12 @@ export function PhilosophyPage() {
       <Link to="/training" className="mb-2 inline-block text-sm text-primary underline">
         ← Training
       </Link>
-      <PageHeader title="Trainingsphilosophie" />
+      <PageHeader title="Trainingsprinzipien" />
       {doc.isLoading && <Spinner />}
       <ErrorText>{doc.error?.message}</ErrorText>
       {doc.data === null && (
         <EmptyState>
-          Noch keine Trainingsphilosophie hinterlegt.
+          Noch keine Trainingsprinzipien hinterlegt.
           {isAdmin && ' Lade unten ein PDF hoch.'}
         </EmptyState>
       )}
@@ -37,9 +38,9 @@ export function PhilosophyPage() {
               href={doc.data.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 font-semibold text-white hover:bg-primary/90"
+              className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary ring-1 ring-slate-200 hover:bg-primary/10"
             >
-              PDF öffnen
+              PDF öffnen / herunterladen
             </a>
             {doc.data.updatedAt && (
               <span className="text-sm text-slate-600">
@@ -47,12 +48,7 @@ export function PhilosophyPage() {
               </span>
             )}
           </div>
-          {/* Vorschau nur am größeren Bildschirm; Handys öffnen PDFs besser direkt */}
-          <iframe
-            title="Trainingsphilosophie"
-            src={doc.data.url}
-            className="hidden h-[75vh] w-full rounded-lg bg-white ring-1 ring-slate-200 md:block"
-          />
+          <PdfViewer url={doc.data.url} title="Trainingsprinzipien" />
         </>
       )}
       {isAdmin && (
@@ -83,7 +79,7 @@ export function PhilosophyPage() {
               className="mt-3"
               disabled={del.isPending}
               onClick={() => {
-                if (window.confirm('Trainingsphilosophie (PDF) wirklich löschen?')) del.mutate()
+                if (window.confirm('Trainingsprinzipien (PDF) wirklich löschen?')) del.mutate()
               }}
             >
               PDF löschen

@@ -115,7 +115,8 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/ajax/AjaxPage.tsx` | Seite Ajax-Turnier | `AjaxPage` | `schedule.ts`, `RoundTimer` |
 | `src/features/ajax/RoundTimer.tsx` | Rundenuhr | `RoundTimer` | – |
 | `src/features/documents/api.ts` | Dokument laden (signierter Link), hochladen, löschen | `useDocument`, `useUploadDocument`, `useDeleteDocument`, `PHILOSOPHY_FILE` | `lib/supabase` |
-| `src/features/documents/PhilosophyPage.tsx` | Trainingsphilosophie als PDF ansehen, Admin verwaltet | `PhilosophyPage` | `api.ts` |
+| `src/components/pdf/PdfViewer.tsx` | PDF direkt in der Seite anzeigen (pdf.js, alle Seiten als Canvas) | `PdfViewer` | `pdfjs-dist` |
+| `src/features/documents/PhilosophyPage.tsx` | Trainingsprinzipien als PDF ansehen (direkt angezeigt), Admin verwaltet | `PhilosophyPage` | `api.ts` |
 | `src/features/documents/TrainingPage.tsx` | Reiter Training: Knopf Trainingsphilosophie und Kategorien | `TrainingPage` | – |
 | `supabase/tests/012_booking_follows_event.test.sql` | pgTAP: Buchung verschwindet mit dem Termin | 3 Tests | – |
 | `supabase/tests/006_grants.test.sql` | pgTAP-Tests der Tabellenrechte | 3 Tests | – |

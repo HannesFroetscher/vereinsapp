@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { PdfViewer } from '../../components/pdf/PdfViewer'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -126,6 +127,11 @@ function UnitCard({
           loading="lazy"
           className="mt-3 max-h-[60vh] w-full rounded-lg bg-slate-50 object-contain"
         />
+      )}
+      {unit.url && kind === 'pdf' && (
+        <div className="mt-3">
+          <PdfViewer url={unit.url} title={unit.title} />
+        </div>
       )}
       {unit.url && kind === 'video' && (
         <video

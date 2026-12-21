@@ -206,9 +206,11 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Umgekehrt löscht das Löschen eines Termins seine Platzbuchungen (Fremdschlüssel `event_id`
   `on delete cascade`, Migration `20261220080000_booking_follows_event.sql`). Neue
   Mannschaftsbuchungen gibt es nur mit Termin (neu oder verknüpft).
-- **Training / Trainingsphilosophie** (`src/features/documents/`): Reiter „Training“
-  (`TrainingPage`) mit Knopf „Trainingsphilosophie“ oben (`/training/philosophie`,
-  `PhilosophyPage`). Das PDF liegt im privaten Storage-Bucket `dokumente`
+- **Training / Trainingsprinzipien** (`src/features/documents/`): Reiter „Training“
+  (`TrainingPage`) mit Knopf „Trainingsprinzipien“ oben (`/training/prinzipien`, alte Adresse
+  `/training/philosophie` leitet um; `PhilosophyPage`). Das PDF wird mit `PdfViewer`
+  (`src/components/pdf/`, pdf.js `pdfjs-dist`, bei Bedarf nachgeladen) direkt in der Seite
+  angezeigt, auch am Handy; ebenso PDFs von Trainingsübungen. Das PDF liegt im privaten Storage-Bucket `dokumente`
   (`trainingsphilosophie.pdf`, max. 20 MB, nur PDF; Migration `20261220090000_documents.sql`):
   alle Angemeldeten lesen (Link 1 Stunde gültig, Vorschau ab Tablet-Breite), Admins laden hoch,
   ersetzen und löschen. „Spielberichte“ steht nicht mehr unter „Mehr“ (Startseite hat den Knopf).
