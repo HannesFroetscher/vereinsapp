@@ -53,3 +53,15 @@ export function useSetFeedbackDone() {
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   })
 }
+
+/** Feedback endgültig löschen (nur Admin, RLS). */
+export function useDeleteFeedback() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const rows = check(await supabase.from('feedback').delete().eq('id', id).select('id'))
+      if (!rows?.length) throw new Error('Konnte nicht gelöscht werden.')
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  })
+}

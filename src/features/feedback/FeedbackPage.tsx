@@ -9,11 +9,17 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
 import { formatDateTime } from '../../lib/zonedTime'
 import { useAuth } from '../auth/useAuth'
-import { useFeedback, useSendFeedback, useSetFeedbackDone, type Feedback } from './api'
+import {
+  useDeleteFeedback,
+  useFeedback,
+  useSendFeedback,
+  useSetFeedbackDone,
+  type Feedback,
+} from './api'
 
 /**
  * „Feedback an den Verein“ (unter Mehr): Trainer schreiben an die Admins, auf Wunsch anonym,
- * und sehen ihr bisheriges Feedback. Admins sehen alle Rückmeldungen und haken sie ab.
+ * und sehen ihr bisheriges Feedback. Admins sehen alle Rückmeldungen haken sie ab oder löschen sie.
  */
 export function FeedbackPage() {
   const { state, isAdmin } = useAuth()
@@ -21,6 +27,7 @@ export function FeedbackPage() {
   const list = useFeedback()
   const send = useSendFeedback()
   const setDone = useSetFeedbackDone()
+  const remove = useDeleteFeedback()
   const [message, setMessage] = useState('')
   const [anonymous, setAnonymous] = useState(false)
   const [sent, setSent] = useState(false)
@@ -42,14 +49,26 @@ export function FeedbackPage() {
       </p>
       <p className="mt-1 text-sm whitespace-pre-wrap">{f.message}</p>
       {admin && (
-        <Button
-          variant="ghost"
-          className="mt-1 min-h-9 text-sm"
-          disabled={setDone.isPending}
-          onClick={() => setDone.mutate({ id: f.id, done: !f.done })}
-        >
-          {f.done ? 'Wieder offen' : '✓ Erledigt'}
-        </Button>
+        <div className="mt-1 flex flex-wrap gap-1">
+          <Button
+            variant="ghost"
+            className="min-h-9 text-sm"
+            disabled={setDone.isPending}
+            onClick={() => setDone.mutate({ id: f.id, done: !f.done })}
+          >
+            {f.done ? 'Wieder offen' : '✓ Erledigt'}
+          </Button>
+          <Button
+            variant="ghost"
+            className="min-h-9 text-sm text-red-700 hover:bg-red-50"
+            disabled={remove.isPending}
+            onClick={() => {
+              if (window.confirm('Dieses Feedback endgültig löschen?')) remove.mutate(f.id)
+            }}
+          >
+            🗑 Löschen
+          </Button>
+        </div>
       )}
     </li>
   )
@@ -77,7 +96,9 @@ export function FeedbackPage() {
             </label>
           </div>
           {list.isLoading && <Spinner />}
-          <ErrorText>{list.error?.message || setDone.error?.message}</ErrorText>
+          <ErrorText>
+            {list.error?.message || setDone.error?.message || remove.error?.message}
+          </ErrorText>
           {!list.isLoading && inbox.length === 0 && <EmptyState>Kein offenes Feedback.</EmptyState>}
           <ul className="flex flex-col gap-2">{inbox.map((f) => item(f, true))}</ul>
         </section>

@@ -191,7 +191,10 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Wochenplanung** (`src/features/planning/`, `/planung`, nur Admin, Karte in Verwaltung):
   Wochenwahl `?woche=`, drei Schritte `?tab=`. _Plätze_: Raster Platz × Tag bespielbar/nicht
   (`field_unavailable`, Knopf „Woche“), Warnliste für Buchungen auf gesperrten Plätzen,
-  Reihenfolge der Plätze per ↑↓ (`priority`). _Spiele_: alle Spiele der Woche; „Spiel eintragen“
+  Reihenfolge der Plätze per ↑↓ (`priority`), „Sonstiges eintragen“ (`OtherBookingsCard`:
+  Beschreibung mit Vorschlägen `OTHER_SUGGESTIONS` aus `fields/grid.ts`, mehrere Plätze × Tage,
+  Von/Bis; legt Buchungen `kind = 'sonstiges'` ohne Mannschaft mit `note` an, Liste der Woche mit
+  Löschen; die Trainingsverteilung lässt diese Plätze frei). _Spiele_: alle Spiele der Woche; „Spiel eintragen“
   legt den Termin an und bucht bei Heimspielen das Feld je `field_need` (ganz = beide Hälften in
   Mortin) mit Aufwärmzeit und Kabinen (`assignGameCabins`: Erste Mannschaft 1, Heim 2/3, Gäste 4/5,
   je Ort, belegt bis 30 min nach Ende); „Platz zuweisen“ für vorhandene Spiele; Auswärtsspiele
@@ -248,7 +251,8 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Feedback an den Verein** (`src/features/feedback/`, `/feedback`, unter „Mehr“): Trainer schreiben
   an die Admins, optional anonym (dann wird kein Absender gespeichert). Tabelle `feedback`
   (`user_id`, `message`, `done`); RLS: eigenes lesen, Admins lesen alles und setzen `done`
-  („✓ Erledigt“, Filter „Erledigte zeigen“).
+  („✓ Erledigt“, Filter „Erledigte zeigen“) oder löschen es endgültig („🗑 Löschen“ mit Rückfrage,
+  `useDeleteFeedback`).
 - **Wichtige Dokumente** (`src/features/documents/ClubDocumentsPage.tsx`, `clubDocs.ts`): unter
   „Mehr“ (`/dokumente`). Tabelle `club_documents` (Titel, Datei im Bucket `dokumente` unter
   `wichtig/<id>/`); alle Angemeldeten lesen, nur Admins legen an und löschen (RLS). Erlaubt: PDF

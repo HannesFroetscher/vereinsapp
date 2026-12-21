@@ -6,6 +6,7 @@ import { addDays } from '../../lib/zonedTime'
 import { useBookings, useVenues } from '../fields/api'
 import { useSetPriorities, useSetUnavailable, useUnavailable } from './api'
 import { fmtDay } from './games'
+import { OtherBookingsCard } from './OtherBookingsCard'
 
 const DAY_SHORT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 
@@ -135,6 +136,8 @@ export function AvailabilityTab({ monday }: { monday: string }) {
           </table>
         </div>
       </Card>
+
+      <OtherBookingsCard monday={monday} />
 
       <Card>
         <h2 className="mb-1 font-semibold">Reihenfolge der Plätze (Priorität)</h2>

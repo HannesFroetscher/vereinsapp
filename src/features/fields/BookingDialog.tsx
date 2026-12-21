@@ -20,6 +20,7 @@ import {
   fieldNeedWarning,
   fromMin,
   occupied,
+  OTHER_SUGGESTIONS,
   SLOT_MINUTES,
   toMin,
   type FieldInfo,
@@ -34,15 +35,6 @@ const KINDS: [Kind, string][] = [
   ['spiel', 'Spiel (MS/FS)'],
   ['sperre', 'Platz gesperrt'],
   ['sonstiges', 'Sonstiges (Musikkapelle, Camp, Externe …)'],
-]
-
-/** Vorschläge für „Sonstiges“ (frei änderbar). */
-const OTHER_SUGGESTIONS = [
-  'Musikkapelle Marschprobe',
-  'Externe Mannschaft',
-  'Trainingslager',
-  'DELTA Fördertraining',
-  'JuniorCamp',
 ]
 
 /** Termine einer Mannschaft an einem Tag (zum Verknüpfen). */

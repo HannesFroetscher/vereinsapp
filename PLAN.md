@@ -2540,6 +2540,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | Feldplan: „Sonstiges“ mit Bezeichnung (Musikkapelle, Camps, Externe …), ohne Mannschaft, eigene Farbe | tsc, oxlint, Vitest 150, Playwright Sonstiges 2 + Regression 14 | bestanden | Claude |
 | 2026-12-21 | Gesamte Jugendliste (Suche, Filter Mannschaft/Stammverein) | tsc, oxlint, Vitest 150, Playwright Jugendliste 6 | bestanden | Claude |
 | 2026-12-21 | Platz auf Start und im Kalender (gebuchtes Feld, sonst Ort), St. Leonhard als Ort ohne Feldplan | tsc, oxlint, Vitest 155, Playwright platz (8) + alle 6 Felder, regress 14/14 | bestanden | Claude |
+| 2026-12-21 | Wochenplanung: Sonstiges eintragen (mehrere Plätze × Tage); Admin löscht Feedback | tsc, oxlint, Vitest 155, pgTAP 194, Playwright wsonst (5) + fbdel (5), regress 14/14 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

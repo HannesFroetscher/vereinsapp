@@ -1,5 +1,5 @@
 begin;
-select plan(7);
+select plan(9);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('a2400000-0000-0000-0000-000000000001', 't1@fb.test', '{"full_name":"T1"}', 'authenticated', 'authenticated'),
@@ -28,6 +28,13 @@ select is((select count(*)::int from public.feedback where message like 'pgTAP%'
 select is((select count(*)::int from public.feedback where message like 'pgTAP%' and done), 0, 'Trainer kann nicht erledigen');
 update public.feedback set done = true where message = 'pgTAP Lob';
 select is((select done from public.feedback where message = 'pgTAP Lob'), true, 'Admin markiert erledigt');
+
+set local request.jwt.claims to '{"sub":"a2400000-0000-0000-0000-000000000001","role":"authenticated"}';
+delete from public.feedback where message = 'pgTAP Lob';
+set local request.jwt.claims to '{"sub":"a2400000-0000-0000-0000-000000000003","role":"authenticated"}';
+select is((select count(*)::int from public.feedback where message = 'pgTAP Lob'), 1, 'Trainer kann nicht löschen');
+delete from public.feedback where message = 'pgTAP Lob';
+select is((select count(*)::int from public.feedback where message = 'pgTAP Lob'), 0, 'Admin löscht Feedback');
 
 select * from finish();
 rollback;

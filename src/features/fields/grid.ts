@@ -161,3 +161,12 @@ export function bookingsForEvent(
       overlap([toMin(b.start_time), toMin(b.end_time)], [start, end]),
   )
 }
+
+/** Vorschläge für „Sonstiges“ (frei änderbar). */
+export const OTHER_SUGGESTIONS = [
+  'Musikkapelle Marschprobe',
+  'Externe Mannschaft',
+  'Trainingslager',
+  'DELTA Fördertraining',
+  'JuniorCamp',
+]
