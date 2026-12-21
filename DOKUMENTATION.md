@@ -186,13 +186,11 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Name enthält „Erste“, „1. Mannschaft“ oder „Kampf“ (`isFirstTeam`). `/felder` zeigt nicht
   bespielbare Plätze schraffiert und nicht buchbar.
 
-- **Busübersicht** (`src/features/buses/`, `/busse`, Knopf „🚌 Busübersicht“ im Kalender): alle lesen,
-  Admin plant. Vereinstermine: Admins buchen den Bus direkt in der Vereinstermin-Karte im Kalender
-  (`EventBusInfo` mit `club`); die Wochenübersicht zeigt diese Fahrten als „Verein: …“.
-  Auswärtsspiele der Woche, „Bus zuordnen“ (Vorschlag Abfahrt 90 min vor Anstoß, Rückkehr 3 h
-  danach; belegte Busse gesperrt), Bearbeiten/Entfernen, Wochenübersicht je Bus, Busse umbenennen
-  und Sitzplätze. Termin-Ansicht eines Auswärtsspiels zeigt den Bus (`EventBusInfo`), der Kalender 🚌.
-
+- **Busübersicht** (`src/features/buses/`, `/busse`, Knopf „🚌 Busübersicht“ im Kalender):
+  Monatsansicht für alle; Tage mit reservierten Bussen sind markiert (Handy: 🚌 mit Anzahl, PC:
+  Busnamen), ein Tag zeigt die Fahrten mit Zeit und Ziel (Mannschaftstermin verlinkt bzw.
+  „Verein: …“). `?tag=YYYY-MM-DD` (alt `?woche=`) wählt den Tag. Gebucht wird in der Termin-Ansicht
+  (`EventBusInfo`) bzw. von Admins in der Vereinstermin-Karte; Admins benennen Busse unten um.
 - **Vereinstermine** (`src/features/club/`): Admins tragen im Kalender über „+ Vereinstermin“
   Sitzungen, Fortbildungen usw. ein (`ClubEventDialog`, auch bearbeiten/löschen); alle sehen sie im
   Kalender (gelb). Als „wichtig“ markierte erscheinen auf der Startseite unter „Demnächst“

@@ -28,7 +28,7 @@ export function useUpdateBus() {
 }
 
 const TRIP_COLS =
-  'id, bus_id, event_id, club_event_id, depart_at, return_at, note, club_events(title)'
+  'id, bus_id, event_id, club_event_id, depart_at, return_at, note, club_events(title), events(type, opponent, location, teams(name))'
 
 /** Busfahrten, die im Zeitraum [fromIso, toIso) abfahren. */
 export function useBusTrips(fromIso: string, toIso: string) {

@@ -92,7 +92,7 @@ export function GamesTab({ monday }: { monday: string }) {
                 )}
                 {g.is_home === false && (
                   <Link
-                    to={`/busse?woche=${monday}`}
+                    to={`/busse?tag=${monday}`}
                     className="text-sm font-semibold text-primary underline"
                   >
                     Bus planen

@@ -82,7 +82,7 @@ export function EventBusInfo({
           </button>
         )}
         <Link
-          to={`/busse?woche=${day}`}
+          to={`/busse?tag=${day}`}
           className="inline-flex min-h-9 items-center text-primary underline"
         >
           Busplanung

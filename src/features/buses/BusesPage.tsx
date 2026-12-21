@@ -1,58 +1,73 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
-import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorText } from '../../components/ui/form'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
-import { addDays, toUtcIso, toZoned, todayZoned, weekdayOf } from '../../lib/zonedTime'
-import { eventLabel, isGame } from '../attendance/eventLabels'
+import { addDays, toUtcIso, toZoned, todayZoned } from '../../lib/zonedTime'
+import { eventLabel } from '../attendance/eventLabels'
 import { useAuth } from '../auth/useAuth'
+import { monthGrid, monthTitle, shiftMonth } from '../calendar/monthGrid'
 import { dayParam, fmtDay } from '../planning/games'
-import {
-  useAwayGames,
-  useBuses,
-  useBusTrips,
-  useDeleteTrip,
-  useUpdateBus,
-  type AwayGame,
-  type BusTrip,
-} from './api'
-import { TripDialog } from './TripDialog'
+import { useBuses, useBusTrips, useUpdateBus, type BusTrip } from './api'
 
-const short = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`
-/** „Sa., 09.01.2027 08:30“ bzw. nur Uhrzeit am selben Tag */
-const when = (iso: string, sameDay?: string) => {
-  const z = toZoned(iso)
-  return z.date === sameDay ? z.time : `${fmtDay(z.date)} ${z.time}`
+const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
+
+/** Ziel einer Fahrt: „U11 · Meisterschaft bei X“ bzw. „Verein: Titel“. */
+function tripTarget(t: BusTrip) {
+  if (t.club_events) return `Verein: ${t.club_events.title}`
+  const e = t.events
+  if (!e) return ''
+  return [
+    e.teams?.name,
+    `${eventLabel[e.type]}${e.opponent ? ` bei ${e.opponent}` : ''}`,
+    e.location,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
-/** `/busse` – Busplanung für Auswärtsspiele (alle lesen, Admin plant). */
+/** Alle Tage, an denen der Bus unterwegs ist (Abfahrt bis Rückkehr). */
+function tripDays(t: BusTrip) {
+  const from = toZoned(t.depart_at).date
+  const to = toZoned(t.return_at).date
+  const days: string[] = []
+  for (let d = from; d <= to && days.length < 14; d = addDays(d, 1)) days.push(d)
+  return days
+}
+
+/**
+ * `/busse` – Busübersicht als Monatsansicht: an welchen Tagen welche Busse reserviert sind.
+ * Gebucht wird in der Termin-Ansicht bzw. in der Vereinstermin-Karte im Kalender.
+ */
 export function BusesPage() {
   const [params, setParams] = useSearchParams()
   const { isAdmin } = useAuth()
   const today = todayZoned()
-  const raw = dayParam(params.get('woche'), today)
-  const monday = addDays(raw, 1 - weekdayOf(raw))
-  const sunday = addDays(monday, 6)
-  const games = useAwayGames(monday, sunday)
+  // ?tag=YYYY-MM-DD (auch alte Links ?woche=…) wählt Monat und Tag
+  const start = dayParam(params.get('tag') ?? params.get('woche'), today)
+  const [month, setMonth] = useState(start.slice(0, 7))
+  const [selected, setSelected] = useState(start)
+  const weeks = monthGrid(month)
+  const first = weeks[0][0]
+  const last = weeks[weeks.length - 1][6]
   const buses = useBuses()
-  // einen Tag Rand, damit Fahrten über den Wochenwechsel als Konflikt erkannt werden
+  // Rand davor, damit mehrtägige Fahrten aus dem Vormonat erscheinen
   const trips = useBusTrips(
-    toUtcIso(addDays(monday, -1), '00:00'),
-    toUtcIso(addDays(sunday, 2), '00:00'),
+    toUtcIso(addDays(first, -7), '00:00'),
+    toUtcIso(addDays(last, 1), '00:00'),
   )
-  const del = useDeleteTrip()
-  const [dialog, setDialog] = useState<{ game: AwayGame; trip?: BusTrip } | null>(null)
-  const go = (d: string) => setParams({ woche: d }, { replace: true })
   const busName = (id: string) => buses.data?.find((b) => b.id === id)?.name ?? 'Bus'
 
-  const weekTrips = (trips.data ?? []).filter((t) => {
-    const d = toZoned(t.depart_at).date
-    return d >= monday && d <= sunday
-  })
-  const gameOf = (eventId: string) => games.data?.find((g) => g.id === eventId)
+  const byDay = new Map<string, BusTrip[]>()
+  for (const t of trips.data ?? [])
+    for (const d of tripDays(t)) byDay.set(d, [...(byDay.get(d) ?? []), t])
+  const goMonth = (m: string) => {
+    setMonth(m)
+    setParams({}, { replace: true })
+  }
+  const dayTrips = byDay.get(selected) ?? []
 
   return (
     <main className="mx-auto w-full max-w-5xl p-4 md:p-8">
@@ -60,160 +75,130 @@ export function BusesPage() {
         ← Kalender
       </Link>
       <PageHeader title="Busübersicht" />
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" aria-label="Vorige Woche" onClick={() => go(addDays(monday, -7))}>
-            ←
-          </Button>
-          <p className="whitespace-nowrap font-semibold" aria-live="polite">
-            Woche {short(monday)} – {short(sunday)}
-            {sunday.slice(0, 4)}
-          </p>
-          <Button variant="ghost" aria-label="Nächste Woche" onClick={() => go(addDays(monday, 7))}>
-            →
-          </Button>
-        </div>
-        <Button variant="secondary" onClick={() => go(today)}>
-          Diese Woche
+      <div className="mb-3 flex items-center justify-center gap-1">
+        <Button
+          variant="ghost"
+          aria-label="Voriger Monat"
+          onClick={() => goMonth(shiftMonth(month, -1))}
+        >
+          ←
+        </Button>
+        <p className="min-w-40 text-center font-semibold" aria-live="polite">
+          {monthTitle(month)}
+        </p>
+        <Button
+          variant="ghost"
+          aria-label="Nächster Monat"
+          onClick={() => goMonth(shiftMonth(month, 1))}
+        >
+          →
         </Button>
       </div>
-      <ErrorText>
-        {games.error?.message ?? trips.error?.message ?? buses.error?.message ?? del.error?.message}
-      </ErrorText>
-      {games.isLoading || trips.isLoading || buses.isLoading ? (
+      <ErrorText>{trips.error?.message ?? buses.error?.message}</ErrorText>
+      {trips.isLoading || buses.isLoading ? (
         <Spinner />
       ) : (
-        <div className="space-y-6">
-          <section>
-            <h2 className="mb-2 font-semibold">
-              Auswärtsspiele, Mannschaftstage und sonstige Termine
-            </h2>
-            {!games.data?.length && (
-              <EmptyState>Keine Auswärtsspiele oder Mannschaftstage in dieser Woche.</EmptyState>
-            )}
-            <ul className="space-y-2">
-              {(games.data ?? []).map((g) => {
-                const z = toZoned(g.starts_at)
-                const mine = (trips.data ?? []).filter((t) => t.event_id === g.id)
-                return (
-                  <li key={g.id}>
-                    <Card>
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div>
-                          <p className="font-semibold">
-                            {g.teams?.name}
-                            {g.opponent ? ` bei ${g.opponent}` : ''}
-                          </p>
-                          <p className="text-sm text-slate-600">
-                            {fmtDay(z.date)}, {isGame(g.type) ? 'Anstoß ' : ''}
-                            {z.time} · {eventLabel[g.type]}
-                            {g.location ? ` · ${g.location}` : ''}
-                          </p>
-                        </div>
-                        {isAdmin && mine.length < (buses.data ?? []).length && (
-                          <Button variant="secondary" onClick={() => setDialog({ game: g })}>
-                            Bus zuordnen
-                          </Button>
-                        )}
-                      </div>
-                      {mine.length === 0 ? (
-                        <p className="mt-2 text-sm text-amber-800">Noch kein Bus eingeplant</p>
-                      ) : (
-                        <ul className="mt-2 space-y-1">
-                          {mine.map((t) => (
-                            <li
-                              key={t.id}
-                              className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 px-3 py-1 text-sm"
-                            >
-                              <span className="font-semibold">🚌 {busName(t.bus_id)}</span>
-                              <span>
-                                Abfahrt {when(t.depart_at, z.date)} · zurück{' '}
-                                {when(t.return_at, z.date)}
-                              </span>
-                              {t.note && <span className="text-slate-600">· {t.note}</span>}
-                              {isAdmin && (
-                                <span className="ml-auto flex gap-1">
-                                  <Button
-                                    variant="ghost"
-                                    className="min-h-9 text-sm"
-                                    onClick={() => setDialog({ game: g, trip: t })}
-                                  >
-                                    Bearbeiten
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    className="min-h-9 text-sm"
-                                    aria-label={`${busName(t.bus_id)} entfernen`}
-                                    disabled={del.isPending}
-                                    onClick={() => del.mutate(t.id)}
-                                  >
-                                    ×
-                                  </Button>
-                                </span>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </Card>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="mb-2 font-semibold">Wochenübersicht je Bus</h2>
-            <div className="grid gap-3 md:grid-cols-3">
-              {(buses.data ?? []).map((b) => {
-                const list = weekTrips.filter((t) => t.bus_id === b.id)
-                return (
-                  <Card key={b.id}>
-                    <p className="font-semibold">
-                      {b.name}
-                      {b.seats ? (
-                        <span className="text-sm font-normal text-slate-600">
-                          {' '}
-                          · {b.seats} Plätze
-                        </span>
-                      ) : null}
-                    </p>
-                    {!list.length ? (
-                      <p className="text-sm text-slate-600">frei</p>
-                    ) : (
-                      <ul className="mt-1 space-y-1 text-sm">
-                        {list.map((t) => {
-                          const g = t.event_id ? gameOf(t.event_id) : undefined
-                          return (
-                            <li key={t.id}>
-                              {when(t.depart_at)}–{when(t.return_at, toZoned(t.depart_at).date)}
-                              {g
-                                ? ` · ${g.teams?.name}${g.location ? ` → ${g.location}` : ''}`
-                                : t.club_events
-                                  ? ` · Verein: ${t.club_events.title}`
-                                  : ''}
-                            </li>
-                          )
-                        })}
-                      </ul>
-                    )}
-                  </Card>
-                )
-              })}
+        <>
+          <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
+            <div className="grid grid-cols-7 border-b border-slate-200 text-center text-xs font-semibold text-slate-500">
+              {WEEKDAYS.map((w) => (
+                <div key={w} className="py-2">
+                  {w}
+                </div>
+              ))}
             </div>
+            <div role="grid" aria-label={`Busse ${monthTitle(month)}`}>
+              {weeks.map((week) => (
+                <div key={week[0]} role="row" className="grid grid-cols-7">
+                  {week.map((d) => {
+                    const list = byDay.get(d) ?? []
+                    const busIds = [...new Set(list.map((t) => t.bus_id))]
+                    const inMonth = d.startsWith(month)
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        role="gridcell"
+                        aria-selected={d === selected}
+                        aria-label={`${fmtDay(d)}, ${list.length ? `${busIds.length} ${busIds.length === 1 ? 'Bus' : 'Busse'} reserviert` : 'frei'}`}
+                        onClick={() => setSelected(d)}
+                        className={`flex min-h-14 flex-col items-stretch gap-0.5 border-b border-l border-slate-100 p-1 text-left md:min-h-20 ${
+                          inMonth ? '' : 'bg-slate-50 text-slate-400'
+                        } ${d === selected ? 'ring-2 ring-primary ring-inset' : ''} ${
+                          list.length && inMonth ? 'bg-amber-50' : ''
+                        }`}
+                      >
+                        <span
+                          className={`self-end text-xs ${
+                            d === today
+                              ? 'flex h-6 w-6 items-center justify-center rounded-full bg-primary font-bold text-white'
+                              : ''
+                          }`}
+                        >
+                          {Number(d.slice(8))}
+                        </span>
+                        {busIds.length > 0 && (
+                          <span className="text-center text-xs font-semibold text-amber-900 md:hidden">
+                            🚌{busIds.length > 1 ? ` ${busIds.length}` : ''}
+                          </span>
+                        )}
+                        <span className="hidden flex-col gap-0.5 md:flex">
+                          {busIds.map((id) => (
+                            <span
+                              key={id}
+                              className="truncate rounded bg-amber-100 px-1 text-[11px] text-amber-900"
+                            >
+                              🚌 {busName(id)}
+                            </span>
+                          ))}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <section className="mt-4" aria-label="Busse am gewählten Tag">
+            <h2 className="mb-2 font-semibold">{fmtDay(selected)}</h2>
+            {!dayTrips.length ? (
+              <EmptyState>Alle Busse frei.</EmptyState>
+            ) : (
+              <ul className="space-y-2">
+                {dayTrips.map((t) => (
+                  <li key={t.id} className="rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200">
+                    <p className="font-semibold">
+                      🚌 {busName(t.bus_id)} · {toZoned(t.depart_at).time}–
+                      {toZoned(t.return_at).time}
+                      {toZoned(t.return_at).date !== toZoned(t.depart_at).date &&
+                        ` (bis ${fmtDay(toZoned(t.return_at).date)})`}
+                    </p>
+                    <p className="text-slate-600">
+                      {t.event_id ? (
+                        <Link
+                          to={`/anwesenheit/termin/${t.event_id}`}
+                          className="text-primary underline"
+                        >
+                          {tripTarget(t)}
+                        </Link>
+                      ) : (
+                        tripTarget(t)
+                      )}
+                      {t.note ? ` · ${t.note}` : ''}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
-          {isAdmin && <BusAdmin buses={buses.data ?? []} />}
-        </div>
-      )}
-      {dialog && (
-        <TripDialog
-          game={dialog.game}
-          trip={dialog.trip}
-          buses={buses.data ?? []}
-          trips={trips.data ?? []}
-          onClose={() => setDialog(null)}
-        />
+          {isAdmin && (
+            <div className="mt-6">
+              <BusAdmin buses={buses.data ?? []} />
+            </div>
+          )}
+        </>
       )}
     </main>
   )
