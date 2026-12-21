@@ -14,6 +14,7 @@ import { useAuth } from '../auth/useAuth'
 import { canEditTeam } from '../teams/canEditTeam'
 import { useMyTeamIds, useTeams } from '../teams/api'
 import { useBusTrips } from '../buses/api'
+import { ClubRsvp } from '../club/ClubRsvp'
 import { clubKindLabel, useClubEvents, type ClubEvent } from '../club/api'
 import { ClubEventDialog } from '../club/ClubEventDialog'
 import { NewEventDialog } from '../attendance/NewEventDialog'
@@ -83,7 +84,7 @@ export function CalendarPage() {
           <ul className="mb-2 space-y-2">
             {dayClub.map((c) => (
               <li key={c.id}>
-                <Card className="flex items-center gap-2 border-l-4 border-amber-400 p-3">
+                <Card className="flex items-start gap-2 border-l-4 border-amber-400 p-3">
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium">
                       {toZoned(c.starts_at).time}
@@ -98,6 +99,10 @@ export function CalendarPage() {
                       {['Verein', clubKindLabel[c.kind], c.location].filter(Boolean).join(' · ')}
                     </span>
                     {c.note && <span className="block text-sm text-slate-600">{c.note}</span>}
+                    <ClubRsvp
+                      eventId={c.id}
+                      past={(c.ends_at ?? c.starts_at) < new Date().toISOString()}
+                    />
                   </span>
                   {isAdmin && (
                     <button

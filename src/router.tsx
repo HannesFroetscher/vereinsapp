@@ -7,6 +7,7 @@ import { CalendarPage } from './features/calendar/CalendarPage'
 import { EventListPage } from './features/attendance/EventListPage'
 import { PhilosophyPage } from './features/documents/PhilosophyPage'
 import { TrainingPage } from './features/documents/TrainingPage'
+import { CategoryPage } from './features/training/CategoryPage'
 import { FieldsPage } from './features/fields/FieldsPage'
 import { BusesPage } from './features/buses/BusesPage'
 import { PlanningPage } from './features/planning/PlanningPage'
@@ -52,6 +53,7 @@ export const routes: RouteObject[] = [
           { path: 'busse', element: <BusesPage /> },
           { path: 'training', element: <TrainingPage /> },
           { path: 'training/philosophie', element: <PhilosophyPage /> },
+          { path: 'training/:kategorie', element: <CategoryPage /> },
           { path: 'training/*', element: <ComingSoonPage title="Training" /> },
           { path: 'mehr', element: <MorePage /> },
           {

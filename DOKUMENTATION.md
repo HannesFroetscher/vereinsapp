@@ -212,6 +212,17 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   (`trainingsphilosophie.pdf`, max. 20 MB, nur PDF; Migration `20261220090000_documents.sql`):
   alle Angemeldeten lesen (Link 1 Stunde gültig, Vorschau ab Tablet-Breite), Admins laden hoch,
   ersetzen und löschen. „Spielberichte“ steht nicht mehr unter „Mehr“ (Startseite hat den Knopf).
+- **Trainingseinheiten** (`src/features/training/`): im Reiter „Training“ unter der
+  Trainingsphilosophie vier Kategorien (`categories.ts`: Minispiele Aufwärmen, 1 gegen 1,
+  Spielformen, Abschlussspiele; `/training/:kategorie`, `CategoryPage`). Tabelle `training_units`
+  (Titel, Beschreibung, Datei); Datei im Bucket `dokumente` unter `training/<id>/…` (PDF, PNG,
+  JPG, GIF, WebP, MP4, WebM, max. 50 MB). Bilder/GIFs und Videos werden direkt angezeigt, PDFs
+  über „PDF öffnen“. Alle lesen, nur Admins legen an und löschen (Migration
+  `20261221010000_training_units.sql`). Seitentitel unter „Felder“ wieder „Feldeinteilung“.
+- **Zu-/Absagen zu Vereinsterminen** (`club/ClubRsvp.tsx`, Tabelle `club_event_responses`,
+  Migration `20261221020000_club_event_responses.sql`): im Kalender je Vereinstermin „Zusage“ /
+  „Absage“ (nochmal tippen nimmt zurück, vergangene Termine gesperrt) und „n Zusagen · m Absagen“
+  mit Namen. Alle sehen die Rückmeldungen, ändern nur die eigene.
 - **Import alter Anwesenheitslisten**: Spalte A Name, B Geburtsdatum, ab C je Einheit; Zeile 1
   Datum (auch Text „05.09.2026“, „Di 08.09.26“), Zeile 2 Art (ausgeschrieben oder Kürzel,
   `eventTypeOf`; Spalte A darf beschriftet sein), ab Zeile 3 Spieler mit 1/E/U, leer oder 0 =

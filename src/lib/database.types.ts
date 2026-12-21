@@ -148,6 +148,36 @@ export type Database = {
         }
         Relationships: []
       }
+      club_event_responses: {
+        Row: {
+          event_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          status: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          event_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'club_event_responses_event_id_fkey'
+            columns: ['event_id']
+            isOneToOne: false
+            referencedRelation: 'club_events'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       club_events: {
         Row: {
           created_at: string
@@ -718,6 +748,40 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      training_units: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          file_path: string | null
+          file_type: string | null
+          id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          file_path?: string | null
+          file_type?: string | null
+          id?: string
+          title: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          file_path?: string | null
+          file_type?: string | null
+          id?: string
+          title?: string
+        }
+        Relationships: []
       }
       venues: {
         Row: {

@@ -99,9 +99,17 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/migrations/20261220080000_booking_follows_event.sql` | Termin gelöscht → Platzbuchungen gelöscht | FK `field_bookings_event_id_fkey` on delete cascade | `fields.sql` |
 | `supabase/migrations/20261220090000_documents.sql` | Storage-Bucket `dokumente` mit Policies (lesen alle, schreiben Admin) | Bucket, Policies `dokumente_*` | Basis-Migration (`is_admin`) |
 | `supabase/tests/013_documents.test.sql` | pgTAP: Bucket privat, Trainer liest, Admin lädt hoch | 4 Tests | – |
+| `supabase/migrations/20261221010000_training_units.sql` | Trainingseinheiten nach Kategorien; Bucket erlaubt Bilder/Videos (50 MB) | `training_units` | `documents.sql` |
+| `supabase/migrations/20261221020000_club_event_responses.sql` | Zu-/Absagen zu Vereinsterminen | `club_event_responses` | `club_events.sql` |
+| `supabase/tests/014_training_units.test.sql` | pgTAP Trainingseinheiten | 5 Tests | – |
+| `supabase/tests/015_club_event_responses.test.sql` | pgTAP Zu-/Absagen | 5 Tests | – |
+| `src/features/training/categories.ts` | Kategorien, erlaubte Dateitypen | `TRAINING_CATEGORIES`, `categoryBySlug`, `fileKind` | – |
+| `src/features/training/api.ts` | Einheiten laden (signierte Links), anlegen mit Upload, löschen | `useUnits`, `useUnitCounts`, `useCreateUnit`, `useDeleteUnit` | `lib/supabase` |
+| `src/features/training/CategoryPage.tsx` | Einheiten einer Kategorie, Admin-Dialog | `CategoryPage` | `api.ts` |
+| `src/features/club/ClubRsvp.tsx` | Zusage/Absage-Knöpfe mit Namensliste | `ClubRsvp` | `club/api` |
 | `src/features/documents/api.ts` | Dokument laden (signierter Link), hochladen, löschen | `useDocument`, `useUploadDocument`, `useDeleteDocument`, `PHILOSOPHY_FILE` | `lib/supabase` |
 | `src/features/documents/PhilosophyPage.tsx` | Trainingsphilosophie als PDF ansehen, Admin verwaltet | `PhilosophyPage` | `api.ts` |
-| `src/features/documents/TrainingPage.tsx` | Reiter Training mit Knopf Trainingsphilosophie | `TrainingPage` | – |
+| `src/features/documents/TrainingPage.tsx` | Reiter Training: Knopf Trainingsphilosophie und Kategorien | `TrainingPage` | – |
 | `supabase/tests/012_booking_follows_event.test.sql` | pgTAP: Buchung verschwindet mit dem Termin | 3 Tests | – |
 | `supabase/tests/006_grants.test.sql` | pgTAP-Tests der Tabellenrechte | 3 Tests | – |
 | `supabase/tests/007_fields_rls.test.sql` | pgTAP: Rechte und Belegungsregeln der Feldeinteilung (20) | – | – |

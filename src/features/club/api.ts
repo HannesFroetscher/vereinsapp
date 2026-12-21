@@ -57,3 +57,73 @@ export function useDeleteClubEvent() {
     onSettled: () => void qc.invalidateQueries({ queryKey: ['club-events'] }),
   })
 }
+
+export type RsvpStatus = 'zusage' | 'absage'
+export interface ClubResponse {
+  user_id: string
+  status: RsvpStatus
+  name: string
+}
+
+/** Zu- und Absagen zu einem Vereinstermin, mit Namen. */
+export function useClubResponses(eventId: string) {
+  return useQuery({
+    queryKey: ['club-responses', eventId],
+    queryFn: async (): Promise<ClubResponse[]> => {
+      const rows =
+        check(
+          await supabase
+            .from('club_event_responses')
+            .select('user_id, status')
+            .eq('event_id', eventId),
+        ) ?? []
+      if (!rows.length) return []
+      const profiles =
+        check(
+          await supabase
+            .from('profiles')
+            .select('id, full_name')
+            .in(
+              'id',
+              rows.map((r) => r.user_id),
+            ),
+        ) ?? []
+      const names = new Map(profiles.map((p) => [p.id, p.full_name || 'Ohne Namen']))
+      return rows
+        .map((r) => ({
+          user_id: r.user_id,
+          status: r.status as RsvpStatus,
+          name: names.get(r.user_id) ?? 'Ohne Namen',
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name, 'de'))
+    },
+  })
+}
+
+/** Eigene Rückmeldung setzen; `null` nimmt sie zurück. */
+export function useSetClubResponse(eventId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ userId, status }: { userId: string; status: RsvpStatus | null }) => {
+      if (status === null) {
+        check(
+          await supabase
+            .from('club_event_responses')
+            .delete()
+            .eq('event_id', eventId)
+            .eq('user_id', userId),
+        )
+        return
+      }
+      check(
+        await supabase.from('club_event_responses').upsert({
+          event_id: eventId,
+          user_id: userId,
+          status,
+          updated_at: new Date().toISOString(),
+        }),
+      )
+    },
+    onSettled: () => void qc.invalidateQueries({ queryKey: ['club-responses', eventId] }),
+  })
+}
