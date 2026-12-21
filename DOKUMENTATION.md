@@ -241,7 +241,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Verteilung per Simulated Annealing (selten gleiche Mitspieler/Gegner, gleich oft je Feld, Pausen
   gleichmäßig und nicht doppelt hintereinander), danach tauscht `balanceFields` Spiele zwischen
   gleich großen Feldern. Ergebnisse je Spiel eintragen; jeder Spieler bekommt die Tore seines
-  Teams als Punkte (`playerPoints`, `ranking`). Rundenuhr, Spielernamen (frei oder aus einem Mannschaftskader: `RosterPicker`, Kurznamen „Max M.“ über `names.ts`, bei Gleichstand voller Nachname; die Auswahl bekommt die Nummern 1, 2, 3 … und setzt die Spieleranzahl), Drucken. Der Stand liegt
+  Teams als Punkte (`playerPoints`, `ranking`). Rundenuhr, Spielernamen (frei oder aus einem Mannschaftskader: `RosterPicker`, Kurznamen „Max M.“ über `names.ts`, bei Gleichstand voller Nachname; Nummern der Reihe nach, je Spieler direkt wählbar (tauscht) oder „Nummern zufällig“; setzt die Spieleranzahl), Drucken. Der Stand liegt
   im Browser (`localStorage`, je Gerät), nicht in der Datenbank.
 - **Import alter Anwesenheitslisten**: Spalte A Name, B Geburtsdatum, ab C je Einheit; Zeile 1
   Datum (auch Text „05.09.2026“, „Di 08.09.26“), Zeile 2 Art (ausgeschrieben oder Kürzel,
