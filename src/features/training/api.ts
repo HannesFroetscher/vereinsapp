@@ -11,7 +11,7 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
   return res.data
 }
 
-/** Anzahl der Einheiten je Kategorie (für die Übersicht). */
+/** Anzahl der Übungen je Kategorie (für die Übersicht). */
 export function useUnitCounts() {
   return useQuery({
     queryKey: ['training-units', 'counts'],
@@ -24,7 +24,7 @@ export function useUnitCounts() {
   })
 }
 
-/** Einheiten einer Kategorie, neueste zuerst, mit 1 Stunde gültigem Link zur Datei. */
+/** Übungen einer Kategorie, neueste zuerst, mit 1 Stunde gültigem Link zur Datei. */
 export function useUnits(category: TrainingCategoryKey | undefined) {
   return useQuery({
     queryKey: ['training-units', category],
@@ -68,7 +68,7 @@ export function fileProblem(file: File): string | null {
   return null
 }
 
-/** Einheit anlegen und Datei hochladen; scheitert der Upload, wird die Einheit wieder gelöscht. */
+/** Übung anlegen und Datei hochladen; scheitert der Upload, wird die Übung wieder gelöscht. */
 export function useCreateUnit() {
   const qc = useQueryClient()
   return useMutation({
@@ -120,7 +120,7 @@ export function useDeleteUnit() {
       const res = check(
         await supabase.from('training_units').delete().eq('id', unit.id).select('id'),
       )
-      if (!res?.length) throw new Error('Einheit konnte nicht gelöscht werden.')
+      if (!res?.length) throw new Error('Übung konnte nicht gelöscht werden.')
     },
     onSettled: () => void qc.invalidateQueries({ queryKey: ['training-units'] }),
   })

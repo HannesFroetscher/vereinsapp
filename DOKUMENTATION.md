@@ -212,7 +212,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   (`trainingsphilosophie.pdf`, max. 20 MB, nur PDF; Migration `20261220090000_documents.sql`):
   alle Angemeldeten lesen (Link 1 Stunde gültig, Vorschau ab Tablet-Breite), Admins laden hoch,
   ersetzen und löschen. „Spielberichte“ steht nicht mehr unter „Mehr“ (Startseite hat den Knopf).
-- **Trainingseinheiten** (`src/features/training/`): im Reiter „Training“ unter der
+- **Trainingsübungen** (`src/features/training/`): im Reiter „Training“ unter der
   Trainingsphilosophie vier Kategorien (`categories.ts`: Minispiele Aufwärmen, 1 gegen 1,
   Spielformen, Abschlussspiele; `/training/:kategorie`, `CategoryPage`). Tabelle `training_units`
   (Titel, Beschreibung, Datei); Datei im Bucket `dokumente` unter `training/<id>/…` (PDF, PNG,
@@ -222,7 +222,18 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Zu-/Absagen zu Vereinsterminen** (`club/ClubRsvp.tsx`, Tabelle `club_event_responses`,
   Migration `20261221020000_club_event_responses.sql`): im Kalender je Vereinstermin „Zusage“ /
   „Absage“ (nochmal tippen nimmt zurück, vergangene Termine gesperrt) und „n Zusagen · m Absagen“
-  mit Namen. Alle sehen die Rückmeldungen, ändern nur die eigene.
+  mit Namen. Alle sehen die Rückmeldungen, ändern nur die eigene. Auch auf der Startseite unter
+  „Demnächst“. Admins sehen beim Aufklappen „Geänderte Rückmeldungen“ (Tabelle
+  `club_event_response_log`, per Trigger `log_club_response` befüllt, nur Admins lesen; Migration
+  `20261221030000_club_response_log.sql`).
+- **Ajax-Turnier** (`src/features/ajax/`, `/training/ajax-turnier`): einstellbar sind Spieler,
+  1–3 Felder mit eigener Teamgröße (z. B. 4 gegen 4 + 3 gegen 3), Runden und Minuten pro Runde
+  (Vorlagen, u. a. Klassiker 12 Spieler · 3 gegen 3 · 6 Runden). `generateSchedule` sucht die
+  Verteilung per Simulated Annealing (selten gleiche Mitspieler/Gegner, gleich oft je Feld, Pausen
+  gleichmäßig und nicht doppelt hintereinander), danach tauscht `balanceFields` Spiele zwischen
+  gleich großen Feldern. Ergebnisse je Spiel eintragen; jeder Spieler bekommt die Tore seines
+  Teams als Punkte (`playerPoints`, `ranking`). Rundenuhr, Spielernamen, Drucken. Der Stand liegt
+  im Browser (`localStorage`, je Gerät), nicht in der Datenbank.
 - **Import alter Anwesenheitslisten**: Spalte A Name, B Geburtsdatum, ab C je Einheit; Zeile 1
   Datum (auch Text „05.09.2026“, „Di 08.09.26“), Zeile 2 Art (ausgeschrieben oder Kürzel,
   `eventTypeOf`; Spalte A darf beschriftet sein), ab Zeile 3 Spieler mit 1/E/U, leer oder 0 =

@@ -1,14 +1,21 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/useAuth'
-import { useClubResponses, useSetClubResponse, type RsvpStatus } from './api'
+import { formatDateTime } from '../../lib/zonedTime'
+import { useClubResponseLog, useClubResponses, useSetClubResponse, type RsvpStatus } from './api'
+
+const statusLabel = (s: RsvpStatus | null) =>
+  s === 'zusage' ? 'Zusage' : s === 'absage' ? 'Absage' : 'keine Rückmeldung'
 
 /** Zusagen/Absagen zu einem Vereinstermin; nochmal tippen nimmt die eigene Rückmeldung zurück. */
 export function ClubRsvp({ eventId, past }: { eventId: string; past: boolean }) {
-  const { state } = useAuth()
+  const { state, isAdmin } = useAuth()
   const userId = state.status === 'signedIn' ? state.session.user.id : null
   const responses = useClubResponses(eventId)
   const set = useSetClubResponse(eventId)
   const [showNames, setShowNames] = useState(false)
+  const log = useClubResponseLog(eventId, isAdmin && showNames)
+  // Admin: wer hat seine Entscheidung geändert (Eintrag mit vorherigem Stand)
+  const changes = (log.data ?? []).filter((c) => c.old_status !== null)
   const list = responses.data ?? []
   const mine = list.find((r) => r.user_id === userId)?.status ?? null
   const yes = list.filter((r) => r.status === 'zusage')
@@ -56,6 +63,19 @@ export function ClubRsvp({ eventId, past }: { eventId: string; past: boolean }) 
             <p className="font-semibold text-red-700">Absagen</p>
             <p className="text-slate-700">{no.map((r) => r.name).join(', ') || '–'}</p>
           </div>
+        </div>
+      )}
+      {showNames && isAdmin && changes.length > 0 && (
+        <div className="mt-2 text-sm">
+          <p className="font-semibold text-amber-800">Geänderte Rückmeldungen</p>
+          <ul className="text-slate-700">
+            {changes.map((c) => (
+              <li key={c.id}>
+                {c.name}: {statusLabel(c.old_status)} → {statusLabel(c.new_status)} (
+                {formatDateTime(c.changed_at)})
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>

@@ -148,6 +148,42 @@ export type Database = {
         }
         Relationships: []
       }
+      club_event_response_log: {
+        Row: {
+          changed_at: string
+          event_id: string
+          id: number
+          new_status: string | null
+          old_status: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          changed_at?: string
+          event_id: string
+          id?: never
+          new_status?: string | null
+          old_status?: string | null
+          user_id: string
+        }
+        Update: {
+          changed_at?: string
+          event_id?: string
+          id?: never
+          new_status?: string | null
+          old_status?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'club_event_response_log_event_id_fkey'
+            columns: ['event_id']
+            isOneToOne: false
+            referencedRelation: 'club_events'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       club_event_responses: {
         Row: {
           event_id: string

@@ -127,3 +127,45 @@ export function useSetClubResponse(eventId: string) {
     onSettled: () => void qc.invalidateQueries({ queryKey: ['club-responses', eventId] }),
   })
 }
+
+export interface ClubResponseChange {
+  id: number
+  name: string
+  old_status: RsvpStatus | null
+  new_status: RsvpStatus | null
+  changed_at: string
+}
+
+/** Verlauf der Zu-/Absagen (nur Admins dürfen ihn lesen). */
+export function useClubResponseLog(eventId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['club-responses', eventId, 'log'],
+    enabled,
+    queryFn: async (): Promise<ClubResponseChange[]> => {
+      const rows =
+        check(
+          await supabase
+            .from('club_event_response_log')
+            .select('id, user_id, old_status, new_status, changed_at')
+            .eq('event_id', eventId)
+            .order('changed_at', { ascending: false }),
+        ) ?? []
+      if (!rows.length) return []
+      const profiles =
+        check(
+          await supabase
+            .from('profiles')
+            .select('id, full_name')
+            .in('id', [...new Set(rows.map((r) => r.user_id))]),
+        ) ?? []
+      const names = new Map(profiles.map((p) => [p.id, p.full_name || 'Ohne Namen']))
+      return rows.map((r) => ({
+        id: r.id,
+        name: names.get(r.user_id) ?? 'Ohne Namen',
+        old_status: r.old_status as RsvpStatus | null,
+        new_status: r.new_status as RsvpStatus | null,
+        changed_at: r.changed_at,
+      }))
+    },
+  })
+}

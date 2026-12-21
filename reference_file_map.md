@@ -107,6 +107,12 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/training/api.ts` | Einheiten laden (signierte Links), anlegen mit Upload, löschen | `useUnits`, `useUnitCounts`, `useCreateUnit`, `useDeleteUnit` | `lib/supabase` |
 | `src/features/training/CategoryPage.tsx` | Einheiten einer Kategorie, Admin-Dialog | `CategoryPage` | `api.ts` |
 | `src/features/club/ClubRsvp.tsx` | Zusage/Absage-Knöpfe mit Namensliste | `ClubRsvp` | `club/api` |
+| `supabase/migrations/20261221030000_club_response_log.sql` | Verlauf der Zu-/Absagen (Trigger), nur Admins lesen | `club_event_response_log`, `log_club_response()` | `club_event_responses.sql` |
+| `supabase/tests/016_club_response_log.test.sql` | pgTAP Verlauf | 3 Tests | – |
+| `src/features/ajax/schedule.ts` | Ajax-Turnier: Verteilung berechnen, Kennzahlen, Punkte, Rangliste | `generateSchedule`, `scheduleStats`, `playerPoints`, `ranking`, `PRESETS`, `configError` | – |
+| `src/features/ajax/storage.ts` | Turnierstand im Browser sichern | `loadAjax`, `saveAjax` | – |
+| `src/features/ajax/AjaxPage.tsx` | Seite Ajax-Turnier | `AjaxPage` | `schedule.ts`, `RoundTimer` |
+| `src/features/ajax/RoundTimer.tsx` | Rundenuhr | `RoundTimer` | – |
 | `src/features/documents/api.ts` | Dokument laden (signierter Link), hochladen, löschen | `useDocument`, `useUploadDocument`, `useDeleteDocument`, `PHILOSOPHY_FILE` | `lib/supabase` |
 | `src/features/documents/PhilosophyPage.tsx` | Trainingsphilosophie als PDF ansehen, Admin verwaltet | `PhilosophyPage` | `api.ts` |
 | `src/features/documents/TrainingPage.tsx` | Reiter Training: Knopf Trainingsphilosophie und Kategorien | `TrainingPage` | – |

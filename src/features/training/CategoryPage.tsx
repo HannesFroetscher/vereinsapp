@@ -13,7 +13,7 @@ import { useAuth } from '../auth/useAuth'
 import { useCreateUnit, useDeleteUnit, useUnits, type TrainingUnit } from './api'
 import { categoryBySlug, fileKind, UNIT_FILE_ACCEPT, type TrainingCategoryKey } from './categories'
 
-/** Einheiten einer Kategorie: alle sehen sie, Admins legen an (mit Datei) und löschen. */
+/** Übungen einer Kategorie: alle sehen sie, Admins legen an (mit Datei) und löschen. */
 export function CategoryPage() {
   const { kategorie } = useParams()
   const category = categoryBySlug(kategorie)
@@ -37,14 +37,12 @@ export function CategoryPage() {
       </Link>
       <PageHeader
         title={category.label}
-        actions={isAdmin ? <Button onClick={() => setAdding(true)}>+ Einheit</Button> : undefined}
+        actions={isAdmin ? <Button onClick={() => setAdding(true)}>+ Übung</Button> : undefined}
       />
       {units.isLoading && <Spinner />}
       <ErrorText>{units.error?.message || del.error?.message}</ErrorText>
       {units.data?.length === 0 && (
-        <EmptyState>
-          Noch keine Einheiten.{isAdmin && ' Lege mit „+ Einheit“ die erste an.'}
-        </EmptyState>
+        <EmptyState>Noch keine Übungen.{isAdmin && ' Lege mit „+ Übung“ die erste an.'}</EmptyState>
       )}
       <ul className="space-y-3">
         {(units.data ?? []).map((u) => (
@@ -130,7 +128,7 @@ function UnitDialog({ category, onClose }: { category: TrainingCategoryKey; onCl
   const [description, setDescription] = useState('')
   const [file, setFile] = useState<File | null>(null)
   return (
-    <Modal title="Neue Trainingseinheit" onClose={onClose}>
+    <Modal title="Neue Trainingsübung" onClose={onClose}>
       <form
         className="space-y-3"
         onSubmit={(e) => {

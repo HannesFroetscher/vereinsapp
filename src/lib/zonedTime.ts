@@ -83,3 +83,8 @@ export function formatDate(iso: string): string {
 export function formatMonth(iso: string): string {
   return monthFmt.format(new Date(iso))
 }
+
+/** Datum mit Uhrzeit (Rom), z. B. „Mo., 21.12.2026 15:30“. */
+export function formatDateTime(iso: string): string {
+  return `${formatDate(iso)} ${toZoned(iso).time}`
+}

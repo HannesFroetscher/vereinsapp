@@ -1,4 +1,4 @@
-/** Kategorien der Trainingseinheiten (gleiche Werte wie der Check in `training_units.category`). */
+/** Kategorien der Trainingsübungen (gleiche Werte wie der Check in `training_units.category`). */
 export const TRAINING_CATEGORIES = [
   {
     key: 'minispiele_aufwaermen',
@@ -17,7 +17,7 @@ export type TrainingCategoryKey = TrainingCategory['key']
 export const categoryBySlug = (slug: string | undefined) =>
   TRAINING_CATEGORIES.find((c) => c.slug === slug)
 
-/** Erlaubte Dateien je Einheit: PDF, Bild, animiertes GIF, kurzes Video (max. 50 MB). */
+/** Erlaubte Dateien je Übung: PDF, Bild, animiertes GIF, kurzes Video (max. 50 MB). */
 export const UNIT_FILE_ACCEPT =
   'application/pdf,image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm'
 export const UNIT_FILE_MAX_BYTES = 50 * 1024 * 1024

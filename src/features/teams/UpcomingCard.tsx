@@ -5,6 +5,7 @@ import { addDays, formatDate, todayZoned, toUtcIso, toZoned } from '../../lib/zo
 import { useTodayEvents } from '../attendance/api'
 import { EventBadge } from '../attendance/EventBadge'
 import { eventLabel } from '../attendance/eventLabels'
+import { ClubRsvp } from '../club/ClubRsvp'
 import { clubKindLabel, useClubEvents } from '../club/api'
 
 /** Tage, die „Demnächst“ für Termine der eigenen Mannschaften vorausschaut. */
@@ -59,8 +60,8 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
       id: c.id,
       at: c.starts_at,
       node: (
-        <Link to="/kalender">
-          <Card className="flex min-h-11 items-center gap-3 border-l-4 border-amber-400 p-3 hover:ring-primary">
+        <Card className="border-l-4 border-amber-400 p-3">
+          <Link to="/kalender" className="flex min-h-11 items-center gap-3">
             <span aria-hidden="true" className="text-xl text-amber-500">
               ★
             </span>
@@ -71,8 +72,9 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
                 {c.location ? ` · ${c.location}` : ''}
               </span>
             </span>
-          </Card>
-        </Link>
+          </Link>
+          <ClubRsvp eventId={c.id} past={false} />
+        </Card>
       ),
     })),
   ]
