@@ -36,7 +36,6 @@ export function AjaxPage() {
 
   const draftError = configError(draft)
   const { schedule, config, names, results } = state
-  const label = (p: number) => (names[p] ? `${p} ${names[p]}` : String(p))
 
   function calculate(seed: number) {
     if (draftError) return
@@ -292,7 +291,7 @@ export function AjaxPage() {
                             Feld {g.field + 1} · {g.a.length} gegen {g.b.length}
                           </p>
                           <div className="flex items-center gap-2">
-                            <span className="flex-1 text-sm">{g.a.map(label).join(' · ')}</span>
+                            <span className="flex-1 font-semibold">{g.a.join(' · ')}</span>
                             <input
                               type="number"
                               inputMode="numeric"
@@ -312,8 +311,8 @@ export function AjaxPage() {
                               value={score[1] ?? ''}
                               onChange={(e) => setScore(r, g.field, 1, e.target.value)}
                             />
-                            <span className="flex-1 text-right text-sm">
-                              {g.b.map(label).join(' · ')}
+                            <span className="flex-1 text-right font-semibold">
+                              {g.b.join(' · ')}
                             </span>
                           </div>
                         </div>
@@ -321,9 +320,7 @@ export function AjaxPage() {
                     })}
                   </div>
                   {round.rest.length > 0 && (
-                    <p className="mt-2 text-sm text-slate-600">
-                      Pause: {round.rest.map(label).join(' · ')}
-                    </p>
+                    <p className="mt-2 text-sm text-slate-600">Pause: {round.rest.join(' · ')}</p>
                   )}
                 </Card>
               </li>
