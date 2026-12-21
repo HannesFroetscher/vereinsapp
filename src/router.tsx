@@ -5,6 +5,7 @@ import { AttendancePage } from './features/attendance/AttendancePage'
 import { AttendanceListsPage } from './features/attendance/AttendanceListsPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { EventListPage } from './features/attendance/EventListPage'
+import { ProfilePage } from './features/profile/ProfilePage'
 import { ClubDocumentsPage } from './features/documents/ClubDocumentsPage'
 import { PhilosophyPage } from './features/documents/PhilosophyPage'
 import { TrainingPage } from './features/documents/TrainingPage'
@@ -61,11 +62,13 @@ export const routes: RouteObject[] = [
           { path: 'training/*', element: <ComingSoonPage title="Training" /> },
           { path: 'mehr', element: <MorePage /> },
           { path: 'dokumente', element: <ClubDocumentsPage /> },
+          { path: 'profil', element: <ProfilePage /> },
           {
             element: <RequireAuth adminOnly />,
             children: [
               { path: 'admin', element: <AdminPage /> },
               { path: 'admin/trainer', element: <TrainersAdmin /> },
+              { path: 'admin/trainer/:profileId', element: <ProfilePage /> },
               { path: 'admin/mannschaften', element: <TeamsAdmin /> },
               { path: 'admin/saisonen', element: <SeasonsAdmin /> },
               { path: 'admin/import', element: <ImportPage /> },

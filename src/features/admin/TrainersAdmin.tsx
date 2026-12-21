@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
@@ -8,7 +9,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { useAuth } from '../auth/useAuth'
 import { BackToAdmin } from './AdminPage'
 import {
-  useInviteTrainer,
+  useManageUser,
   useSeasons,
   useSetRole,
   useSetTrainerTeams,
@@ -74,7 +75,12 @@ function TrainerRow({
   return (
     <Card>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p className="font-semibold">{trainer.full_name || 'Ohne Namen'}</p>
+        <div>
+          <p className="font-semibold">{trainer.full_name || 'Ohne Namen'}</p>
+          <p className="text-sm text-slate-600">
+            {trainer.username ? `Benutzername: ${trainer.username}` : 'Anmeldung mit E-Mail'}
+          </p>
+        </div>
         <select
           aria-label={`Rolle von ${trainer.full_name}`}
           className={`${inputClass} w-auto`}
@@ -99,15 +105,22 @@ function TrainerRow({
         >
           Zuordnung speichern
         </Button>
+        <Link
+          to={`/admin/trainer/${trainer.id}`}
+          className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary ring-1 ring-slate-200 hover:bg-primary/10"
+        >
+          Profil & Zugang
+        </Link>
         <ErrorText>{setTeams.error?.message ?? setRole.error?.message}</ErrorText>
       </div>
     </Card>
   )
 }
 
-function InviteForm({ teams }: { teams: Team[] }) {
-  const invite = useInviteTrainer()
-  const [email, setEmail] = useState('')
+function CreateUserForm({ teams }: { teams: Team[] }) {
+  const manage = useManageUser()
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [role, setRole] = useState<AppRole>('trainer')
   const [teamIds, setTeamIds] = useState<string[]>([])
@@ -116,9 +129,12 @@ function InviteForm({ teams }: { teams: Team[] }) {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     setDone(null)
-    const ok = await invite
+    const name = username.trim().toLowerCase()
+    const ok = await manage
       .mutateAsync({
-        email: email.trim(),
+        action: 'create',
+        username: name,
+        password,
         full_name: fullName.trim(),
         team_ids: teamIds,
         role,
@@ -126,8 +142,9 @@ function InviteForm({ teams }: { teams: Team[] }) {
       .then(() => true)
       .catch(() => false)
     if (!ok) return
-    setDone(`Einladung an ${email.trim()} wurde verschickt.`)
-    setEmail('')
+    setDone(`Benutzer „${name}“ wurde angelegt. Gib Benutzername und Passwort persönlich weiter.`)
+    setUsername('')
+    setPassword('')
     setFullName('')
     setTeamIds([])
     setRole('trainer')
@@ -135,9 +152,9 @@ function InviteForm({ teams }: { teams: Team[] }) {
 
   return (
     <Card className="mb-6">
-      <h2 className="mb-3 font-semibold">Trainer einladen</h2>
+      <h2 className="mb-3 font-semibold">Benutzer anlegen</h2>
       <form onSubmit={onSubmit} className="space-y-3">
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid gap-3 md:grid-cols-3">
           <Field label="Name">
             <input
               className={inputClass}
@@ -147,13 +164,26 @@ function InviteForm({ teams }: { teams: Team[] }) {
               onChange={(e) => setFullName(e.target.value)}
             />
           </Field>
-          <Field label="E-Mail">
+          <Field label="Benutzername">
             <input
-              type="email"
               className={inputClass}
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              autoCapitalize="none"
+              autoComplete="off"
+              pattern="[A-Za-z0-9._\-]{3,30}"
+              title="3–30 Zeichen: Buchstaben a–z, Ziffern, Punkt, Unterstrich, Bindestrich"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </Field>
+          <Field label="Passwort (mind. 10 Zeichen)">
+            <input
+              className={inputClass}
+              required
+              minLength={10}
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </Field>
         </div>
@@ -171,14 +201,14 @@ function InviteForm({ teams }: { teams: Team[] }) {
           <p className="mb-1 text-sm font-medium">Mannschaften</p>
           <TeamCheckboxes teams={teams} selected={teamIds} onChange={setTeamIds} />
         </div>
-        <ErrorText>{invite.error?.message}</ErrorText>
+        <ErrorText>{manage.error?.message}</ErrorText>
         {done && (
           <p role="status" className="text-sm text-green-700">
             {done}
           </p>
         )}
-        <Button type="submit" disabled={invite.isPending}>
-          {invite.isPending ? 'Wird eingeladen …' : 'Einladung senden'}
+        <Button type="submit" disabled={manage.isPending}>
+          {manage.isPending ? 'Wird angelegt …' : 'Benutzer anlegen'}
         </Button>
       </form>
     </Card>
@@ -196,9 +226,9 @@ export function TrainersAdmin() {
   return (
     <Page>
       <BackToAdmin />
-      <PageHeader title="Trainer" />
+      <PageHeader title="Benutzer & Trainer" />
       {(trainers.isLoading || teams.isLoading || seasons.isLoading) && <Spinner />}
-      <InviteForm teams={teams.data ?? []} />
+      <CreateUserForm teams={teams.data ?? []} />
       <div className="space-y-3">
         {trainers.data?.map((t) => (
           <TrainerRow

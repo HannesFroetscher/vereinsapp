@@ -14,8 +14,16 @@ export function MorePage() {
       <PageHeader title="Mehr" />
       <Card className="mb-4">
         <p className="font-semibold">{profile?.full_name || 'Ohne Namen'}</p>
-        <p className="text-sm text-slate-600">{email}</p>
+        <p className="text-sm text-slate-600">
+          {profile?.username ? `Benutzername: ${profile.username}` : email}
+        </p>
         <p className="mt-1 text-sm text-slate-600">{isAdmin ? 'Admin' : 'Trainer'}</p>
+        <Link
+          to="/profil"
+          className="mt-2 inline-block text-sm font-semibold text-primary underline"
+        >
+          Mein Profil, Passwort, Lizenzen
+        </Link>
       </Card>
       <div className="flex flex-col gap-3">
         <Link

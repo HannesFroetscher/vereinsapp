@@ -498,6 +498,6 @@
 
   // Die Function prüft den Token selbst (Auth-API + is_admin), daher keine Gateway-Prüfung.
   "functions": {
-    "invite-trainer": { "verify_jwt": false }
+    "manage-user": { "verify_jwt": false }
   }
 }

@@ -16,6 +16,7 @@ export function fakeAuth(user: TestUser): AuthContextValue {
     id: user === 'admin' ? 'admin-id' : 'trainer-id',
     full_name: user === 'admin' ? 'Anton Admin' : 'Toni Trainer',
     role: user,
+    username: null,
     created_at: '2026-01-01T00:00:00Z',
   }
   const session = { user: { id: profile.id } } as Session

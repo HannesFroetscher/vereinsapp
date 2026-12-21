@@ -22,10 +22,10 @@ Browser (React-App, PWA)
    │  supabase-js mit öffentlichem Publishable Key + Token des angemeldeten Nutzers
    ▼
 Supabase (Frankfurt)
-   ├─ Auth            Anmeldung, Einladungen, Passwort zurücksetzen
+   ├─ Auth            Anmeldung (Benutzername oder E-Mail), Passwort ändern
    ├─ PostgREST       Tabellen-Zugriff; jede Zeile geschützt durch Row Level Security
    │     └─ Postgres  Tabellen, RLS-Policies, Hilfsfunktionen is_admin(), is_trainer_of()
-   └─ Edge Functions  invite-trainer (braucht den Service-Key, prüft Admin selbst)
+   └─ Edge Functions  manage-user (braucht den Service-Key, prüft Admin selbst)
 
 GitHub Actions ──► Supabase (Migrationen, Functions, Auth-Einstellungen)
                └─► Cloudflare Pages (statische App aus dist/)
@@ -135,11 +135,25 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   fehlt. `useImportRoster` legt neue Spieler an, ergänzt fehlende Geburtsdaten vorhandener Spieler
   und legt auf Wunsch fehlende Mannschaften an. Wechselt ein Spieler die Mannschaft, entsteht ein
   neuer Eintrag; der alte bleibt in der bisherigen Mannschaft.
-- **Verwaltung** (`src/features/admin/`): `/admin`, `/admin/trainer` (einladen, zuordnen, Rollen),
-  `/admin/mannschaften`, `/admin/saisonen`. Einladen ruft die Edge Function `invite-trainer`.
-- **Edge Function** `supabase/functions/invite-trainer/`: prüft den Aufrufer per Auth-API und
-  `rpc/is_admin`, validiert (`validate.ts`), lädt per `/auth/v1/invite` ein, setzt Rolle und
-  Mannschaften. Ohne externe Abhängigkeiten; `verify_jwt` ist aus, weil die Function selbst prüft.
+- **Verwaltung** (`src/features/admin/`): `/admin`, `/admin/trainer` („Benutzer & Trainer“:
+  Benutzer mit Benutzername und Passwort anlegen, Mannschaften zuordnen, Rollen, Link „Profil &
+  Zugang“), `/admin/mannschaften`, `/admin/saisonen`. Keine E-Mail-Einladungen mehr.
+- **Anmeldung mit Benutzername** (`src/lib/username.ts`): Konten mit Benutzername haben intern die
+  E-Mail `<benutzername>@benutzer.invalid` (reservierte, nie zustellbare Domain). Das Anmeldefeld
+  nimmt Benutzername oder E-Mail (`loginEmail`); alte Konten mit echter E-Mail funktionieren weiter.
+  `profiles.username` (eindeutig, a–z 0–9 . _ -, 3–30) ist nur über die Edge Function änderbar
+  (Trigger `protect_profile_role`).
+- **Edge Function** `supabase/functions/manage-user/`: prüft den Aufrufer per Auth-API und
+  `rpc/is_admin`, validiert (`validate.ts`), dann `create` (Admin-API `/auth/v1/admin/users` mit
+  `email_confirm`, Rolle, Mannschaften), `update` (Benutzername und/oder Passwort) oder `delete`
+  (nicht das eigene Konto; Profil, Trainerdaten und Zuordnungen fallen per Cascade weg, Präsenzen
+  und Termine bleiben). Ohne externe Abhängigkeiten; `verify_jwt` ist aus (`supabase/config.jsonc`),
+  weil die Function selbst prüft.
+- **Profil & Trainerdaten** (`src/features/profile/`): `/profil` (eigenes, aus „Mehr“) und
+  `/admin/trainer/:profileId` (Admin). Name, Zugang (eigenes Passwort ändern; Admin: Benutzername,
+  neues Passwort, löschen), Kontaktdaten (`trainer_details`), Lizenzen (`trainer_licenses`),
+  Trainerhistorie (`trainer_history`). RLS: nur die Person selbst und Admins sehen und ändern diese
+  Daten.
 
 - **Feldeinteilung** (`src/features/fields/`, `/felder`): Raster wie im Excel-Gesamtplan
   (`DayGrid`): Zeilen = Plätze je Anlage, Spalten = 15-Minuten-Kästchen (Mo–Fr 15–21 Uhr, Sa/So ab
@@ -301,7 +315,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Weitere Auswertung:** Rohdaten liefert `useAttendanceMatrix`; neue Kennzahlen als reine Funktion
   in `matrixStats.ts` mit Vitest-Test.
 - **Weitere Edge Function:** Ordner unter `supabase/functions/`, Validierung als reine Funktion mit
-  Vitest-Test, Admin-Prüfung wie in `invite-trainer`; wird beim Deploy automatisch veröffentlicht.
+  Vitest-Test, Admin-Prüfung wie in `manage-user`; wird beim Deploy automatisch veröffentlicht.
 
 ## 7. Setup & Betrieb
 

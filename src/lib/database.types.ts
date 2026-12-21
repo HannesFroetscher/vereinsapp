@@ -646,6 +646,7 @@ export type Database = {
           full_name: string
           id: string
           role: Database['public']['Enums']['app_role']
+          username: string | null
         }
         ComputedFields: never
         Insert: {
@@ -653,12 +654,14 @@ export type Database = {
           full_name?: string
           id: string
           role?: Database['public']['Enums']['app_role']
+          username?: string | null
         }
         Update: {
           created_at?: string
           full_name?: string
           id?: string
           role?: Database['public']['Enums']['app_role']
+          username?: string | null
         }
         Relationships: []
       }
@@ -809,6 +812,129 @@ export type Database = {
             columns: ['season_id']
             isOneToOne: false
             referencedRelation: 'seasons'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      trainer_details: {
+        Row: {
+          address: string | null
+          birth_date: string | null
+          email: string | null
+          notes: string | null
+          phone: string | null
+          profile_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          birth_date?: string | null
+          email?: string | null
+          notes?: string | null
+          phone?: string | null
+          profile_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          birth_date?: string | null
+          email?: string | null
+          notes?: string | null
+          phone?: string | null
+          profile_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'trainer_details_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: true
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      trainer_history: {
+        Row: {
+          club: string | null
+          created_at: string
+          function: string | null
+          id: string
+          note: string | null
+          period: string
+          profile_id: string
+          team: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          club?: string | null
+          created_at?: string
+          function?: string | null
+          id?: string
+          note?: string | null
+          period: string
+          profile_id: string
+          team?: string | null
+        }
+        Update: {
+          club?: string | null
+          created_at?: string
+          function?: string | null
+          id?: string
+          note?: string | null
+          period?: string
+          profile_id?: string
+          team?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'trainer_history_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      trainer_licenses: {
+        Row: {
+          created_at: string
+          id: string
+          issued_on: string | null
+          name: string
+          note: string | null
+          number: string | null
+          profile_id: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          issued_on?: string | null
+          name: string
+          note?: string | null
+          number?: string | null
+          profile_id: string
+          valid_until?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          issued_on?: string | null
+          name?: string
+          note?: string | null
+          number?: string | null
+          profile_id?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'trainer_licenses_profile_id_fkey'
+            columns: ['profile_id']
+            isOneToOne: false
+            referencedRelation: 'profiles'
             referencedColumns: ['id']
           },
         ]

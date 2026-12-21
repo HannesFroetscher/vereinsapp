@@ -128,28 +128,36 @@ export function useTrainers() {
   })
 }
 
-export function useInviteTrainer() {
+type ManageBody =
+  | {
+      action: 'create'
+      username: string
+      password: string
+      full_name: string
+      role: AppRole
+      team_ids: string[]
+    }
+  | { action: 'update'; user_id: string; username?: string; password?: string }
+  | { action: 'delete'; user_id: string }
+
+/** Konten anlegen, Benutzername/Passwort ändern, löschen (Edge Function manage-user, nur Admins). */
+export function useManageUser() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (input: {
-      email: string
-      full_name: string
-      team_ids: string[]
-      role: AppRole
-    }) => {
+    mutationFn: async (body: ManageBody) => {
       const { data, error } = await supabase.functions.invoke<{ user_id?: string; error?: string }>(
-        'invite-trainer',
-        { body: input },
+        'manage-user',
+        { body },
       )
       if (error) {
         // Fehlermeldung der Function aus der Antwort lesen, falls vorhanden.
         const ctx = (error as { context?: Response }).context
-        const body = ctx ? await ctx.json().catch(() => null) : null
-        throw new Error(body?.error ?? 'Einladung fehlgeschlagen.')
+        const res = ctx ? await ctx.json().catch(() => null) : null
+        throw new Error(res?.error ?? 'Aktion fehlgeschlagen.')
       }
       return data
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: adminKeys.trainers }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
   })
 }
 
