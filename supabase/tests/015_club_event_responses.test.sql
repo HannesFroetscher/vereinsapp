@@ -18,13 +18,13 @@ select throws_ok(
   '42501', null, 'Nicht für andere zu- oder absagen');
 
 set local request.jwt.claims to '{"sub":"a1000000-0000-0000-0000-000000000002","role":"authenticated"}';
-select is((select count(*)::int from public.club_event_responses), 1, 'Andere sehen die Zusage');
-update public.club_event_responses set status = 'absage';
-select is((select status from public.club_event_responses), 'zusage', 'Fremde Zusage nicht änderbar');
+select is((select count(*)::int from public.club_event_responses where event_id = 'ce000000-0000-0000-0000-000000000001'), 1, 'Andere sehen die Zusage');
+update public.club_event_responses set status = 'absage' where event_id = 'ce000000-0000-0000-0000-000000000001';
+select is((select status from public.club_event_responses where event_id = 'ce000000-0000-0000-0000-000000000001'), 'zusage', 'Fremde Zusage nicht änderbar');
 
 set local request.jwt.claims to '{"sub":"a1000000-0000-0000-0000-000000000001","role":"authenticated"}';
-update public.club_event_responses set status = 'absage';
-select is((select status from public.club_event_responses), 'absage', 'Eigene Rückmeldung änderbar');
+update public.club_event_responses set status = 'absage' where event_id = 'ce000000-0000-0000-0000-000000000001';
+select is((select status from public.club_event_responses where event_id = 'ce000000-0000-0000-0000-000000000001'), 'absage', 'Eigene Rückmeldung änderbar');
 
 select * from finish();
 rollback;
