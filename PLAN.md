@@ -2522,6 +2522,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | Zu-/Absage auf der Startseite, Änderungsverlauf für Admins; „Trainingsübungen“; Ajax-Turnier mit berechneter Verteilung, Ergebnissen und Punkten | pgTAP 151, Vitest 145, tsc, oxlint, Playwright (Startseite Zu-/Absage, Admin sieht Änderung, Ajax 12er und 15er mit Pause, Punkte, Neuladen behält Stand; regress OK) | bestanden | Claude |
 | 2026-12-21 | Trainingsübung mit fester Struktur (Titel, Prinzipien/Schwerpunkte, Spieler, Material, Ablauf, Coaching), Bearbeiten | pgTAP 152, Vitest 145, tsc, oxlint, Playwright (Admin legt an und bearbeitet, Trainer sieht alle Abschnitte) | bestanden | Claude |
 | 2026-12-21 | „Trainingsprinzipien“ statt Trainingsphilosophie; PDF direkt in der App angezeigt (pdf.js), auch bei Übungen | Vitest 145, tsc, oxlint, Build, Playwright (2-seitiges PDF am Handy und PC als 2 Seiten sichtbar, alte Adresse leitet um) | bestanden | Claude |
+| 2026-12-21 | Fehler behoben: „Woche planen“ und „Woche kopieren“ legen Termine an; alte Buchungen ohne Termin nachverknüpft | pgTAP 155, Vitest 145, tsc, oxlint, Playwright (7 Trainings geplant → 7 Termine, Woche kopiert → 7 neue Termine; regress OK) | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

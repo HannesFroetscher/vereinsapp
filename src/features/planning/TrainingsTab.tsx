@@ -5,7 +5,7 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { Spinner } from '../../components/ui/Spinner'
 import { addDays } from '../../lib/zonedTime'
-import { bookingError, useBookings, useSaveBookings, useVenues } from '../fields/api'
+import { bookingError, useBookings, useSaveBookingsLinked, useVenues } from '../fields/api'
 import { fromMin, occupied, toMin } from '../fields/grid'
 import { useTeams } from '../teams/api'
 import { useAddTrainingSlots, useDeleteTrainingSlot, useTrainingSlots, useUnavailable } from './api'
@@ -30,7 +30,7 @@ export function TrainingsTab({ monday }: { monday: string }) {
   const unavailable = useUnavailable(monday, sunday)
   const add = useAddTrainingSlots()
   const del = useDeleteTrainingSlot()
-  const save = useSaveBookings()
+  const save = useSaveBookingsLinked()
 
   const [teamId, setTeamId] = useState('')
   const [venueId, setVenueId] = useState('')
@@ -117,18 +117,25 @@ export function TrainingsTab({ monday }: { monday: string }) {
     for (const r of rows) {
       if (!r.include || r.status !== 'neu' || !r.field_id) continue
       try {
-        await save.mutateAsync([
-          {
-            field_id: r.field_id,
-            date: r.date,
-            start_time: r.start_time,
-            end_time: r.end_time,
-            team_id: r.team_id,
-            kind: 'training',
-            with_buffer: true,
-            cabin: r.cabin?.trim() || null,
+        const venue = venues.data?.find((v) => v.fields.some((f) => f.id === r.field_id))
+        await save.mutateAsync({
+          rows: [
+            {
+              field_id: r.field_id,
+              date: r.date,
+              start_time: r.start_time,
+              end_time: r.end_time,
+              team_id: r.team_id,
+              kind: 'training',
+              with_buffer: true,
+              cabin: r.cabin?.trim() || null,
+            },
+          ],
+          template: {
+            type: 'training',
+            location: venue ? `${venue.name} · ${fieldName(r.field_id)}` : null,
           },
-        ])
+        })
         ok++
       } catch (e) {
         errors.push(

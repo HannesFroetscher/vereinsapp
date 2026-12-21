@@ -206,6 +206,11 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Umgekehrt löscht das Löschen eines Termins seine Platzbuchungen (Fremdschlüssel `event_id`
   `on delete cascade`, Migration `20261220080000_booking_follows_event.sql`). Neue
   Mannschaftsbuchungen gibt es nur mit Termin (neu oder verknüpft).
+  Auch „Woche planen“ (Verwaltung → Planung → Trainings) und „Woche kopieren“ legen zu jeder
+  Mannschaftsbuchung einen Termin an (`bookLinked` in `fields/api.ts`: vorhandenen überschneidenden
+  Termin der Mannschaft verknüpfen, sonst neu anlegen; beim Kopieren wird der Vorbild-Termin mit
+  Art, Gegner, Ort übernommen). Ältere Buchungen ohne Termin hat die Migration
+  `20261221050000_link_unlinked_bookings.sql` (`link_unlinked_bookings()`) nachträglich verknüpft.
 - **Training / Trainingsprinzipien** (`src/features/documents/`): Reiter „Training“
   (`TrainingPage`) mit Knopf „Trainingsprinzipien“ oben (`/training/prinzipien`, alte Adresse
   `/training/philosophie` leitet um; `PhilosophyPage`). Das PDF wird mit `PdfViewer`

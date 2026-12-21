@@ -5,11 +5,13 @@ import { Modal } from '../../components/ui/Modal'
 import { supabase } from '../../lib/supabase'
 import { addDays, formatDate, toUtcIso } from '../../lib/zonedTime'
 import { useQueryClient } from '@tanstack/react-query'
+import { bookLinked, eventTypeForKind } from './api'
 import { occupied } from './grid'
 
 /**
  * Admin: alle Buchungen einer Woche (Mo–So) wöchentlich bis zu einem Datum kopieren.
- * Jede Zeile wird einzeln eingefügt; Konflikte werden übersprungen und gemeldet.
+ * Jede Buchung (mit ihrem Termin) wird einzeln eingefügt; Konflikte werden übersprungen und
+ * gemeldet. Mannschaftsbuchungen bekommen in jeder Woche einen eigenen Termin.
  */
 export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: () => void }) {
   const qc = useQueryClient()
@@ -26,7 +28,7 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
       const b = await supabase
         .from('field_bookings')
         .select(
-          'field_id, date, start_time, end_time, team_id, kind, cabin, with_buffer, note, teams(name), fields(short_name)',
+          'id, field_id, date, start_time, end_time, team_id, kind, cabin, with_buffer, note, event_id, teams(name), fields(short_name, name, venues(name)), events(type, location, opponent, is_home, note)',
         )
         .gte('date', monday)
         .lte('date', sunday)
@@ -42,30 +44,70 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
       const taken = tb.data ?? []
       let ok = 0
       const skipped: string[] = []
+      // Buchungen desselben Termins (z. B. beide Hälften eines ganzen Feldes) gemeinsam kopieren
+      const groups = new Map<string, NonNullable<typeof b.data>>()
+      for (const row of b.data ?? []) {
+        const key = row.event_id ?? row.id
+        groups.set(key, [...(groups.get(key) ?? []), row])
+      }
       for (let shift = 7; addDays(monday, shift) <= until; shift += 7) {
-        for (const { teams, fields, ...row } of b.data ?? []) {
-          const date = addDays(row.date, shift)
+        for (const group of groups.values()) {
+          const first = group[0]
+          const date = addDays(first.date, shift)
           if (date > until) continue
-          const label = `${formatDate(toUtcIso(date, '12:00'))} ${row.start_time.slice(0, 5)} ${fields?.short_name ?? ''} ${teams?.name ?? ''}`
-          const [s0, e0] = occupied(row)
-          const clash = taken.some(
-            (t) =>
-              t.field_id === row.field_id &&
-              t.date === date &&
-              occupied(t)[0] < e0 &&
-              occupied(t)[1] > s0,
-          )
+          const label = `${formatDate(toUtcIso(date, '12:00'))} ${first.start_time.slice(0, 5)} ${group.map((g) => g.fields?.short_name ?? '').join('+')} ${first.teams?.name ?? ''}`
+          const clash = group.some((row) => {
+            const [s0, e0] = occupied(row)
+            return taken.some(
+              (t) =>
+                t.field_id === row.field_id &&
+                t.date === date &&
+                occupied(t)[0] < e0 &&
+                occupied(t)[1] > s0,
+            )
+          })
           if (clash) {
             skipped.push(`${label}: Platz schon belegt`)
             continue
           }
-          const r = await supabase.from('field_bookings').insert({ ...row, date })
-          if (r.error) skipped.push(`${label}: ${r.error.message}`)
-          else ok++
+          const ev = first.events
+          const field = first.fields
+          try {
+            // Mannschaftsbuchungen bekommen wie im Original einen Termin (Kopie des Vorbilds)
+            await bookLinked(
+              group.map((row) => ({
+                field_id: row.field_id,
+                date,
+                start_time: row.start_time,
+                end_time: row.end_time,
+                team_id: row.team_id,
+                kind: row.kind,
+                cabin: row.cabin,
+                with_buffer: row.with_buffer,
+                note: row.note,
+              })),
+              ev
+                ? {
+                    type: ev.type,
+                    location: ev.location,
+                    opponent: ev.opponent,
+                    is_home: ev.is_home,
+                    note: ev.note,
+                  }
+                : {
+                    type: eventTypeForKind(first.kind),
+                    location: field ? `${field.venues?.name ?? ''} · ${field.name}` : null,
+                  },
+            )
+            ok += group.length
+          } catch (e) {
+            skipped.push(`${label}: ${(e as Error).message}`)
+          }
         }
       }
       setReport({ ok, skipped })
       void qc.invalidateQueries({ queryKey: ['field-bookings'] })
+      void qc.invalidateQueries({ queryKey: ['events'] })
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     } finally {

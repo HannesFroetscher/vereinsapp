@@ -110,6 +110,8 @@ _Stand: 2026-12-19 (Phase 2)_
 | `supabase/migrations/20261221030000_club_response_log.sql` | Verlauf der Zu-/Absagen (Trigger), nur Admins lesen | `club_event_response_log`, `log_club_response()` | `club_event_responses.sql` |
 | `supabase/tests/016_club_response_log.test.sql` | pgTAP Verlauf | 3 Tests | – |
 | `supabase/migrations/20261221040000_training_unit_structure.sql` | Struktur einer Trainingsübung (Prinzipien, Spieler, Material, Ablauf, Coaching) | Spalten in `training_units` | `training_units.sql` |
+| `supabase/migrations/20261221050000_link_unlinked_bookings.sql` | Buchungen ohne Termin nachträglich mit Termin verknüpfen | `link_unlinked_bookings()` | `booking_follows_event.sql` |
+| `supabase/tests/017_link_unlinked_bookings.test.sql` | pgTAP Nachverknüpfung | 3 Tests | – |
 | `src/features/ajax/schedule.ts` | Ajax-Turnier: Verteilung berechnen, Kennzahlen, Punkte, Rangliste | `generateSchedule`, `scheduleStats`, `playerPoints`, `ranking`, `PRESETS`, `configError` | – |
 | `src/features/ajax/storage.ts` | Turnierstand im Browser sichern | `loadAjax`, `saveAjax` | – |
 | `src/features/ajax/AjaxPage.tsx` | Seite Ajax-Turnier | `AjaxPage` | `schedule.ts`, `RoundTimer` |

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import type { TablesInsert } from '../../lib/database.types'
+import { addDays, toUtcIso } from '../../lib/zonedTime'
 import type { Booking } from './grid'
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
@@ -133,6 +134,83 @@ export function useBookWithEvent() {
         throw new Error(res.error.message)
       }
     },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['field-bookings'] })
+      void qc.invalidateQueries({ queryKey: ['events'] })
+      void qc.invalidateQueries({ queryKey: ['today-events'] })
+    },
+  })
+}
+
+/** Vorlage für den Termin, der zu einer Buchung angelegt wird (Mannschaft und Zeit kommen aus der Buchung). */
+export type EventTemplate = Omit<TablesInsert<'events'>, 'team_id' | 'starts_at' | 'ends_at'>
+
+/** Terminart passend zur Buchungsart, wenn kein Vorbild-Termin da ist. */
+export const eventTypeForKind = (kind: string | null | undefined) =>
+  kind === 'spiel' ? 'meisterschaft' : kind === 'training' ? 'training' : 'sonstiges'
+
+/**
+ * Bucht Plätze (z. B. beide Hälften eines ganzen Feldes) und verknüpft sie mit einem Termin der
+ * Mannschaft: ein vorhandener Termin, der sich zeitlich überschneidet, wird übernommen, sonst wird
+ * einer aus `template` angelegt. Scheitert die Buchung, wird ein neu angelegter Termin wieder
+ * gelöscht. Buchungen ohne Mannschaft (Sperre, Sonstiges) bleiben ohne Termin.
+ */
+export async function bookLinked(
+  rows: TablesInsert<'field_bookings'>[],
+  template: EventTemplate,
+): Promise<void> {
+  const first = rows[0]
+  if (!first?.team_id) {
+    check(await supabase.from('field_bookings').insert(rows))
+    return
+  }
+  const from = toUtcIso(first.date, first.start_time.slice(0, 5))
+  const to = toUtcIso(first.date, first.end_time.slice(0, 5))
+  const existing = check(
+    await supabase
+      .from('events')
+      .select('id, starts_at, ends_at')
+      .eq('team_id', first.team_id)
+      .gte('starts_at', toUtcIso(first.date, '00:00'))
+      .lt('starts_at', toUtcIso(addDays(first.date, 1), '00:00')),
+  )
+  const match = (existing ?? []).find(
+    (e) =>
+      e.starts_at < to &&
+      (e.ends_at ?? new Date(Date.parse(e.starts_at) + 90 * 60_000).toISOString()) > from,
+  )
+  let eventId = match?.id
+  let created = false
+  if (!eventId) {
+    eventId = check(
+      await supabase
+        .from('events')
+        .insert({ ...template, team_id: first.team_id, starts_at: from, ends_at: to })
+        .select('id')
+        .single(),
+    )!.id
+    created = true
+  }
+  const res = await supabase
+    .from('field_bookings')
+    .insert(rows.map((r) => ({ ...r, event_id: eventId })))
+  if (res.error) {
+    if (created) await supabase.from('events').delete().eq('id', eventId)
+    throw new Error(res.error.message)
+  }
+}
+
+/** Wie `useSaveBookings`, legt aber zu Mannschaftsbuchungen gleich den Termin an (`bookLinked`). */
+export function useSaveBookingsLinked() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      rows,
+      template,
+    }: {
+      rows: TablesInsert<'field_bookings'>[]
+      template: EventTemplate
+    }) => bookLinked(rows, template),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ['field-bookings'] })
       void qc.invalidateQueries({ queryKey: ['events'] })
