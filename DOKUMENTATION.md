@@ -9,7 +9,7 @@ Browser am PC und lässt sich am Smartphone auf den Homescreen installieren. Ver
 Anmeldung nur per Einladung, Mannschaften und Kaderlisten (Spieler, Co-Trainer, Betreuer) mit
 Spielernotizen, Termine und Trainingsserien, Anwesenheit mit Auswertung und Excel-Export,
 Spielerlisten-Import für Admins und die Verwaltung (Trainer, Saisonen, Mannschaften). Es folgen
-Feldeinteilung, Trainingsphilosophie und Trainingsinhalte.
+Feldeinteilung, Trainingsprinzipien und Trainingsinhalte.
 
 - Produktion: https://vereinsapp-1sq.pages.dev (Supabase-Projekt `vereinsapp`, Ref `rjulkgxjxjzzqnbpucyi`)
 - Entwicklung: Supabase-Projekt `vereinsapp-dev` (Ref `wbivpvhudmsiiphwutjy`) bzw. lokal per Supabase CLI
@@ -215,7 +215,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   alle Angemeldeten lesen (Link 1 Stunde gültig, Vorschau ab Tablet-Breite), Admins laden hoch,
   ersetzen und löschen. „Spielberichte“ steht nicht mehr unter „Mehr“ (Startseite hat den Knopf).
 - **Trainingsübungen** (`src/features/training/`): im Reiter „Training“ unter der
-  Trainingsphilosophie vier Kategorien (`categories.ts`: Minispiele Aufwärmen, 1 gegen 1,
+  Trainingsprinzipien vier Kategorien (`categories.ts`: Minispiele Aufwärmen, 1 gegen 1,
   Spielformen, Abschlussspiele; `/training/:kategorie`, `CategoryPage`). Tabelle `training_units`
   (feste Struktur: Titel, mögliche Prinzipien/Schwerpunkte `principles`, mögliche Anzahl Spieler
   `players`, Material `material`, Ablauf `procedure`, Coaching `coaching`; dazu optional eine Datei;
