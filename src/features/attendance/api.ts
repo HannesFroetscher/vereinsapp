@@ -87,6 +87,8 @@ function useInvalidateEvents() {
     void qc.invalidateQueries({ queryKey: ['team-stats'] })
     void qc.invalidateQueries({ queryKey: ['matrix'] })
     void qc.invalidateQueries({ queryKey: ['field-bookings'] })
+    void qc.invalidateQueries({ queryKey: ['bus-trips'] })
+    void qc.invalidateQueries({ queryKey: ['away-games'] })
   }
 }
 

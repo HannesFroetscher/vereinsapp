@@ -179,7 +179,11 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   (`field_open_weeks`) und „Woche kopieren“ (`CopyWeekDialog`, überspringt belegte Plätze). Trainer tippen in geöffneten Wochen auf
   freie Kästchen (`trainerMaxEnd`) und löschen eigene Trainings. Reine Logik in
   `grid.ts`. Termin-Ansicht zeigt den Platz (`EventFieldInfo`, Zuordnung über `event_id` oder
-  gleiche Mannschaft und Zeit) oder „Noch kein Feld zugewiesen“. Dieselbe Zuordnung nutzt
+  gleiche Mannschaft und Zeit) oder „Noch kein Feld zugewiesen“. Wird ein Termin verschoben
+  (Datum/Uhrzeit, auch „diesen und folgende“ einer Serie), ziehen verknüpfte Platzbuchungen und
+  Busfahrten mit (Trigger `events_sync_moves` → `sync_event_moves()`, Migration
+  `20261221140000_event_moves_bookings.sql`); passt der neue Zeitraum nicht, wird die Änderung mit
+  „Termin nicht verschoben: …“ abgelehnt. Dieselbe Zuordnung nutzt
   `useEventPlace`/`eventPlace` (`fields/useEventPlace.ts`, `fields/eventPlace.ts`), um den Platz („Moos · Kunstrasen“,
   sonst den eingetragenen Ort) auf der Startseite („Heute“, „Demnächst“) und in der
   Kalender-Liste anzuzeigen. Plätze ohne Feldplan (`EXTRA_PLACES` in `src/config/club.ts`, z. B.
@@ -369,7 +373,9 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 4. `npm run dev`; für Einladungen zusätzlich `npx supabase functions serve`.
 5. Test-Logins (Seed): `trainer1@example.test`, `trainer2@example.test`, `admin@example.test`,
    Passwort `test1234`.
-6. Tests: `npm test` (Vitest), `npx supabase test db` (pgTAP).
+6. Tests: `npm test` (Vitest), `npx supabase test db` (pgTAP, u. a. `026_complex_scenarios.sql`:
+   Doppelbuchungen Bus/Feld, Rechte, Verschieben und Löschen mit Abhängigkeiten), Durchklick-Tests
+   in `e2e/` (Playwright, nur lokal, siehe `e2e/README.md`).
 
 **Deployment (automatisch)**
 
