@@ -2532,6 +2532,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | Benutzer & Trainer übersichtlicher: Liste mit Funktion, Details per Klick, Knopf „+ Neues Profil“; Mannschafts-Häkchen beim Laden korrekt | tsc, oxlint, Vitest 150, Playwright Benutzer 10 + Regression 14 | bestanden | Claude |
 | 2026-12-21 | Kalender öffnet wieder in der Listenansicht (Monat über `?ansicht=monat`) | tsc, oxlint, Vitest, Playwright Regression | bestanden | Claude |
 | 2026-12-21 | App-Name am Smartphone „Trainerapp“ (Manifest short_name, apple-mobile-web-app-title) | Build, Manifest geprüft | bestanden | Claude |
+| 2026-12-21 | Abmelden führt zur Startseite; nächste Anmeldung (z. B. neuer Trainer) landet auf „Start“ statt „Mehr“ | tsc, oxlint, Vitest, Playwright Abmelden + Regression 14 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

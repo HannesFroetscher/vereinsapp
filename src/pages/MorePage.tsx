@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Page } from '../components/ui/Page'
@@ -7,6 +7,7 @@ import { useAuth } from '../features/auth/useAuth'
 
 export function MorePage() {
   const { state, isAdmin, signOut } = useAuth()
+  const navigate = useNavigate()
   const profile = state.status === 'signedIn' ? state.profile : null
   const email = state.status === 'signedIn' ? state.session.user.email : ''
   return (
@@ -46,7 +47,15 @@ export function MorePage() {
             Verwaltung
           </Link>
         )}
-        <Button variant="secondary" onClick={() => void signOut()}>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            // erst zur Startseite, dann abmelden: wer sich danach anmeldet (z. B. ein anderer
+            // Trainer), landet auf der Startseite und nicht unter „Mehr“
+            navigate('/', { replace: true })
+            void signOut()
+          }}
+        >
           Abmelden
         </Button>
       </div>
