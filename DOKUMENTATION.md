@@ -146,8 +146,10 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Edge Function** `supabase/functions/manage-user/`: prüft den Aufrufer per Auth-API und
   `rpc/is_admin`, validiert (`validate.ts`), dann `create` (Admin-API `/auth/v1/admin/users` mit
   `email_confirm`, Rolle, Mannschaften), `update` (Benutzername und/oder Passwort) oder `delete`
-  (nicht das eigene Konto; Profil, Trainerdaten und Zuordnungen fallen per Cascade weg, Präsenzen
-  und Termine bleiben). Ohne externe Abhängigkeiten; `verify_jwt` ist aus (`supabase/config.jsonc`),
+  (nicht das eigene Konto; Profil, Trainerdaten, Zuordnungen und Zu-/Absagen fallen per Cascade
+  weg, Präsenzen und Termine bleiben ohne Ersteller; die Trigger `protect_event_update`,
+  `touch_player_note` und `log_club_response` lassen das zu, siehe Migration
+  `20261221080000_user_delete_cascade.sql`). Ohne externe Abhängigkeiten; `verify_jwt` ist aus (`supabase/config.jsonc`),
   weil die Function selbst prüft.
 - **Profil & Trainerdaten** (`src/features/profile/`): `/profil` (eigenes, aus „Mehr“) und
   `/admin/trainer/:profileId` (Admin). Name, Zugang (eigenes Passwort ändern; Admin: Benutzername,
