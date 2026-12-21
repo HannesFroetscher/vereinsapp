@@ -158,6 +158,11 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Trainerhistorie (`trainer_history`). RLS: nur die Person selbst und Admins sehen und ändern diese
   Daten.
 
+- **Sonstige Belegungen im Feldplan:** Admin wählt Art „Sonstiges“, dann statt Mannschaft das Feld
+  „Was wird eingetragen?“ (gespeichert in `note`, Vorschläge: Musikkapelle Marschprobe, Externe
+  Mannschaft, Trainingslager, DELTA Fördertraining, JuniorCamp). Im Raster lila (`OTHER_COLOR`) mit
+  dieser Bezeichnung; kein Termin wird angelegt. Mehrtägiges (z. B. Camp) je Tag eintragen bzw. mit
+  „Woche kopieren“.
 - **Feldeinteilung** (`src/features/fields/`, `/felder`): Raster wie im Excel-Gesamtplan
   (`DayGrid`): Zeilen = Plätze je Anlage, Spalten = 15-Minuten-Kästchen (Mo–Fr 15–21 Uhr, Sa/So ab
   9 Uhr, erweitert auf Buchungen/Freigaben), farbige Blöcke je Mannschaft mit grauem

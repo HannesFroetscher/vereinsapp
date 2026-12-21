@@ -33,7 +33,16 @@ const KINDS: [Kind, string][] = [
   ['training', 'Training'],
   ['spiel', 'Spiel (MS/FS)'],
   ['sperre', 'Platz gesperrt'],
-  ['sonstiges', 'Sonstiges'],
+  ['sonstiges', 'Sonstiges (Musikkapelle, Camp, Externe …)'],
+]
+
+/** Vorschläge für „Sonstiges“ (frei änderbar). */
+const OTHER_SUGGESTIONS = [
+  'Musikkapelle Marschprobe',
+  'Externe Mannschaft',
+  'Trainingslager',
+  'DELTA Fördertraining',
+  'JuniorCamp',
 ]
 
 /** Termine einer Mannschaft an einem Tag (zum Verknüpfen). */
@@ -141,6 +150,7 @@ export function BookingDialog({
     endOptions.push(m)
 
   const needsTeam = kind === 'training' || kind === 'spiel'
+  const isOther = kind === 'sonstiges'
   const busy = save.isPending || update.isPending || bookWithEvent.isPending
   const error = bookingError(
     save.error?.message ?? update.error?.message ?? bookWithEvent.error?.message,
@@ -160,7 +170,7 @@ export function BookingDialog({
       date,
       start_time: fromMin(start),
       end_time: fromMin(end),
-      team_id: teamId || null,
+      team_id: isOther ? null : teamId || null,
       kind,
       cabin: cabin.trim() || null,
       cabin_guest: kind === 'spiel' && isAdmin ? cabinGuest.trim() || null : null,
@@ -227,24 +237,44 @@ export function BookingDialog({
             </select>
           </Field>
         )}
-        <Field label="Mannschaft">
-          <select
-            className={inputClass}
-            value={teamId}
-            required={needsTeam}
-            onChange={(e) => {
-              setTeamId(e.target.value)
-              setEventId('')
-            }}
-          >
-            <option value="">{needsTeam ? 'Bitte wählen …' : '– keine –'}</option>
-            {teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </Field>
+        {isOther && (
+          <Field label="Was wird eingetragen?">
+            <input
+              className={inputClass}
+              required
+              maxLength={200}
+              list="feld-sonstiges"
+              placeholder="z. B. Musikkapelle Marschprobe"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+            <datalist id="feld-sonstiges">
+              {OTHER_SUGGESTIONS.map((o) => (
+                <option key={o} value={o} />
+              ))}
+            </datalist>
+          </Field>
+        )}
+        {!isOther && (
+          <Field label="Mannschaft">
+            <select
+              className={inputClass}
+              value={teamId}
+              required={needsTeam}
+              onChange={(e) => {
+                setTeamId(e.target.value)
+                setEventId('')
+              }}
+            >
+              <option value="">{needsTeam ? 'Bitte wählen …' : '– keine –'}</option>
+              {teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
         <Field label="Platz">
           <select
             className={inputClass}
@@ -372,7 +402,7 @@ export function BookingDialog({
             </select>
           </Field>
         )}
-        {isAdmin && (
+        {isAdmin && !isOther && (
           <Field label="Notiz">
             <input
               className={inputClass}

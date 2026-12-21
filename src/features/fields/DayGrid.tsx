@@ -15,6 +15,9 @@ export interface Selection {
   end: number
 }
 
+/** Farbe für „Sonstiges“ ohne Mannschaft (Musikkapelle, Camps, Externe …) */
+const OTHER_COLOR = '#c4b5fd'
+
 const KIND_SHORT: Record<string, string> = { spiel: 'Spiel', sperre: 'Gesperrt', sonstiges: '' }
 
 /**
@@ -141,7 +144,9 @@ export function DayGrid({
                       const color =
                         b.kind === 'sperre'
                           ? '#64748b'
-                          : (b.teams?.color ?? (b.team_id ? DEFAULT_TEAM_COLOR : '#cbd5e1'))
+                          : b.kind === 'sonstiges' && !b.team_id
+                            ? OTHER_COLOR
+                            : (b.teams?.color ?? (b.team_id ? DEFAULT_TEAM_COLOR : '#cbd5e1'))
                       const bufferEnd = b.with_buffer ? from + SLOT_MINUTES : from
                       const label = [
                         b.teams?.name,

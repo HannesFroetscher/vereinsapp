@@ -225,7 +225,10 @@ export function FieldsPage() {
             const b = dialog.booking
             return (
               <div className="space-y-2">
-                <p className="text-lg font-semibold">{b.teams?.name ?? KIND_LABEL[b.kind]}</p>
+                <p className="text-lg font-semibold">
+                  {b.teams?.name ??
+                    (b.kind === 'sonstiges' && b.note ? b.note : KIND_LABEL[b.kind])}
+                </p>
                 <p>
                   {formatDate(toUtcIso(b.date, '12:00'))}, {fromMin(toMin(b.start_time))}–
                   {fromMin(toMin(b.end_time))}
@@ -235,7 +238,7 @@ export function FieldsPage() {
                   {KIND_LABEL[b.kind]}
                   {b.cabin ? ` · Kabine ${b.cabin}` : ''}
                   {b.cabin_guest ? ` · Gäste ${b.cabin_guest}` : ''}
-                  {b.note ? ` · ${b.note}` : ''}
+                  {b.note && b.kind !== 'sonstiges' ? ` · ${b.note}` : ''}
                 </p>
                 <ErrorText>{bookingError(del.error?.message)}</ErrorText>
                 {canEdit(b) && (
