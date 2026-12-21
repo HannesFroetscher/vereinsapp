@@ -18,6 +18,7 @@ import {
   type Score,
 } from './schedule'
 import { loadAjax, saveAjax, type AjaxState } from './storage'
+import { RosterPicker } from './RosterPicker'
 import { RoundTimer } from './RoundTimer'
 
 const numberInput = `${inputClass} w-24`
@@ -29,6 +30,7 @@ export function AjaxPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [showNames, setShowNames] = useState(false)
+  const [notice, setNotice] = useState('')
 
   useEffect(() => saveAjax(state), [state])
 
@@ -51,6 +53,7 @@ export function AjaxPage() {
         const cfg = { ...draft, seed }
         const next = generateSchedule(cfg)
         setState((s) => ({ ...s, config: cfg, schedule: next, results: {} }))
+        setNotice('')
       } catch (e) {
         setError((e as Error).message)
       } finally {
@@ -216,12 +219,32 @@ export function AjaxPage() {
           aria-expanded={showNames}
           onClick={() => setShowNames(!showNames)}
         >
-          Spielernamen (optional)
+          Spielernamen (optional, auch aus dem Kader)
           <span aria-hidden="true">{showNames ? '▲' : '▼'}</span>
         </button>
         {showNames && (
-          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-            {Array.from({ length: config.players }, (_, i) => i + 1).map((p) => (
+          <RosterPicker
+            onApply={(list) => {
+              setState((s) => ({
+                ...s,
+                names: Object.fromEntries(list.map((n, i) => [i + 1, n])),
+              }))
+              if (list.length !== config.players) {
+                setDraft({ ...draft, players: list.length })
+                setNotice(
+                  `Spieleranzahl auf ${list.length} gesetzt. Bitte „Verteilung berechnen“ tippen.`,
+                )
+              } else setNotice('')
+            }}
+          />
+        )}
+        {notice && <p className="mt-2 text-sm font-semibold text-amber-800">{notice}</p>}
+        {showNames && (
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {Array.from(
+              { length: Math.max(config.players, draft.players || 0) },
+              (_, i) => i + 1,
+            ).map((p) => (
               <label key={p} className="flex items-center gap-2 text-sm">
                 <span className="w-6 text-right font-semibold">{p}</span>
                 <input

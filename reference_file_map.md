@@ -116,6 +116,8 @@ _Stand: 2026-12-19 (Phase 2)_
 | `src/features/ajax/storage.ts` | Turnierstand im Browser sichern | `loadAjax`, `saveAjax` | – |
 | `src/features/ajax/AjaxPage.tsx` | Seite Ajax-Turnier | `AjaxPage` | `schedule.ts`, `RoundTimer` |
 | `src/features/ajax/RoundTimer.tsx` | Rundenuhr | `RoundTimer` | – |
+| `src/features/ajax/RosterPicker.tsx` | Spieler aus einem Kader fürs Turnier auswählen | `RosterPicker` | `teams/api`, `names.ts` |
+| `src/features/ajax/names.ts` | Kurznamen „Max M.“ | `shortName`, `shortNames` | – |
 | `src/features/documents/api.ts` | Dokument laden (signierter Link), hochladen, löschen | `useDocument`, `useUploadDocument`, `useDeleteDocument`, `PHILOSOPHY_FILE` | `lib/supabase` |
 | `src/components/pdf/PdfViewer.tsx` | PDF direkt in der Seite anzeigen (pdf.js, alle Seiten als Canvas) | `PdfViewer` | `pdfjs-dist` |
 | `src/features/documents/PhilosophyPage.tsx` | Trainingsprinzipien als PDF ansehen (direkt angezeigt), Admin verwaltet | `PhilosophyPage` | `api.ts` |
