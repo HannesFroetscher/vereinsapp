@@ -19,6 +19,7 @@ import { ClubRsvp } from '../club/ClubRsvp'
 import { clubKindLabel, useClubEvents, type ClubEvent } from '../club/api'
 import { ClubEventDialog } from '../club/ClubEventDialog'
 import { NewEventDialog } from '../attendance/NewEventDialog'
+import { useEventPlace } from '../fields/useEventPlace'
 import { useCalendarEvents } from './api'
 import { monthGrid, monthTitle, shiftMonth } from './monthGrid'
 
@@ -57,6 +58,7 @@ export function CalendarPage() {
   const fromIso = toUtcIso(weeks[0][0], '00:00')
   const toIso = toUtcIso(addDays(weeks.at(-1)![6], 1), '00:00')
   const events = useCalendarEvents(teamIds, fromIso, toIso)
+  const placeOf = useEventPlace(weeks[0][0], weeks.at(-1)![6])
   // Abfahrt kann am Vortag liegen
   const trips = useBusTrips(toUtcIso(addDays(weeks[0][0], -1), '00:00'), toIso)
   const withBus = new Set((trips.data ?? []).map((t) => t.event_id))
@@ -150,7 +152,7 @@ export function CalendarPage() {
                         {withBus.has(e.id) && <span title="Bus eingeplant"> · 🚌 Bus</span>}
                       </span>
                       <span className="block truncate text-sm text-slate-500">
-                        {[eventLabel[e.type], e.opponent && `gegen ${e.opponent}`, e.location]
+                        {[eventLabel[e.type], e.opponent && `gegen ${e.opponent}`, placeOf(e)]
                           .filter(Boolean)
                           .join(' · ')}
                       </span>

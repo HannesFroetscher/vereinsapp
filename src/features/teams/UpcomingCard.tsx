@@ -7,6 +7,7 @@ import { EventBadge } from '../attendance/EventBadge'
 import { eventLabel } from '../attendance/eventLabels'
 import { ClubRsvp } from '../club/ClubRsvp'
 import { clubKindLabel, useClubEvents } from '../club/api'
+import { useEventPlace } from '../fields/useEventPlace'
 
 /** Tage, die „Demnächst“ für Termine der eigenen Mannschaften vorausschaut. */
 export const TEAM_DAYS = 7
@@ -32,6 +33,7 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
     toUtcIso(addDays(today, CLUB_DAYS), '00:00'),
     true,
   )
+  const placeOf = useEventPlace(tomorrow, addDays(tomorrow, TEAM_DAYS - 1))
   if ((teamIds.length > 0 && team.isLoading) || club.isLoading) return null
 
   const when = (iso: string) => `${formatDate(iso)}, ${toZoned(iso).time}`
@@ -49,7 +51,9 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
                 {eventLabel[e.type]} {e.teams?.name}
                 {e.opponent ? ` – ${e.opponent}` : ''}
               </span>
-              <span className="block text-sm text-slate-600">{when(e.starts_at)}</span>
+              <span className="block text-sm text-slate-600">
+                {[when(e.starts_at), placeOf(e)].filter(Boolean).join(' · ')}
+              </span>
             </span>
           </Card>
         </Link>

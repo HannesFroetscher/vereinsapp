@@ -1,10 +1,12 @@
 import { Field, inputClass } from '../../components/ui/form'
+import { EXTRA_PLACES, PLACE_PREFIX } from '../../config/club'
 import { useBookings, useVenues } from './api'
 import { occupied, toMin } from './grid'
 
 /**
  * Auswahl „Platz (optional)“ beim Anlegen eines Termins. Zeigt je Platz, wie viele Buchungen sich
  * mit der gewählten Zeit überschneiden; ob gebucht werden darf, prüft die Datenbank.
+ * Plätze „Ohne Feldplan“ (z. B. St. Leonhard) liefern `ort:<Name>` und werden nur als Ort gespeichert.
  */
 export function FieldPicker({
   date,
@@ -45,6 +47,13 @@ export function FieldPicker({
             })}
           </optgroup>
         ))}
+        <optgroup label="Ohne Feldplan">
+          {EXTRA_PLACES.map((p) => (
+            <option key={p} value={`${PLACE_PREFIX}${p}`}>
+              {p}
+            </option>
+          ))}
+        </optgroup>
       </select>
     </Field>
   )

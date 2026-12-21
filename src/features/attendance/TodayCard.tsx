@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Card } from '../../components/ui/Card'
 import { addDays, todayZoned, toUtcIso, toZoned } from '../../lib/zonedTime'
+import { useEventPlace } from '../fields/useEventPlace'
 import { useTodayEvents } from './api'
 import { EventBadge } from './EventBadge'
 import { eventLabel } from './eventLabels'
@@ -14,6 +15,7 @@ export function TodayCard({ teamIds }: { teamIds: string[] }) {
     toUtcIso(today, '00:00'),
     toUtcIso(addDays(today, 1), '00:00'),
   )
+  const placeOf = useEventPlace(today, today)
   if (teamIds.length === 0 || events.isLoading) return null
   const list = events.data ?? []
 
@@ -33,7 +35,9 @@ export function TodayCard({ teamIds }: { teamIds: string[] }) {
                     <span className="block font-semibold">
                       {toZoned(e.starts_at).time} · {eventLabel[e.type]} {e.teams?.name}
                     </span>
-                    <span className="block text-sm text-slate-600">Präsenz erfassen →</span>
+                    <span className="block text-sm text-slate-600">
+                      {placeOf(e) ? `${placeOf(e)} · ` : ''}Präsenz erfassen →
+                    </span>
                   </span>
                 </Card>
               </Link>

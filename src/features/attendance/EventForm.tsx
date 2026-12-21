@@ -5,6 +5,8 @@ import { addDays, toUtcIso, toZoned, todayZoned } from '../../lib/zonedTime'
 import { BusFields } from '../buses/BusFields'
 import { busChoiceError, type BusChoice } from '../buses/trips'
 import { FieldPicker } from '../fields/FieldPicker'
+import { useVenues } from '../fields/api'
+import { EXTRA_PLACES, PLACE_PREFIX } from '../../config/club'
 import type { EventRow, EventValues, Scope } from './api'
 import { busPossible, EVENT_TYPES, eventLabel, isGame, type EventType } from './eventLabels'
 
@@ -67,12 +69,19 @@ export function EventForm({
   const busError = showBus && bus ? busChoiceError(bus) : ''
   const [fieldId, setFieldId] = useState('')
   const showField = !!allowField && !(game && home === 'auswaerts')
+  const venues = useVenues()
+  const placeOptions = [
+    ...(venues.data ?? []).flatMap((v) => v.fields.map((f) => `${v.name} · ${f.name}`)),
+    ...EXTRA_PLACES,
+  ]
+  const extraPlace =
+    showField && fieldId.startsWith(PLACE_PREFIX) ? fieldId.slice(PLACE_PREFIX.length) : ''
 
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (timeError || busError) return
     onSave({
-      fieldId: showField && fieldId ? fieldId : undefined,
+      fieldId: showField && fieldId && !extraPlace ? fieldId : undefined,
       bus:
         showBus && bus
           ? {
@@ -89,7 +98,7 @@ export function EventForm({
         type,
         starts_at: toUtcIso(date, startTime),
         ends_at: endTime ? toUtcIso(date, endTime) : null,
-        location: location.trim() || null,
+        location: extraPlace || location.trim() || null,
         opponent: game ? opponent.trim() || null : null,
         is_home: game && home ? home === 'heim' : null,
         note: note.trim() || null,
@@ -168,8 +177,14 @@ export function EventForm({
           <input
             className={inputClass}
             value={location}
+            list="event-place-options"
             onChange={(e) => setLocation(e.target.value)}
           />
+          <datalist id="event-place-options">
+            {placeOptions.map((p) => (
+              <option key={p} value={p} />
+            ))}
+          </datalist>
         </Field>
         {isGame(type) && (
           <>
