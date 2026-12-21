@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Field, inputClass } from '../../components/ui/form'
+import { useAuth } from '../auth/useAuth'
 import { useMyTeamIds, usePlayers, useTeams } from '../teams/api'
 import { groupSquad } from '../teams/sortPlayers'
 import { shortNames } from './names'
@@ -11,10 +12,12 @@ import { shortNames } from './names'
  */
 export function RosterPicker({ onApply }: { onApply: (names: string[]) => void }) {
   const { teams } = useTeams()
+  const { isAdmin } = useAuth()
   const myIds = useMyTeamIds().data ?? []
+  // Trainer: nur eigene Mannschaften; Admins: eigene zuerst, dann alle übrigen
   const sorted = [
     ...teams.filter((t) => myIds.includes(t.id)),
-    ...teams.filter((t) => !myIds.includes(t.id)),
+    ...(isAdmin ? teams.filter((t) => !myIds.includes(t.id)) : []),
   ]
   const [teamId, setTeamId] = useState('')
   const [picked, setPicked] = useState<string[]>([])
@@ -59,6 +62,9 @@ export function RosterPicker({ onApply }: { onApply: (names: string[]) => void }
           ))}
         </select>
       </Field>
+      {sorted.length === 0 && (
+        <p className="mt-2 text-sm text-slate-600">Dir ist noch keine Mannschaft zugeordnet.</p>
+      )}
       {teamId && players.isLoading && <p className="mt-2 text-sm">Kader wird geladen …</p>}
       {teamId && !players.isLoading && squad.length === 0 && (
         <p className="mt-2 text-sm text-slate-600">Keine aktiven Spieler im Kader.</p>

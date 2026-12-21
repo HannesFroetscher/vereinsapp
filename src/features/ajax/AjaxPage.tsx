@@ -17,7 +17,7 @@ import {
   type AjaxConfig,
   type Score,
 } from './schedule'
-import { loadAjax, saveAjax, type AjaxState } from './storage'
+import { defaultState, loadAjax, saveAjax, type AjaxState } from './storage'
 import { RosterPicker } from './RosterPicker'
 import { RoundTimer } from './RoundTimer'
 
@@ -71,6 +71,22 @@ export function AjaxPage() {
     })
   }
 
+  /** Alles auf Anfang: Einstellungen, Verteilung, Namen und Ergebnisse (auch im Gerätespeicher). */
+  function reset() {
+    if (
+      !window.confirm(
+        'Ajax-Turnier komplett zurücksetzen? Verteilung, Namen und Ergebnisse werden gelöscht.',
+      )
+    )
+      return
+    const fresh = defaultState()
+    setState(fresh)
+    setDraft(fresh.config)
+    setShowNames(false)
+    setNotice('')
+    setError('')
+  }
+
   const stats = schedule ? scheduleStats(config.players, config.fields.length, schedule) : null
   const table = schedule ? ranking(playerPoints(config.players, schedule, results)) : []
 
@@ -85,11 +101,16 @@ export function AjaxPage() {
       <PageHeader
         title="Ajax-Turnier"
         actions={
-          schedule ? (
-            <Button variant="secondary" className="print:hidden" onClick={() => window.print()}>
-              Drucken
+          <div className="flex gap-2 print:hidden">
+            {schedule && (
+              <Button variant="secondary" onClick={() => window.print()}>
+                Drucken
+              </Button>
+            )}
+            <Button variant="ghost" onClick={reset}>
+              Alles zurücksetzen
             </Button>
-          ) : undefined
+          </div>
         }
       />
       <p className="mb-4 text-sm text-slate-600">

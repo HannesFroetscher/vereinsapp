@@ -36,25 +36,25 @@ Knöpfe nur zusätzlich aus.
 
 ## 3. Datenmodell
 
-| Tabelle | Zweck | Wichtige Spalten |
-|---|---|---|
-| `seasons` | Saisonen, genau eine ist aktuell | `name`, `starts_on`, `ends_on`, `is_current` (Unique-Index: nur eine `true`) |
-| `teams` | Mannschaften einer Saison | `season_id`, `name`, `sort_order`, `color` (Hex, Farbe im Raster), `field_need` (`halb`/`ganz`: Feldbedarf bei Spielen) |
-| `profiles` | Ein Profil je Auth-Nutzer (per Trigger angelegt) | `id` = `auth.users.id`, `full_name`, `role` (`trainer` / `admin`) |
-| `team_trainers` | Zuordnung Trainer ↔ Mannschaft (n:m) | `team_id`, `profile_id` |
-| `players` | Kader einer Mannschaft | `first_name`, `last_name`, `birth_date`, `captain_role` (`C`/`VC`, je Mannschaft max. eins, nur bei Spielern), `is_active`, `squad_role` (`spieler` / `co_trainer` / `betreuer`) |
-| `events` | Termine einer Mannschaft | `type` (`training`, `meisterschaft`, `freundschaftsspiel`, `turnier`, `hallentraining`, `mannschaftstag`, `sonstiges`), `starts_at`, `ends_at`, `location`, `opponent`, `is_home`, `note`, `series_id` (gleich für alle Termine einer Trainingsserie), `created_by` |
-| `attendance` | Anwesenheit je Termin und Person | Schlüssel `(event_id, player_id)`, `status` (`anwesend` / `entschuldigt` / `unentschuldigt`), `updated_by`, `updated_at` |
-| `venues` | Anlagen (Mortin, Moos) | `name`, `sort_order` |
-| `fields` | Buchbare Plätze | `venue_id`, `name`, `short_name`, `full_field_key` (gleicher Schlüssel = zwei Hälften eines ganzen Feldes; `null` = ganzes Feld), `surface` (`naturrasen`/`kunstrasen`, aus dem Namen vorbelegt), `priority` (kleiner = zuerst) |
-| `field_unavailable` | Platz an einem Tag nicht bespielbar | Schlüssel `(field_id, date)`, `note` |
-| `team_training_slots` | Feste Trainingszeiten je Mannschaft und Saison | `season_id`, `team_id`, `venue_id` (Ort), `weekday` (1 = Mo … 7 = So), `start_time`, `end_time`, `cabin_auto` |
-| `buses` | Vereinsbusse | `name` (eindeutig), `seats`, `sort_order` (3 Platzhalter „Bus 1–3“ per Migration) |
-| `bus_trips` | Busfahrt zu einem Termin | `bus_id`, `event_id` (mehrere Busse je Termin, je Bus einmal), `depart_at`, `return_at`, `note` |
-| `field_bookings` | Feldeinteilung tagesgenau im 15-Minuten-Raster | `field_id`, `date`, `start_time`, `end_time` (Vielfache von 15 min), `team_id`, `kind` (`training`/`spiel`/`sperre`/`sonstiges`), `cabin`, `cabin_guest` (Gästekabine bei Heimspielen), `with_buffer` (graues Kästchen 15 min davor, belegt mit), `note`, `event_id`, `created_by` |
-| `field_open_weeks` | Vom Admin zur Buchung durch Trainer geöffnete Wochen | `week_start` (Montag), `opened_by`, `opened_at` |
-| `club_events` | Vereinstermine ohne Mannschaft (Sitzung, Fortbildung, Veranstaltung, Sonstiges) | `title`, `kind`, `starts_at`, `ends_at`, `location`, `note`, `important` (auf der Startseite unter „Demnächst“) |
-| `player_notes` | Notizen zu einer Person | `player_id`, `body` (1–2000 Zeichen), `created_by`, `created_at`, `updated_at` |
+| Tabelle               | Zweck                                                                           | Wichtige Spalten                                                                                                                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `seasons`             | Saisonen, genau eine ist aktuell                                                | `name`, `starts_on`, `ends_on`, `is_current` (Unique-Index: nur eine `true`)                                                                                                                                                                                                       |
+| `teams`               | Mannschaften einer Saison                                                       | `season_id`, `name`, `sort_order`, `color` (Hex, Farbe im Raster), `field_need` (`halb`/`ganz`: Feldbedarf bei Spielen)                                                                                                                                                            |
+| `profiles`            | Ein Profil je Auth-Nutzer (per Trigger angelegt)                                | `id` = `auth.users.id`, `full_name`, `role` (`trainer` / `admin`)                                                                                                                                                                                                                  |
+| `team_trainers`       | Zuordnung Trainer ↔ Mannschaft (n:m)                                            | `team_id`, `profile_id`                                                                                                                                                                                                                                                            |
+| `players`             | Kader einer Mannschaft                                                          | `first_name`, `last_name`, `birth_date`, `captain_role` (`C`/`VC`, je Mannschaft max. eins, nur bei Spielern), `is_active`, `squad_role` (`spieler` / `co_trainer` / `betreuer`)                                                                                                   |
+| `events`              | Termine einer Mannschaft                                                        | `type` (`training`, `meisterschaft`, `freundschaftsspiel`, `turnier`, `hallentraining`, `mannschaftstag`, `sonstiges`), `starts_at`, `ends_at`, `location`, `opponent`, `is_home`, `note`, `series_id` (gleich für alle Termine einer Trainingsserie), `created_by`                |
+| `attendance`          | Anwesenheit je Termin und Person                                                | Schlüssel `(event_id, player_id)`, `status` (`anwesend` / `entschuldigt` / `unentschuldigt`), `updated_by`, `updated_at`                                                                                                                                                           |
+| `venues`              | Anlagen (Mortin, Moos)                                                          | `name`, `sort_order`                                                                                                                                                                                                                                                               |
+| `fields`              | Buchbare Plätze                                                                 | `venue_id`, `name`, `short_name`, `full_field_key` (gleicher Schlüssel = zwei Hälften eines ganzen Feldes; `null` = ganzes Feld), `surface` (`naturrasen`/`kunstrasen`, aus dem Namen vorbelegt), `priority` (kleiner = zuerst)                                                    |
+| `field_unavailable`   | Platz an einem Tag nicht bespielbar                                             | Schlüssel `(field_id, date)`, `note`                                                                                                                                                                                                                                               |
+| `team_training_slots` | Feste Trainingszeiten je Mannschaft und Saison                                  | `season_id`, `team_id`, `venue_id` (Ort), `weekday` (1 = Mo … 7 = So), `start_time`, `end_time`, `cabin_auto`                                                                                                                                                                      |
+| `buses`               | Vereinsbusse                                                                    | `name` (eindeutig), `seats`, `sort_order` (3 Platzhalter „Bus 1–3“ per Migration)                                                                                                                                                                                                  |
+| `bus_trips`           | Busfahrt zu einem Termin                                                        | `bus_id`, `event_id` (mehrere Busse je Termin, je Bus einmal), `depart_at`, `return_at`, `note`                                                                                                                                                                                    |
+| `field_bookings`      | Feldeinteilung tagesgenau im 15-Minuten-Raster                                  | `field_id`, `date`, `start_time`, `end_time` (Vielfache von 15 min), `team_id`, `kind` (`training`/`spiel`/`sperre`/`sonstiges`), `cabin`, `cabin_guest` (Gästekabine bei Heimspielen), `with_buffer` (graues Kästchen 15 min davor, belegt mit), `note`, `event_id`, `created_by` |
+| `field_open_weeks`    | Vom Admin zur Buchung durch Trainer geöffnete Wochen                            | `week_start` (Montag), `opened_by`, `opened_at`                                                                                                                                                                                                                                    |
+| `club_events`         | Vereinstermine ohne Mannschaft (Sitzung, Fortbildung, Veranstaltung, Sonstiges) | `title`, `kind`, `starts_at`, `ends_at`, `location`, `note`, `important` (auf der Startseite unter „Demnächst“)                                                                                                                                                                    |
+| `player_notes`        | Notizen zu einer Person                                                         | `player_id`, `body` (1–2000 Zeichen), `created_by`, `created_at`, `updated_at`                                                                                                                                                                                                     |
 
 **View `player_attendance_stats`** (`security_invoker`): je Person und Saison `events_total`
 (Termine der Mannschaft bis jetzt innerhalb der Saisondaten, Datum in Europe/Rome), `present`,
@@ -155,13 +155,13 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Mannschaft pflegt der Admin unter Verwaltung › Mannschaften.
 
 - **Wochenplanung** (`src/features/planning/`, `/planung`, nur Admin, Karte in Verwaltung):
-  Wochenwahl `?woche=`, drei Schritte `?tab=`. *Plätze*: Raster Platz × Tag bespielbar/nicht
+  Wochenwahl `?woche=`, drei Schritte `?tab=`. _Plätze_: Raster Platz × Tag bespielbar/nicht
   (`field_unavailable`, Knopf „Woche“), Warnliste für Buchungen auf gesperrten Plätzen,
-  Reihenfolge der Plätze per ↑↓ (`priority`). *Spiele*: alle Spiele der Woche; „Spiel eintragen“
+  Reihenfolge der Plätze per ↑↓ (`priority`). _Spiele_: alle Spiele der Woche; „Spiel eintragen“
   legt den Termin an und bucht bei Heimspielen das Feld je `field_need` (ganz = beide Hälften in
   Mortin) mit Aufwärmzeit und Kabinen (`assignGameCabins`: Erste Mannschaft 1, Heim 2/3, Gäste 4/5,
   je Ort, belegt bis 30 min nach Ende); „Platz zuweisen“ für vorhandene Spiele; Auswärtsspiele
-  verweisen auf `/busse`. *Trainings*: feste Trainingszeiten pflegen; „Woche planen“ (`planWeek`)
+  verweisen auf `/busse`. _Trainings_: feste Trainingszeiten pflegen; „Woche planen“ (`planWeek`)
   schlägt je Termin einen freien, bespielbaren Platz am gewählten Ort vor (wenigste Möglichkeiten
   zuerst; Belag, den die Mannschaft in den letzten 4 Wochen seltener hatte; dann seltener genutzter
   Platz; dann Priorität; kein automatisches Teilen) und eine Kabine (2–5, Erste Mannschaft 1);
@@ -211,6 +211,16 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Termin der Mannschaft verknüpfen, sonst neu anlegen; beim Kopieren wird der Vorbild-Termin mit
   Art, Gegner, Ort übernommen). Ältere Buchungen ohne Termin hat die Migration
   `20261221050000_link_unlinked_bookings.sql` (`link_unlinked_bookings()`) nachträglich verknüpft.
+- **Wichtige Dokumente** (`src/features/documents/ClubDocumentsPage.tsx`, `clubDocs.ts`): unter
+  „Mehr“ (`/dokumente`). Tabelle `club_documents` (Titel, Datei im Bucket `dokumente` unter
+  `wichtig/<id>/`); alle Angemeldeten lesen, nur Admins legen an und löschen (RLS). Erlaubt: PDF
+  (direkt anzeigbar), Bilder, Word (.docx), Excel (.xlsx), höchstens 50 MB.
+- **Ajax-Turnier**: „Alles zurücksetzen“ löscht Einstellungen, Verteilung, Namen und Ergebnisse
+  (auch im Gerätespeicher). Im Kader-Auswahlfeld sehen Trainer nur ihre eigenen Mannschaften,
+  Admins alle.
+- **Präsenzen**: fremde Mannschaften erscheinen erst nach Klick auf „Weitere Mannschaften“ (wer
+  keine eigene Mannschaft hat, sieht gleich alle). Der Reiter „Felder“ heißt jetzt „Feldplan“
+  (Seitentitel bleibt „Feldeinteilung“).
 - **Training / Trainingsprinzipien** (`src/features/documents/`): Reiter „Training“
   (`TrainingPage`) mit Knopf „Trainingsprinzipien“ oben (`/training/prinzipien`, alte Adresse
   `/training/philosophie` leitet um; `PhilosophyPage`). Das PDF wird mit `PdfViewer`
@@ -296,6 +306,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 ## 7. Setup & Betrieb
 
 **Lokal entwickeln**
+
 1. Node 22, Docker. `npm ci`.
 2. `npx supabase start` (lokale DB, Auth, Mailpit unter http://127.0.0.1:54324).
 3. `.env.local` aus `npx supabase status -o env` erzeugen (`VITE_SUPABASE_URL` = API_URL,
@@ -306,6 +317,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 6. Tests: `npm test` (Vitest), `npx supabase test db` (pgTAP).
 
 **Deployment (automatisch)**
+
 - Push auf `phase-*`-Branch mit Änderungen in `supabase/` → Workflow „Dev-Projekt aktualisieren".
 - Push auf `main` → Workflow „Deploy (Produktion)": Prüfungen → Migrationen, Functions und
   Auth-Einstellungen nach `vereinsapp` → Build → Cloudflare Pages.
@@ -314,17 +326,18 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 
 **Ersten Admin anlegen (einmalig)**
 
-Einfachster Weg: GitHub → *Actions* → „Admin einladen (Notfall / erster Admin)“ → *Run workflow*,
+Einfachster Weg: GitHub → _Actions_ → „Admin einladen (Notfall / erster Admin)“ → _Run workflow_,
 E-Mail und Namen eintragen. Die Person bekommt eine Einladungsmail und ist danach Admin.
 
 Alternativ von Hand:
-1. Supabase-Dashboard → *Authentication → Users → Add user → Send invitation* mit der eigenen
-   E-Mail. Der Link führt auf `/passwort-setzen`; dort Passwort vergeben.
-2. Dashboard → *SQL Editor*:
-   `update public.profiles set role = 'admin', full_name = 'Vorname Nachname' where id = (select id from auth.users where email = 'deine@email');`
-3. Ab jetzt lädt dieser Admin alle weiteren Trainer in der App unter *Mehr → Verwaltung → Trainer* ein.
 
-**Spielerlisten übernehmen (Admin):** *Mehr → Verwaltung → Spielerliste importieren*. Mannschaft
+1. Supabase-Dashboard → _Authentication → Users → Add user → Send invitation_ mit der eigenen
+   E-Mail. Der Link führt auf `/passwort-setzen`; dort Passwort vergeben.
+2. Dashboard → _SQL Editor_:
+   `update public.profiles set role = 'admin', full_name = 'Vorname Nachname' where id = (select id from auth.users where email = 'deine@email');`
+3. Ab jetzt lädt dieser Admin alle weiteren Trainer in der App unter _Mehr → Verwaltung → Trainer_ ein.
+
+**Spielerlisten übernehmen (Admin):** _Mehr → Verwaltung → Spielerliste importieren_. Mannschaft
 wählen, Excel-Datei (.xlsx, Vereinsformat: Spalte A „Nachname Vorname“, B Geburtsdatum, ab C je
 Termin Datum + Kürzel, Zellen 1/E/U) auswählen, ggf. Tabellenblatt wählen, Vorschau und Hinweise
 prüfen, Namen korrigieren, Häkchen „Bisherige Anwesenheit mitübernehmen“ setzen oder entfernen,

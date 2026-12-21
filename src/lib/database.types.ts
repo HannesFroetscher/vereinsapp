@@ -148,6 +148,34 @@ export type Database = {
         }
         Relationships: []
       }
+      club_documents: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          file_path: string | null
+          file_type: string | null
+          id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          file_path?: string | null
+          file_type?: string | null
+          id?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          file_path?: string | null
+          file_type?: string | null
+          id?: string
+          title?: string
+        }
+        Relationships: []
+      }
       club_event_response_log: {
         Row: {
           changed_at: string
@@ -886,6 +914,7 @@ export type Database = {
       booking_from: { Args: { p_buffer: boolean; p_start: string }; Returns: string }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of: { Args: { p_team_id: string }; Returns: boolean }
+      link_unlinked_bookings: { Args: Record<PropertyKey, never>; Returns: number }
       set_current_season: { Args: { p_season_id: string }; Returns: undefined }
       team_of_player: { Args: { p_player_id: string }; Returns: string }
     }

@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
+import { Button } from '../../components/ui/Button'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
@@ -8,13 +10,15 @@ import { useMyTeamIds, useTeams, type Team } from '../teams/api'
 
 /**
  * Reiter „Präsenzen“: alle Mannschaften mit ihrer Präsenzliste (Auswertung/Matrix)
- * und ihren Terminen. Eigene Mannschaften zuerst und bearbeitbar, die übrigen nur lesen
- * (Admins dürfen alle bearbeiten; die Rechte prüft die Datenbank).
+ * und ihren Terminen. Eigene Mannschaften zuerst und bearbeitbar; die übrigen erst nach Klick auf
+ * „Weitere Mannschaften“ und nur lesen (Admins dürfen alle bearbeiten; die Rechte prüft die
+ * Datenbank). Wer keine eigene Mannschaft hat, sieht gleich alle.
  */
 export function AttendanceListsPage() {
   const { teams, isLoading } = useTeams()
   const { isAdmin } = useAuth()
   const myIds = useMyTeamIds()
+  const [showOthers, setShowOthers] = useState(false)
   if (isLoading || myIds.isLoading) {
     return (
       <Page>
@@ -66,7 +70,13 @@ export function AttendanceListsPage() {
       <PageHeader title="Präsenzen" />
       {teams.length === 0 && <EmptyState>Noch keine Mannschaften angelegt.</EmptyState>}
       {section('Meine Mannschaften', own, true)}
-      {section(own.length ? 'Weitere Mannschaften' : 'Alle Mannschaften', others, isAdmin)}
+      {own.length === 0 && section('Alle Mannschaften', others, isAdmin)}
+      {own.length > 0 && others.length > 0 && !showOthers && (
+        <Button variant="secondary" onClick={() => setShowOthers(true)}>
+          Weitere Mannschaften ({others.length})
+        </Button>
+      )}
+      {own.length > 0 && showOthers && section('Weitere Mannschaften', others, isAdmin)}
     </Page>
   )
 }

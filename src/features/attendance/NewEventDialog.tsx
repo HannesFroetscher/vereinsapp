@@ -103,7 +103,7 @@ export function NewEventDialog({
             ))}
           </ul>
           <p className="text-sm text-slate-600">
-            Bus und Platz kannst du in der Termin-Ansicht bzw. unter „Felder“ nachtragen.
+            Bus und Platz kannst du in der Termin-Ansicht bzw. unter „Feldplan“ nachtragen.
           </p>
           <Button onClick={onClose}>Schließen</Button>
         </div>

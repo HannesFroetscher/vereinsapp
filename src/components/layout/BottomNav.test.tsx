@@ -19,6 +19,6 @@ describe('BottomNav', () => {
       '/mehr',
     ])
     expect(screen.getByRole('link', { name: 'Präsenzen' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Felder' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Feldplan' })).toHaveAttribute('aria-current', 'page')
   })
 })

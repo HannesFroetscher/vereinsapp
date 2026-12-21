@@ -19,6 +19,12 @@ export function MorePage() {
       </Card>
       <div className="flex flex-col gap-3">
         <Link
+          to="/dokumente"
+          className="flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-primary ring-1 ring-slate-200"
+        >
+          Wichtige Dokumente
+        </Link>
+        <Link
           to="/busse"
           className="flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-primary ring-1 ring-slate-200"
         >

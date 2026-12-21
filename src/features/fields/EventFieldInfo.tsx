@@ -53,7 +53,7 @@ export function EventFieldInfo({
         })
       )}{' '}
       <Link to={`/felder?datum=${date}`} className="text-primary underline">
-        Felder
+        Feldplan
       </Link>
     </div>
   )
