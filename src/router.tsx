@@ -14,6 +14,7 @@ import { TrainingPage } from './features/documents/TrainingPage'
 import { CategoryPage } from './features/training/CategoryPage'
 import { AjaxPage } from './features/ajax/AjaxPage'
 import { FieldsPage } from './features/fields/FieldsPage'
+import { WeekPrintPage } from './features/fields/WeekPrintPage'
 import { BusesPage } from './features/buses/BusesPage'
 import { PlanningPage } from './features/planning/PlanningPage'
 import { ReportsPage } from './features/reports/ReportsPage'
@@ -41,6 +42,8 @@ export const routes: RouteObject[] = [
   {
     element: <RequireAuth />,
     children: [
+      // Druckansicht ohne Navigation (eine A4-Seite)
+      { path: 'felder/druck', element: <WeekPrintPage /> },
       {
         element: <AppLayout />,
         children: [

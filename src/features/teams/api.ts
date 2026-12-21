@@ -225,3 +225,19 @@ export function useDeleteNote(playerId: string) {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['player-notes', playerId] }),
   })
 }
+
+/** Farbe der Mannschaft im Feldplan ändern (Trainer der Mannschaft oder Admin, RPC). */
+export function useSetTeamColor(teamId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (color: string) => {
+      const res = await supabase.rpc('set_team_color', { p_team_id: teamId, p_color: color })
+      if (res.error) throw new Error(res.error.message)
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['team', teamId] })
+      void qc.invalidateQueries({ queryKey: ['teams'] })
+      void qc.invalidateQueries({ queryKey: ['field-bookings'] })
+    },
+  })
+}

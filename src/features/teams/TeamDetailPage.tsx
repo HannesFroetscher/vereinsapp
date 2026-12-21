@@ -6,6 +6,7 @@ import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
+import { TeamColorPicker } from './TeamColorPicker'
 import { Spinner } from '../../components/ui/Spinner'
 import { ErrorText } from '../../components/ui/form'
 import {
@@ -143,6 +144,7 @@ export function TeamDetailPage() {
           ) : undefined
         }
       />
+      {canEdit && <TeamColorPicker teamId={team.data.id} color={team.data.color} />}
       {!canEdit && (
         <p className="mb-3 text-sm text-slate-600">
           Nur lesen – du bist nicht Trainer dieser Mannschaft.

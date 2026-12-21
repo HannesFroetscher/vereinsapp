@@ -28,6 +28,7 @@ vi.mock('./api', () => ({
   useCanEditTeam: () => mocks.canEdit,
   useSavePlayer: () => ({ isPending: false, error: null, mutate: vi.fn() }),
   useDeletePlayer: () => ({ isPending: false, error: null, mutate: vi.fn() }),
+  useSetTeamColor: () => ({ isPending: false, error: null, mutate: vi.fn() }),
 }))
 
 const routes = [{ path: '/mannschaften/:teamId', element: <TeamDetailPage /> }]
@@ -42,12 +43,14 @@ describe('TeamDetailPage', () => {
     expect(screen.getByText(/Berg Paul/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Spieler hinzufügen' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Bearbeiten' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Farbe im Feldplan/ })).not.toBeInTheDocument()
     expect(screen.getByText(/Nur lesen/)).toBeInTheDocument()
   })
   it('zeigt mit Recht die Bearbeiten-Knöpfe', () => {
     mocks.canEdit = true
     renderRoutes(routes, 'trainer', '/mannschaften/t1', wrap)
     expect(screen.getByRole('button', { name: 'Spieler hinzufügen' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Farbe im Feldplan/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Bearbeiten' })).toBeInTheDocument()
   })
 })

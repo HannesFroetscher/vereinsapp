@@ -2541,6 +2541,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | Gesamte Jugendliste (Suche, Filter Mannschaft/Stammverein) | tsc, oxlint, Vitest 150, Playwright Jugendliste 6 | bestanden | Claude |
 | 2026-12-21 | Platz auf Start und im Kalender (gebuchtes Feld, sonst Ort), St. Leonhard als Ort ohne Feldplan | tsc, oxlint, Vitest 155, Playwright platz (8) + alle 6 Felder, regress 14/14 | bestanden | Claude |
 | 2026-12-21 | Wochenplanung: Sonstiges eintragen (mehrere Plätze × Tage); Admin löscht Feedback | tsc, oxlint, Vitest 155, pgTAP 194, Playwright wsonst (5) + fbdel (5), regress 14/14 | bestanden | Claude |
+| 2026-12-21 | Wochen-Ausdruck der Feldeinteilung (A4), Mannschaftsfarben nach Vorlage, Trainer ändern Farbe | tsc, oxlint, Vitest 159, pgTAP 202, Playwright druck (9, PDF 1 Seite) + farbe (3), regress 14/14 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

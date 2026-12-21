@@ -1079,7 +1079,13 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of: { Args: { p_team_id: string }; Returns: boolean }
       link_unlinked_bookings: { Args: Record<PropertyKey, never>; Returns: number }
+      pick_team_color: {
+        Args: { p_name: string; p_season_id: string; p_team_id: string }
+        Returns: string
+      }
       set_current_season: { Args: { p_season_id: string }; Returns: undefined }
+      set_team_color: { Args: { p_color: string; p_team_id: string }; Returns: undefined }
+      team_color_for_name: { Args: { p_name: string }; Returns: string }
       team_of_player: { Args: { p_player_id: string }; Returns: string }
     }
     Enums: {

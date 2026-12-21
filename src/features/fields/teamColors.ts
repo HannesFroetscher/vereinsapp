@@ -10,16 +10,26 @@ export function textOn(hex: string | null | undefined) {
   return L > 0.4 ? '#0f172a' : '#ffffff'
 }
 
-/** Farben aus der Excel-Vorlage des Vereins als Vorschläge. */
+/** Farben aus der Papiervorlage des Vereins als Vorschläge (Trainer- und Admin-Auswahl). */
 export const SUGGESTED_COLORS = [
+  '#4ED25A',
+  '#45B3E1',
   '#FFFF00',
   '#FF0000',
+  '#FF7C80',
   '#00B0F0',
+  '#92D050',
+  '#C6EFCE',
   '#FFC000',
+  '#FF66CC',
   '#00B050',
   '#C00000',
-  '#002060',
   '#7030A0',
-  '#92D050',
-  '#F4B183',
+  '#002060',
+  '#62CCF6',
+  '#8DDA74',
+  '#F4C7AA',
+  '#8064A2',
+  '#F79646',
+  '#A6A6A6',
 ]

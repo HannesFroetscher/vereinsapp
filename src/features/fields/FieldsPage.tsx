@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { ErrorText } from '../../components/ui/form'
 import { Modal } from '../../components/ui/Modal'
@@ -115,6 +115,12 @@ export function FieldsPage() {
             </button>
           ))}
         </div>
+        <Link
+          to={`/felder/druck?woche=${monday}`}
+          className="inline-flex min-h-11 items-center rounded-lg bg-white px-4 py-2 font-semibold text-slate-900 ring-1 ring-slate-300 hover:bg-slate-50"
+        >
+          🖨 Woche drucken
+        </Link>
         {isAdmin && (
           <Button variant="secondary" onClick={() => setDialog({ type: 'copy' })}>
             Woche kopieren

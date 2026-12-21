@@ -186,7 +186,20 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   St. Leonhard) sind im `FieldPicker` unter „Ohne Feldplan“ und als Vorschlag im Feld „Ort“
   wählbar; sie werden nur als `events.location` gespeichert und erscheinen nicht in der
   Feldeinteilung. Farbe und Feldbedarf je
-  Mannschaft pflegt der Admin unter Verwaltung › Mannschaften.
+  Mannschaft pflegt der Admin unter Verwaltung › Mannschaften. Farben: Migration
+  `20261221130000_team_colors.sql` vergibt sie nach der Papiervorlage
+  (`team_color_for_name`, z. B. U8 gelb, U11 hellblau, Erste dunkelblau), unbekannte Namen
+  bekommen je Saison eine noch freie Ersatzfarbe (`pick_team_color`, Trigger
+  `teams_default_color` bei jeder neuen Mannschaft, auch aus dem Import). Trainer ändern die
+  Farbe ihrer Mannschaft auf der Kaderseite („Farbe im Feldplan ändern“, `TeamColorPicker`, RPC
+  `set_team_color`: nur Trainer der Mannschaft oder Admin, nur die Farbe).
+- **Wochen-Ausdruck** (`WeekPrintPage`, `/felder/druck?woche=`, Knopf „🖨 Woche drucken“ im
+  Feldplan, für alle): eine A4-Seite hoch wie die Papiervorlage. Je Tag das Raster der Plätze
+  (Werktag 15–21 Uhr, Wochenende 10–18:30 Uhr, erweitert um Buchungen; graues Kästchen mit
+  Kabine), daneben „Spiele auf anderen Plätzen“ (Spiele ohne Feldbuchung, z. B. auswärts oder
+  St. Leonhard), „Reservierung Bus“ und „Sonstiges“ (Vereinstermine, Mannschaftstage ohne Feld).
+  Drucken bzw. „Als PDF speichern“ über den Druckdialog des Browsers (`window.print`, eigenes
+  `@page`-CSS). Reine Logik in `weekPrint.ts`.
 
 - **Wochenplanung** (`src/features/planning/`, `/planung`, nur Admin, Karte in Verwaltung):
   Wochenwahl `?woche=`, drei Schritte `?tab=`. _Plätze_: Raster Platz × Tag bespielbar/nicht

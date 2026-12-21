@@ -7,7 +7,7 @@ import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
 import { defaultFieldNeed } from '../fields/grid'
-import { DEFAULT_TEAM_COLOR, SUGGESTED_COLORS } from '../fields/teamColors'
+import { DEFAULT_TEAM_COLOR } from '../fields/teamColors'
 import { BackToAdmin } from './AdminPage'
 import { useDeleteTeam, useSaveTeam, useSeasons, useTeamsOfSeason, type Team } from './api'
 
@@ -113,7 +113,6 @@ export function TeamsAdmin() {
         season_id: current.id,
         name: name.trim(),
         sort_order: maxOrder + 1,
-        color: SUGGESTED_COLORS[(teams.data ?? []).length % SUGGESTED_COLORS.length],
         field_need: defaultFieldNeed(name.trim()),
       })
       .then(() => true)
