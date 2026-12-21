@@ -2538,6 +2538,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | Busübersicht als Monatsansicht (reservierte Tage, Fahrten je Tag), ohne „Diese Woche“ | tsc, oxlint, Vitest 150, Playwright Busübersicht 4 + Regression 14 | bestanden | Claude |
 | 2026-12-21 | Feedback an den Verein (Mehr; optional anonym; Admin-Eingang mit „Erledigt“) | pgTAP 192 (neu 024_feedback), tsc, oxlint, Vitest 150, Playwright Feedback 6 | bestanden | Claude |
 | 2026-12-21 | Feldplan: „Sonstiges“ mit Bezeichnung (Musikkapelle, Camps, Externe …), ohne Mannschaft, eigene Farbe | tsc, oxlint, Vitest 150, Playwright Sonstiges 2 + Regression 14 | bestanden | Claude |
+| 2026-12-21 | Gesamte Jugendliste (Suche, Filter Mannschaft/Stammverein) | tsc, oxlint, Vitest 150, Playwright Jugendliste 6 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

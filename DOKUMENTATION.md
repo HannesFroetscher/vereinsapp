@@ -158,6 +158,12 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Trainerhistorie (`trainer_history`). RLS: nur die Person selbst und Admins sehen und ändern diese
   Daten.
 
+- **Jugendliste** (`src/features/teams/YouthListPage.tsx`, `/mannschaften/jugendliste`, Knopf
+  „Gesamte Jugendliste“ in „Mannschaften“): alle Spieler der laufenden Saison in einer Tabelle (Name,
+  Mannschaft, Geburtsdatum, Stammverein), Suche nach Name, Filter Mannschaft und Stammverein,
+  „Nur Spieler“, „Inaktive zeigen“; Name verlinkt auf die Spielerseite. Lesen dürfen alle
+  Angemeldeten (wie `players`). Künftige sensible Spielerdaten (Gesundheit, Kontakte) gehören in eine
+  eigene Tabelle mit enger RLS, nicht in `players`.
 - **Sonstige Belegungen im Feldplan:** Admin wählt Art „Sonstiges“, dann statt Mannschaft das Feld
   „Was wird eingetragen?“ (gespeichert in `note`, Vorschläge: Musikkapelle Marschprobe, Externe
   Mannschaft, Trainingslager, DELTA Fördertraining, JuniorCamp). Im Raster lila (`OTHER_COLOR`) mit

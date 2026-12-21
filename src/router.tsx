@@ -6,6 +6,7 @@ import { AttendanceListsPage } from './features/attendance/AttendanceListsPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { EventListPage } from './features/attendance/EventListPage'
 import { FeedbackPage } from './features/feedback/FeedbackPage'
+import { YouthListPage } from './features/teams/YouthListPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 import { ClubDocumentsPage } from './features/documents/ClubDocumentsPage'
 import { PhilosophyPage } from './features/documents/PhilosophyPage'
@@ -45,6 +46,7 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <HomePage /> },
           { path: 'mannschaften', element: <TeamsPage /> },
+          { path: 'mannschaften/jugendliste', element: <YouthListPage /> },
           { path: 'mannschaften/:teamId', element: <TeamDetailPage /> },
           { path: 'mannschaften/:teamId/spieler/:playerId', element: <PlayerPage /> },
           { path: 'anwesenheit', element: <AttendanceListsPage /> },

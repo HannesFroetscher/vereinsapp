@@ -15,7 +15,17 @@ export function TeamsPage() {
   )
   return (
     <Page>
-      <PageHeader title={`Mannschaften ${season?.name ?? ''}`.trim()} />
+      <PageHeader
+        title={`Mannschaften ${season?.name ?? ''}`.trim()}
+        actions={
+          <Link
+            to="/mannschaften/jugendliste"
+            className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary ring-1 ring-slate-200 hover:bg-primary/10"
+          >
+            Gesamte Jugendliste
+          </Link>
+        }
+      />
       {teams.length === 0 && (
         <EmptyState>Für die aktuelle Saison sind keine Mannschaften angelegt.</EmptyState>
       )}
