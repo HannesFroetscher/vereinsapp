@@ -215,7 +215,9 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Trainingsübungen** (`src/features/training/`): im Reiter „Training“ unter der
   Trainingsphilosophie vier Kategorien (`categories.ts`: Minispiele Aufwärmen, 1 gegen 1,
   Spielformen, Abschlussspiele; `/training/:kategorie`, `CategoryPage`). Tabelle `training_units`
-  (Titel, Beschreibung, Datei); Datei im Bucket `dokumente` unter `training/<id>/…` (PDF, PNG,
+  (feste Struktur: Titel, mögliche Prinzipien/Schwerpunkte `principles`, mögliche Anzahl Spieler
+  `players`, Material `material`, Ablauf `procedure`, Coaching `coaching`; dazu optional eine Datei;
+  Migration `20261221040000_training_unit_structure.sql`; Admins legen an, bearbeiten, löschen); Datei im Bucket `dokumente` unter `training/<id>/…` (PDF, PNG,
   JPG, GIF, WebP, MP4, WebM, max. 50 MB). Bilder/GIFs und Videos werden direkt angezeigt, PDFs
   über „PDF öffnen“. Alle lesen, nur Admins legen an und löschen (Migration
   `20261221010000_training_units.sql`). Seitentitel unter „Felder“ wieder „Feldeinteilung“.

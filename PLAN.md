@@ -2520,6 +2520,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-20 | Trainingsphilosophie als PDF im Reiter Training; Kalender standardmäßig Monat; Spielberichte aus „Mehr“ entfernt | pgTAP 138, Vitest 139, tsc, oxlint, Playwright (Admin lädt PDF hoch, Trainer öffnet es, kein Upload für Trainer, Monat Standard, regress OK) | bestanden | Claude |
 | 2026-12-21 | Trainingseinheiten in vier Kategorien (Admin-Upload PDF/Bild/GIF/Video); Zu-/Absagen zu Vereinsterminen; Titel „Feldeinteilung“ | pgTAP 148, Vitest 139, tsc, oxlint, Playwright (Upload GIF und PDF, Trainer sieht ohne Admin-Knöpfe, Löschen; Zusage setzen/zurücknehmen, Namen sichtbar; regress OK) | bestanden | Claude |
 | 2026-12-21 | Zu-/Absage auf der Startseite, Änderungsverlauf für Admins; „Trainingsübungen“; Ajax-Turnier mit berechneter Verteilung, Ergebnissen und Punkten | pgTAP 151, Vitest 145, tsc, oxlint, Playwright (Startseite Zu-/Absage, Admin sieht Änderung, Ajax 12er und 15er mit Pause, Punkte, Neuladen behält Stand; regress OK) | bestanden | Claude |
+| 2026-12-21 | Trainingsübung mit fester Struktur (Titel, Prinzipien/Schwerpunkte, Spieler, Material, Ablauf, Coaching), Bearbeiten | pgTAP 152, Vitest 145, tsc, oxlint, Playwright (Admin legt an und bearbeitet, Trainer sieht alle Abschnitte) | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

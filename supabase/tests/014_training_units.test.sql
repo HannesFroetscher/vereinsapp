@@ -1,5 +1,5 @@
 begin;
-select plan(5);
+select plan(6);
 
 insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('a1000000-0000-0000-0000-000000000001', 't1@tu.test', '{"full_name":"Trainer Eins"}', 'authenticated', 'authenticated'),
@@ -11,6 +11,10 @@ set local request.jwt.claims to '{"sub":"a1000000-0000-0000-0000-000000000003","
 select lives_ok(
   $$ insert into public.training_units (category, title) values ('spielformen', 'pgTAP-Einheit') $$,
   'Admin legt Einheit an');
+select lives_ok(
+  $$ insert into public.training_units (category, title, principles, players, material, procedure, coaching)
+     values ('spielformen', 'pgTAP-Struktur', 'Pressing', '8–12', 'Hütchen, 4 Minitore', 'Ablauf …', 'Coaching …') $$,
+  'Übung mit voller Struktur');
 select throws_ok(
   $$ insert into public.training_units (category, title) values ('torwart', 'x') $$,
   '23514', null, 'Nur bekannte Kategorien');

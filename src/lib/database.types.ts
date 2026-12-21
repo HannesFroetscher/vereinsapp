@@ -788,33 +788,45 @@ export type Database = {
       training_units: {
         Row: {
           category: string
+          coaching: string | null
           created_at: string
           created_by: string | null
-          description: string | null
           file_path: string | null
           file_type: string | null
           id: string
+          material: string | null
+          players: string | null
+          principles: string | null
+          procedure: string | null
           title: string
         }
         ComputedFields: never
         Insert: {
           category: string
+          coaching?: string | null
           created_at?: string
           created_by?: string | null
-          description?: string | null
           file_path?: string | null
           file_type?: string | null
           id?: string
+          material?: string | null
+          players?: string | null
+          principles?: string | null
+          procedure?: string | null
           title: string
         }
         Update: {
           category?: string
+          coaching?: string | null
           created_at?: string
           created_by?: string | null
-          description?: string | null
           file_path?: string | null
           file_type?: string | null
           id?: string
+          material?: string | null
+          players?: string | null
+          principles?: string | null
+          procedure?: string | null
           title?: string
         }
         Relationships: []

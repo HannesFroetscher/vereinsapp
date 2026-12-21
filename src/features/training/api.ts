@@ -68,42 +68,61 @@ export function fileProblem(file: File): string | null {
   return null
 }
 
-/** Übung anlegen und Datei hochladen; scheitert der Upload, wird die Übung wieder gelöscht. */
-export function useCreateUnit() {
+/** Inhalt einer Übung (ohne Datei). */
+export interface UnitFields {
+  title: string
+  principles: string | null
+  players: string | null
+  material: string | null
+  procedure: string | null
+  coaching: string | null
+}
+
+/**
+ * Übung anlegen oder ändern, optional mit (neuer) Datei. Neu: scheitert der Upload, wird die
+ * Übung wieder gelöscht. Ändern mit neuer Datei: alte Datei wird danach entfernt.
+ */
+export function useSaveUnit() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (v: {
+      existing?: TrainingUnit
       category: TrainingCategoryKey
-      title: string
-      description: string | null
+      fields: UnitFields
       file: File | null
     }) => {
       if (v.file) {
         const problem = fileProblem(v.file)
         if (problem) throw new Error(problem)
       }
-      const row = check(
-        await supabase
-          .from('training_units')
-          .insert({ category: v.category, title: v.title, description: v.description })
-          .select('id')
-          .single(),
-      )!
+      let id = v.existing?.id
+      if (id) {
+        check(await supabase.from('training_units').update(v.fields).eq('id', id))
+      } else {
+        id = check(
+          await supabase
+            .from('training_units')
+            .insert({ category: v.category, ...v.fields })
+            .select('id')
+            .single(),
+        )!.id
+      }
       if (!v.file) return
-      const path = `training/${row.id}/${safeFileName(v.file.name)}`
+      const path = `training/${id}/${Date.now()}_${safeFileName(v.file.name)}`
       const up = await supabase.storage
         .from(BUCKET)
         .upload(path, v.file, { contentType: v.file.type || undefined })
       if (up.error) {
-        await supabase.from('training_units').delete().eq('id', row.id)
+        if (!v.existing) await supabase.from('training_units').delete().eq('id', id)
         throw new Error(up.error.message)
       }
       check(
         await supabase
           .from('training_units')
           .update({ file_path: path, file_type: v.file.type || null })
-          .eq('id', row.id),
+          .eq('id', id),
       )
+      if (v.existing?.file_path) await supabase.storage.from(BUCKET).remove([v.existing.file_path])
     },
     onSettled: () => void qc.invalidateQueries({ queryKey: ['training-units'] }),
   })

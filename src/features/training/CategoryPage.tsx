@@ -10,7 +10,7 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
 import { formatDate } from '../../lib/zonedTime'
 import { useAuth } from '../auth/useAuth'
-import { useCreateUnit, useDeleteUnit, useUnits, type TrainingUnit } from './api'
+import { useDeleteUnit, useSaveUnit, useUnits, type TrainingUnit, type UnitFields } from './api'
 import { categoryBySlug, fileKind, UNIT_FILE_ACCEPT, type TrainingCategoryKey } from './categories'
 
 /** Übungen einer Kategorie: alle sehen sie, Admins legen an (mit Datei) und löschen. */
@@ -20,7 +20,7 @@ export function CategoryPage() {
   const { isAdmin } = useAuth()
   const units = useUnits(category?.key)
   const del = useDeleteUnit()
-  const [adding, setAdding] = useState(false)
+  const [dialog, setDialog] = useState<{ unit?: TrainingUnit } | null>(null)
 
   if (!category)
     return (
@@ -37,7 +37,7 @@ export function CategoryPage() {
       </Link>
       <PageHeader
         title={category.label}
-        actions={isAdmin ? <Button onClick={() => setAdding(true)}>+ Übung</Button> : undefined}
+        actions={isAdmin ? <Button onClick={() => setDialog({})}>+ Übung</Button> : undefined}
       />
       {units.isLoading && <Spinner />}
       <ErrorText>{units.error?.message || del.error?.message}</ErrorText>
@@ -49,8 +49,9 @@ export function CategoryPage() {
           <li key={u.id}>
             <UnitCard
               unit={u}
-              canDelete={isAdmin}
+              canEdit={isAdmin}
               deleting={del.isPending}
+              onEdit={() => setDialog({ unit: u })}
               onDelete={() => {
                 if (window.confirm(`„${u.title}“ wirklich löschen?`)) del.mutate(u)
               }}
@@ -58,39 +59,66 @@ export function CategoryPage() {
           </li>
         ))}
       </ul>
-      {adding && <UnitDialog category={category.key} onClose={() => setAdding(false)} />}
+      {dialog && (
+        <UnitDialog category={category.key} unit={dialog.unit} onClose={() => setDialog(null)} />
+      )}
     </Page>
   )
 }
 
+/** Abschnitte einer Übung in fester Reihenfolge (leere werden nicht gezeigt). */
+const SECTIONS: [keyof UnitFields, string][] = [
+  ['principles', 'Mögliche Prinzipien/Schwerpunkte'],
+  ['players', 'Mögliche Anzahl Spieler'],
+  ['material', 'Material'],
+  ['procedure', 'Ablauf'],
+  ['coaching', 'Coaching'],
+]
+
 function UnitCard({
   unit,
-  canDelete,
+  canEdit,
   deleting,
+  onEdit,
   onDelete,
 }: {
   unit: TrainingUnit
-  canDelete: boolean
+  canEdit: boolean
   deleting: boolean
+  onEdit: () => void
   onDelete: () => void
 }) {
   const kind = fileKind(unit.file_type)
   return (
     <Card>
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-1">
         <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">{unit.title}</h2>
+          <h2 className="text-lg font-semibold">{unit.title}</h2>
           <p className="text-xs text-slate-500">{formatDate(unit.created_at)}</p>
         </div>
-        {canDelete && (
-          <Button variant="ghost" disabled={deleting} onClick={onDelete} aria-label="Löschen">
-            🗑
-          </Button>
+        {canEdit && (
+          <>
+            <Button variant="ghost" onClick={onEdit} aria-label="Bearbeiten">
+              ✎
+            </Button>
+            <Button variant="ghost" disabled={deleting} onClick={onDelete} aria-label="Löschen">
+              🗑
+            </Button>
+          </>
         )}
       </div>
-      {unit.description && (
-        <p className="mt-2 text-sm whitespace-pre-line text-slate-700">{unit.description}</p>
-      )}
+      <dl className="mt-2 space-y-2">
+        {SECTIONS.map(([key, label]) =>
+          unit[key] ? (
+            <div key={key}>
+              <dt className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                {label}
+              </dt>
+              <dd className="text-sm whitespace-pre-line text-slate-800">{unit[key]}</dd>
+            </div>
+          ) : null,
+        )}
+      </dl>
       {unit.url && kind === 'image' && (
         <img
           src={unit.url}
@@ -122,23 +150,48 @@ function UnitCard({
   )
 }
 
-function UnitDialog({ category, onClose }: { category: TrainingCategoryKey; onClose: () => void }) {
-  const create = useCreateUnit()
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
+function UnitDialog({
+  category,
+  unit,
+  onClose,
+}: {
+  category: TrainingCategoryKey
+  unit?: TrainingUnit
+  onClose: () => void
+}) {
+  const save = useSaveUnit()
+  const [fields, setFields] = useState<UnitFields>({
+    title: unit?.title ?? '',
+    principles: unit?.principles ?? '',
+    players: unit?.players ?? '',
+    material: unit?.material ?? '',
+    procedure: unit?.procedure ?? '',
+    coaching: unit?.coaching ?? '',
+  })
   const [file, setFile] = useState<File | null>(null)
+  const set = (key: keyof UnitFields) => (e: { target: { value: string } }) =>
+    setFields({ ...fields, [key]: e.target.value })
+  const clean = (v: string | null) => v?.trim() || null
+
   return (
-    <Modal title="Neue Trainingsübung" onClose={onClose}>
+    <Modal title={unit ? 'Trainingsübung bearbeiten' : 'Neue Trainingsübung'} onClose={onClose}>
       <form
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault()
-          create.mutate(
+          save.mutate(
             {
+              existing: unit,
               category,
-              title: title.trim(),
-              description: description.trim() || null,
               file,
+              fields: {
+                title: fields.title.trim(),
+                principles: clean(fields.principles),
+                players: clean(fields.players),
+                material: clean(fields.material),
+                procedure: clean(fields.procedure),
+                coaching: clean(fields.coaching),
+              },
             },
             { onSuccess: onClose },
           )
@@ -149,30 +202,68 @@ function UnitDialog({ category, onClose }: { category: TrainingCategoryKey; onCl
             className={inputClass}
             required
             maxLength={120}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            value={fields.title}
+            onChange={set('title')}
           />
         </Field>
-        <Field label="Beschreibung (optional)">
+        <Field label="Mögliche Prinzipien/Schwerpunkte">
+          <textarea
+            className={inputClass}
+            rows={2}
+            maxLength={1000}
+            value={fields.principles ?? ''}
+            onChange={set('principles')}
+          />
+        </Field>
+        <Field label="Mögliche Anzahl Spieler">
+          <input
+            className={inputClass}
+            maxLength={100}
+            placeholder="z. B. 8–12"
+            value={fields.players ?? ''}
+            onChange={set('players')}
+          />
+        </Field>
+        <Field label="Material">
+          <textarea
+            className={inputClass}
+            rows={2}
+            maxLength={1000}
+            value={fields.material ?? ''}
+            onChange={set('material')}
+          />
+        </Field>
+        <Field label="Ablauf">
+          <textarea
+            className={inputClass}
+            rows={5}
+            maxLength={2000}
+            value={fields.procedure ?? ''}
+            onChange={set('procedure')}
+          />
+        </Field>
+        <Field label="Coaching">
           <textarea
             className={inputClass}
             rows={4}
             maxLength={2000}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            value={fields.coaching ?? ''}
+            onChange={set('coaching')}
           />
         </Field>
-        <Field label="Datei (PDF, Bild, GIF oder Video, max. 50 MB)">
+        <Field
+          label={`${unit?.file_path ? 'Datei ersetzen' : 'Grafik/Datei'} (optional: PDF, Bild, GIF oder Video, max. 50 MB)`}
+        >
           <input
             type="file"
             accept={UNIT_FILE_ACCEPT}
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
         </Field>
-        <ErrorText>{create.error?.message}</ErrorText>
+        <ErrorText>{save.error?.message}</ErrorText>
         <div className="flex gap-2">
-          <Button type="submit" disabled={create.isPending || !title.trim()}>
-            {create.isPending ? 'Wird hochgeladen …' : 'Speichern'}
+          <Button type="submit" disabled={save.isPending || !fields.title.trim()}>
+            {save.isPending ? 'Wird gespeichert …' : 'Speichern'}
           </Button>
           <Button type="button" variant="secondary" onClick={onClose}>
             Abbrechen
