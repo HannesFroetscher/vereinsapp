@@ -200,8 +200,8 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   nächsten Tag, Notiz; belegte Busse gesperrt). In der Termin-Ansicht (`EventBusInfo`) können
   Trainer der Mannschaft und Admins Busse buchen, ändern und entfernen. `/busse` listet
   Auswärtsspiele, Mannschaftstage und sonstige Termine.
-- **Kalender** (Reiter, `/kalender`, `CalendarPage`): Umschalter Monat (Standard) / Liste
-  (`?ansicht=liste`). Liste: Termine des Monats nach Tagen, im laufenden Monat ab heute („Frühere
+- **Kalender** (Reiter, `/kalender`, `CalendarPage`): Umschalter Liste (Standard) / Monat
+  (`?ansicht=monat`). Liste: Termine des Monats nach Tagen, im laufenden Monat ab heute („Frühere
   Termine … anzeigen“), mit Vereinsterminen. Filter: Trainer „Meine“ oder „Alle Mannschaften“,
   Admins zusätzlich jede Mannschaft einzeln (ohne eigene Mannschaft Standard „Alle“). „+ Termin“
   für Trainer (eigene Mannschaften) und Admins (alle) über `NewEventDialog`.
