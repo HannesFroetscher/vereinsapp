@@ -228,6 +228,10 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Termin der Mannschaft verknüpfen, sonst neu anlegen; beim Kopieren wird der Vorbild-Termin mit
   Art, Gegner, Ort übernommen). Ältere Buchungen ohne Termin hat die Migration
   `20261221050000_link_unlinked_bookings.sql` (`link_unlinked_bookings()`) nachträglich verknüpft.
+- **Feedback an den Verein** (`src/features/feedback/`, `/feedback`, unter „Mehr“): Trainer schreiben
+  an die Admins, optional anonym (dann wird kein Absender gespeichert). Tabelle `feedback`
+  (`user_id`, `message`, `done`); RLS: eigenes lesen, Admins lesen alles und setzen `done`
+  („✓ Erledigt“, Filter „Erledigte zeigen“).
 - **Wichtige Dokumente** (`src/features/documents/ClubDocumentsPage.tsx`, `clubDocs.ts`): unter
   „Mehr“ (`/dokumente`). Tabelle `club_documents` (Titel, Datei im Bucket `dokumente` unter
   `wichtig/<id>/`); alle Angemeldeten lesen, nur Admins legen an und löschen (RLS). Erlaubt: PDF

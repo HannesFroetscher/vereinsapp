@@ -5,6 +5,7 @@ import { AttendancePage } from './features/attendance/AttendancePage'
 import { AttendanceListsPage } from './features/attendance/AttendanceListsPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { EventListPage } from './features/attendance/EventListPage'
+import { FeedbackPage } from './features/feedback/FeedbackPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 import { ClubDocumentsPage } from './features/documents/ClubDocumentsPage'
 import { PhilosophyPage } from './features/documents/PhilosophyPage'
@@ -63,6 +64,7 @@ export const routes: RouteObject[] = [
           { path: 'mehr', element: <MorePage /> },
           { path: 'dokumente', element: <ClubDocumentsPage /> },
           { path: 'profil', element: <ProfilePage /> },
+          { path: 'feedback', element: <FeedbackPage /> },
           {
             element: <RequireAuth adminOnly />,
             children: [

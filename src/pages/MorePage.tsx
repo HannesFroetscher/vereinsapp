@@ -33,6 +33,12 @@ export function MorePage() {
         >
           Wichtige Dokumente
         </Link>
+        <Link
+          to="/feedback"
+          className="flex min-h-11 items-center rounded-lg bg-white px-4 font-semibold text-primary ring-1 ring-slate-200"
+        >
+          Feedback an den Verein
+        </Link>
         {isAdmin && (
           <Link
             to="/admin"

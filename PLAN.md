@@ -2536,6 +2536,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | Fix: Vereinstermin mit Zu-/Absagen ließ sich nicht löschen (Protokoll-Trigger) | pgTAP 177 (neu 021_club_event_delete) | bestanden | Claude |
 | 2026-12-21 | Busbuchung bei Vereinsterminen; Stammverein bei Spielern (Pflicht, Bestand „St. Martin Moos“, Import Spalte E); Knopf „Heute“ in Kalender/Feldplan entfernt; Busübersicht über Kalender statt Mehr | tsc, oxlint, Vitest 150, pgTAP 185, Playwright Stammverein/Bus 6 + Kalender 6 + Regression 14 | bestanden | Claude |
 | 2026-12-21 | Busübersicht als Monatsansicht (reservierte Tage, Fahrten je Tag), ohne „Diese Woche“ | tsc, oxlint, Vitest 150, Playwright Busübersicht 4 + Regression 14 | bestanden | Claude |
+| 2026-12-21 | Feedback an den Verein (Mehr; optional anonym; Admin-Eingang mit „Erledigt“) | pgTAP 192 (neu 024_feedback), tsc, oxlint, Vitest 150, Playwright Feedback 6 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |
