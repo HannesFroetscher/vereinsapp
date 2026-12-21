@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { toUtcIso } from '../../lib/zonedTime'
 import type { Booking } from './grid'
-import { eventPlace } from './useEventPlace'
+import { eventPlace } from './eventPlace'
 
 const venues = [
   { name: 'Mortin', fields: [{ id: 'kn', name: 'Kunstrasen Nord' }] },

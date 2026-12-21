@@ -180,7 +180,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   freie Kästchen (`trainerMaxEnd`) und löschen eigene Trainings. Reine Logik in
   `grid.ts`. Termin-Ansicht zeigt den Platz (`EventFieldInfo`, Zuordnung über `event_id` oder
   gleiche Mannschaft und Zeit) oder „Noch kein Feld zugewiesen“. Dieselbe Zuordnung nutzt
-  `useEventPlace`/`eventPlace` (`fields/useEventPlace.ts`), um den Platz („Moos · Kunstrasen“,
+  `useEventPlace`/`eventPlace` (`fields/useEventPlace.ts`, `fields/eventPlace.ts`), um den Platz („Moos · Kunstrasen“,
   sonst den eingetragenen Ort) auf der Startseite („Heute“, „Demnächst“) und in der
   Kalender-Liste anzuzeigen. Plätze ohne Feldplan (`EXTRA_PLACES` in `src/config/club.ts`, z. B.
   St. Leonhard) sind im `FieldPicker` unter „Ohne Feldplan“ und als Vorschlag im Feld „Ort“
