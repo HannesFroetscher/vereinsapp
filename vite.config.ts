@@ -12,7 +12,7 @@ export default defineConfig({
       includeAssets: ['favicon.png', 'logo.png', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'AFC St. Martin Moos – Trainer-App',
-        short_name: 'AFC SMM',
+        short_name: 'Trainerapp',
         description: 'App für die Trainer des AFC St. Martin Moos',
         lang: 'de',
         start_url: '/',
