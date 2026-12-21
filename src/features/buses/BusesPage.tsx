@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -56,7 +56,10 @@ export function BusesPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl p-4 md:p-8">
-      <PageHeader title="Busse" />
+      <Link to="/kalender" className="mb-2 inline-block text-sm text-primary underline">
+        ← Kalender
+      </Link>
+      <PageHeader title="Busübersicht" />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
           <Button variant="ghost" aria-label="Vorige Woche" onClick={() => go(addDays(monday, -7))}>
@@ -180,13 +183,15 @@ export function BusesPage() {
                     ) : (
                       <ul className="mt-1 space-y-1 text-sm">
                         {list.map((t) => {
-                          const g = gameOf(t.event_id)
+                          const g = t.event_id ? gameOf(t.event_id) : undefined
                           return (
                             <li key={t.id}>
                               {when(t.depart_at)}–{when(t.return_at, toZoned(t.depart_at).date)}
                               {g
                                 ? ` · ${g.teams?.name}${g.location ? ` → ${g.location}` : ''}`
-                                : ''}
+                                : t.club_events
+                                  ? ` · Verein: ${t.club_events.title}`
+                                  : ''}
                             </li>
                           )
                         })}

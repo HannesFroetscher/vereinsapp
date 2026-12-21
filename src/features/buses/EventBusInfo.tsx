@@ -12,12 +12,15 @@ export function EventBusInfo({
   event,
   teamName,
   canBook,
+  club = false,
 }: {
+  /** Vereinstermin statt Mannschaftstermin (teamName ist dann der Titel) */
+  club?: boolean
   event: { id: string; starts_at: string; opponent: string | null; location: string | null }
   teamName: string
   canBook: boolean
 }) {
-  const trips = useEventBusTrips(event.id)
+  const trips = useEventBusTrips(event.id, club)
   const buses = useBuses()
   const day = toZoned(event.starts_at).date
   const around = useBusTrips(
@@ -30,6 +33,8 @@ export function EventBusInfo({
   if (trips.error)
     return <p className="mt-2 text-sm text-red-700">Busplanung konnte nicht geladen werden.</p>
   const list = trips.data ?? []
+  // Vereinstermine: ohne Bus nur für Admins (die buchen dürfen) anzeigen
+  if (club && !list.length && !canBook) return null
   const busName = (id: string) => buses.data?.find((b) => b.id === id)?.name ?? 'Bus'
   return (
     <div className="mt-2 rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200">
@@ -91,6 +96,7 @@ export function EventBusInfo({
           buses={buses.data ?? []}
           trips={around.data ?? []}
           onClose={() => setDialog(null)}
+          club={club}
         />
       )}
     </div>

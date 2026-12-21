@@ -2534,6 +2534,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | App-Name am Smartphone „Trainerapp“ (Manifest short_name, apple-mobile-web-app-title) | Build, Manifest geprüft | bestanden | Claude |
 | 2026-12-21 | Abmelden führt zur Startseite; nächste Anmeldung (z. B. neuer Trainer) landet auf „Start“ statt „Mehr“ | tsc, oxlint, Vitest, Playwright Abmelden + Regression 14 | bestanden | Claude |
 | 2026-12-21 | Fix: Vereinstermin mit Zu-/Absagen ließ sich nicht löschen (Protokoll-Trigger) | pgTAP 177 (neu 021_club_event_delete) | bestanden | Claude |
+| 2026-12-21 | Busbuchung bei Vereinsterminen; Stammverein bei Spielern (Pflicht, Bestand „St. Martin Moos“, Import Spalte E); Knopf „Heute“ in Kalender/Feldplan entfernt; Busübersicht über Kalender statt Mehr | tsc, oxlint, Vitest 150, pgTAP 185, Playwright Stammverein/Bus 6 + Kalender 6 + Regression 14 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

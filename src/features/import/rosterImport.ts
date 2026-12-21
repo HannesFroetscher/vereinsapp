@@ -1,12 +1,18 @@
+import { DEFAULT_HOME_CLUB } from '../../config/club'
 import { toIsoDate } from './parseAttendanceSheet'
 import { nameKey } from './planImport'
 
-/** Eine Zeile der Vereinsliste: A Nachname, B Vorname, C Mannschaft, D Geburtsdatum. */
+/**
+ * Eine Zeile der Vereinsliste: A Nachname, B Vorname, C Mannschaft, D Geburtsdatum,
+ * E Stammverein (leer = St. Martin Moos; `homeClubGiven` merkt, ob er in der Datei stand).
+ */
 export interface RosterRow {
   lastName: string
   firstName: string
   teamName: string
   birthDate: string | null
+  homeClub: string
+  homeClubGiven: boolean
 }
 
 const text = (v: unknown) => (v == null ? '' : String(v).replace(/\s+/g, ' ').trim())
@@ -27,7 +33,15 @@ export function parseRosterSheet(data: unknown[][]): { rows: RosterRow[]; warnin
     if (text(birthRaw) && !birthDate)
       warnings.push(`Zeile ${i + 1}: Geburtsdatum „${text(birthRaw)}“ nicht erkannt.`)
     if (!teamName) warnings.push(`Zeile ${i + 1}: ${lastName} ${firstName} hat keine Mannschaft.`)
-    rows.push({ lastName, firstName, teamName, birthDate })
+    const club = text(r?.[4])
+    rows.push({
+      lastName,
+      firstName,
+      teamName,
+      birthDate,
+      homeClub: club || DEFAULT_HOME_CLUB,
+      homeClubGiven: !!club,
+    })
   })
   return { rows, warnings }
 }
@@ -49,6 +63,7 @@ export interface ExistingRosterPlayer {
   first_name: string
   last_name: string
   birth_date: string | null
+  home_club: string
 }
 
 /**

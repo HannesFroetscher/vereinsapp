@@ -5,3 +5,6 @@ export const club = {
   appTitle: 'Trainer-App',
   logo: '/logo.png',
 } as const
+
+/** Standard-Stammverein für Spieler (vorbelegt im Import, Vorschlag im Formular). */
+export const DEFAULT_HOME_CLUB = 'St. Martin Moos'

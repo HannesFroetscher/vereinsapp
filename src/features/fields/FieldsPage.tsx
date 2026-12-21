@@ -95,9 +95,6 @@ export function FieldsPage() {
           <Button variant="ghost" aria-label="Vor" onClick={() => go(addDays(date, step))}>
             →
           </Button>
-          <Button variant="secondary" onClick={() => go(today)}>
-            Heute
-          </Button>
         </div>
         <div role="tablist" className="inline-flex rounded-lg bg-slate-100 p-1">
           {(

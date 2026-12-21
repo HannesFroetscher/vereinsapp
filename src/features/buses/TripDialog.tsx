@@ -6,14 +6,16 @@ import { toUtcIso, toZoned } from '../../lib/zonedTime'
 import { useSaveTrip, type AwayGame, type BusTrip } from './api'
 import { busBusy, defaultTripTimes } from './trips'
 
-/** Bus einem Auswärtsspiel zuordnen bzw. Fahrt bearbeiten. */
+/** Bus einem Auswärtsspiel oder (club = true) einem Vereinstermin zuordnen bzw. Fahrt bearbeiten. */
 export function TripDialog({
   game,
   trip,
   buses,
   trips,
   onClose,
+  club = false,
 }: {
+  club?: boolean
   game: Pick<AwayGame, 'id' | 'starts_at' | 'opponent' | 'location'> & {
     teams: { name: string } | null
   }
@@ -35,7 +37,9 @@ export function TripDialog({
   const returnIso = toUtcIso(retDate, retTime)
   const busyOf = (id: string) => busBusy(id, departIso, returnIso, trips, trip?.id)
   const used = new Set(
-    trips.filter((t) => t.event_id === game.id && t.id !== trip?.id).map((t) => t.bus_id),
+    trips
+      .filter((t) => (club ? t.club_event_id : t.event_id) === game.id && t.id !== trip?.id)
+      .map((t) => t.bus_id),
   )
   const [busId, setBusId] = useState(
     trip?.bus_id ?? buses.find((b) => !used.has(b.id) && !busyOf(b.id))?.id ?? '',
@@ -53,7 +57,8 @@ export function TripDialog({
             {
               id: trip?.id,
               bus_id: busId,
-              event_id: game.id,
+              event_id: club ? null : game.id,
+              club_event_id: club ? game.id : null,
               depart_at: departIso,
               return_at: returnIso,
               note: note.trim() || null,

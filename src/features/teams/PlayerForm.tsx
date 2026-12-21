@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
+import { DEFAULT_HOME_CLUB } from '../../config/club'
 import type { Player, PlayerInput } from './api'
 import { captainConflict } from './sortPlayers'
 
@@ -17,6 +18,9 @@ export function PlayerForm({ player, allPlayers, busy, error, onSave, onCancel }
   const [firstName, setFirstName] = useState(player?.first_name ?? '')
   const [lastName, setLastName] = useState(player?.last_name ?? '')
   const [birthDate, setBirthDate] = useState(player?.birth_date ?? '')
+  // Pflichtfeld; bei neuen Spielern leer, damit er bewusst angegeben wird
+  const [homeClub, setHomeClub] = useState(player?.home_club ?? '')
+  const clubs = [...new Set([DEFAULT_HOME_CLUB, ...allPlayers.map((p) => p.home_club)])].sort()
   const [captain, setCaptain] = useState<'' | 'C' | 'VC'>(
     (player?.captain_role as 'C' | 'VC' | null) ?? '',
   )
@@ -32,6 +36,7 @@ export function PlayerForm({ player, allPlayers, busy, error, onSave, onCancel }
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       birth_date: birthDate || null,
+      home_club: homeClub.trim(),
       captain_role: isPlayer ? captain || null : null,
       squad_role: role,
     })
@@ -63,6 +68,22 @@ export function PlayerForm({ player, allPlayers, busy, error, onSave, onCancel }
             value={birthDate}
             onChange={(e) => setBirthDate(e.target.value)}
           />
+        </Field>
+        <Field label="Stammverein">
+          <input
+            className={inputClass}
+            required
+            maxLength={120}
+            list="stammvereine"
+            placeholder={DEFAULT_HOME_CLUB}
+            value={homeClub}
+            onChange={(e) => setHomeClub(e.target.value)}
+          />
+          <datalist id="stammvereine">
+            {clubs.map((c) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
         </Field>
         <Field label="Rolle">
           <select

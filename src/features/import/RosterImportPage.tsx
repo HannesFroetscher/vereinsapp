@@ -20,7 +20,7 @@ const STATUS: Record<RosterStatus, { label: string; cls: string }> = {
   skipped: { label: 'abgewählt', cls: 'bg-slate-100 text-slate-500' },
 }
 
-/** Admin: Vereinsliste (A Nachname, B Vorname, C Mannschaft, D Geburtsdatum) übernehmen. */
+/** Admin: Vereinsliste (A Nachname, B Vorname, C Mannschaft, D Geburtsdatum, E Stammverein) übernehmen. */
 export function RosterImportPage() {
   const seasons = useSeasons()
   const [seasonId, setSeasonId] = useState('')
@@ -80,10 +80,12 @@ export function RosterImportPage() {
       <PageHeader title="Vereinsliste importieren" />
       <p className="mb-4 text-sm text-slate-600">
         Eine Excel-Liste mit allen Spielern des Vereins: <strong>Spalte A</strong> Nachname,{' '}
-        <strong>B</strong> Vorname, <strong>C</strong> Mannschaft, <strong>D</strong> Geburtsdatum.
-        Eine Kopfzeile darf vorhanden sein. Die Mannschaft wird über ihren Namen in der gewählten
-        Saison gefunden („U 11“ = „U11“). Vorhandene Spieler werden nicht doppelt angelegt; fehlt
-        bei ihnen das Geburtsdatum, wird es ergänzt. Die Datei wird nur in deinem Browser gelesen.
+        <strong>B</strong> Vorname, <strong>C</strong> Mannschaft, <strong>D</strong> Geburtsdatum,{' '}
+        <strong>E</strong> Stammverein (leer = St. Martin Moos). Eine Kopfzeile darf vorhanden sein.
+        Die Mannschaft wird über ihren Namen in der gewählten Saison gefunden („U 11“ = „U11“).
+        Vorhandene Spieler werden nicht doppelt angelegt; fehlt bei ihnen das Geburtsdatum, wird es
+        ergänzt; ein angegebener Stammverein wird übernommen. Die Datei wird nur in deinem Browser
+        gelesen.
       </p>
       <Card className="mb-4 space-y-3">
         <Field label="Saison">
@@ -176,6 +178,7 @@ export function RosterImportPage() {
                   <th className="px-2 py-2">Vorname</th>
                   <th className="px-2 py-2">Mannschaft</th>
                   <th className="px-2 py-2">Geb.</th>
+                  <th className="px-2 py-2">Stammverein</th>
                   <th className="px-3 py-2">Status</th>
                 </tr>
               </thead>
@@ -207,6 +210,7 @@ export function RosterImportPage() {
                       <td className="px-2 py-1 whitespace-nowrap">
                         {r.birthDate ? r.birthDate.split('-').reverse().join('.') : '–'}
                       </td>
+                      <td className="px-2 py-1 whitespace-nowrap">{r.homeClub}</td>
                       <td className="px-3 py-1">
                         <span
                           className={`rounded px-1.5 py-0.5 text-xs whitespace-nowrap ${st.cls}`}
@@ -248,7 +252,7 @@ export function RosterImportPage() {
             {result.created} Spieler neu angelegt, {result.existing} bereits vorhanden
             {result.birthDatesAdded > 0 &&
               ` (bei ${result.birthDatesAdded} das Geburtsdatum ergänzt)`}
-            .
+            {result.clubsUpdated > 0 && ` (bei ${result.clubsUpdated} den Stammverein geändert)`}.
             {result.teamsCreated > 0 &&
               ` ${result.teamsCreated} ${result.teamsCreated === 1 ? 'Mannschaft' : 'Mannschaften'} neu angelegt.`}
             {result.skipped > 0 && ` ${result.skipped} Zeilen nicht übernommen.`}

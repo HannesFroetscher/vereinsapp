@@ -27,7 +27,8 @@ export function useUpdateBus() {
   })
 }
 
-const TRIP_COLS = 'id, bus_id, event_id, depart_at, return_at, note'
+const TRIP_COLS =
+  'id, bus_id, event_id, club_event_id, depart_at, return_at, note, club_events(title)'
 
 /** Busfahrten, die im Zeitraum [fromIso, toIso) abfahren. */
 export function useBusTrips(fromIso: string, toIso: string) {
@@ -46,17 +47,17 @@ export function useBusTrips(fromIso: string, toIso: string) {
 }
 export type BusTrip = NonNullable<ReturnType<typeof useBusTrips>['data']>[number]
 
-/** Busfahrten eines Termins. */
-export function useEventBusTrips(eventId: string | undefined) {
+/** Busfahrten eines Mannschaftstermins bzw. (club = true) eines Vereinstermins. */
+export function useEventBusTrips(eventId: string | undefined, club = false) {
   return useQuery({
-    queryKey: ['bus-trips', 'event', eventId],
+    queryKey: ['bus-trips', club ? 'club' : 'event', eventId],
     enabled: !!eventId,
     queryFn: async () =>
       check(
         await supabase
           .from('bus_trips')
           .select(TRIP_COLS)
-          .eq('event_id', eventId!)
+          .eq(club ? 'club_event_id' : 'event_id', eventId!)
           .order('depart_at'),
       ) ?? [],
   })

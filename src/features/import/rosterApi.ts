@@ -30,7 +30,7 @@ async function loadPlayers(teamIds: string[]): Promise<ExistingRosterPlayer[]> {
       check(
         await supabase
           .from('players')
-          .select('id, team_id, first_name, last_name, birth_date')
+          .select('id, team_id, first_name, last_name, birth_date, home_club')
           .in('team_id', teamIds)
           .order('id')
           .range(from, from + PAGE - 1),
@@ -57,6 +57,7 @@ export interface RosterResult {
   created: number
   existing: number
   birthDatesAdded: number
+  clubsUpdated: number
   teamsCreated: number
   skipped: number
 }
@@ -105,6 +106,7 @@ export function useImportRoster() {
                 first_name: rows[i].firstName,
                 last_name: rows[i].lastName,
                 birth_date: rows[i].birthDate,
+                home_club: rows[i].homeClub,
               },
             ]
           : [],
@@ -129,8 +131,23 @@ export function useImportRoster() {
         birthDatesAdded++
       }
 
+      // Stammverein vorhandener Spieler übernehmen, wenn er in der Datei steht und abweicht
+      let clubsUpdated = 0
+      for (const [i, it] of items.entries()) {
+        if (it.status !== 'existing' || !rows[i].homeClubGiven) continue
+        if (byId.get(it.playerId!)?.home_club === rows[i].homeClub) continue
+        check(
+          await supabase
+            .from('players')
+            .update({ home_club: rows[i].homeClub })
+            .eq('id', it.playerId!),
+        )
+        clubsUpdated++
+      }
+
       return {
         created: inserts.length,
+        clubsUpdated,
         existing: items.filter((it) => it.status === 'existing').length,
         birthDatesAdded,
         teamsCreated,

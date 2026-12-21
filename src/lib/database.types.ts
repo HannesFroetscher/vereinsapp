@@ -80,10 +80,11 @@ export type Database = {
       bus_trips: {
         Row: {
           bus_id: string
+          club_event_id: string | null
           created_at: string
           created_by: string | null
           depart_at: string
-          event_id: string
+          event_id: string | null
           id: string
           note: string | null
           return_at: string
@@ -91,20 +92,22 @@ export type Database = {
         ComputedFields: never
         Insert: {
           bus_id: string
+          club_event_id?: string | null
           created_at?: string
           created_by?: string | null
           depart_at: string
-          event_id: string
+          event_id?: string | null
           id?: string
           note?: string | null
           return_at: string
         }
         Update: {
           bus_id?: string
+          club_event_id?: string | null
           created_at?: string
           created_by?: string | null
           depart_at?: string
-          event_id?: string
+          event_id?: string | null
           id?: string
           note?: string | null
           return_at?: string
@@ -115,6 +118,13 @@ export type Database = {
             columns: ['bus_id']
             isOneToOne: false
             referencedRelation: 'buses'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'bus_trips_club_event_id_fkey'
+            columns: ['club_event_id']
+            isOneToOne: false
+            referencedRelation: 'club_events'
             referencedColumns: ['id']
           },
           {
@@ -601,6 +611,7 @@ export type Database = {
           captain_role: string | null
           created_at: string
           first_name: string
+          home_club: string
           id: string
           is_active: boolean
           last_name: string
@@ -613,6 +624,7 @@ export type Database = {
           captain_role?: string | null
           created_at?: string
           first_name: string
+          home_club?: string
           id?: string
           is_active?: boolean
           last_name: string
@@ -624,6 +636,7 @@ export type Database = {
           captain_role?: string | null
           created_at?: string
           first_name?: string
+          home_club?: string
           id?: string
           is_active?: boolean
           last_name?: string

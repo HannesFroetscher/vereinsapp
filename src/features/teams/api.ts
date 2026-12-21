@@ -9,7 +9,7 @@ export type Team = Tables['teams']['Row']
 export type Player = Tables['players']['Row']
 export type PlayerInput = Pick<
   Player,
-  'first_name' | 'last_name' | 'birth_date' | 'captain_role' | 'squad_role'
+  'first_name' | 'last_name' | 'birth_date' | 'captain_role' | 'squad_role' | 'home_club'
 >
 export type PlayerNote = Tables['player_notes']['Row'] & { profiles: { full_name: string } | null }
 

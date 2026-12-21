@@ -1,18 +1,39 @@
 import { parseRosterSheet, planRoster, teamKey } from './rosterImport'
 
 describe('parseRosterSheet', () => {
-  it('liest A Nachname, B Vorname, C Mannschaft, D Geburtsdatum und überspringt die Kopfzeile', () => {
+  it('liest A Nachname, B Vorname, C Mannschaft, D Geburtsdatum, E Stammverein und überspringt die Kopfzeile', () => {
     const r = parseRosterSheet([
       ['Name', 'Vorname', 'Mannschaft', 'Geburtsdatum'],
       ['Ahorn', 'Lukas', 'U11', new Date(Date.UTC(2016, 2, 1))],
-      [' Birke ', 'Felix', 'U 13', '05.06.2014'],
+      [' Birke ', 'Felix', 'U 13', '05.06.2014', ' SV Gast '],
       [null, null, null, null],
       ['Eiche', 'Jonas', '', 'kaputt'],
     ])
     expect(r.rows).toEqual([
-      { lastName: 'Ahorn', firstName: 'Lukas', teamName: 'U11', birthDate: '2016-03-01' },
-      { lastName: 'Birke', firstName: 'Felix', teamName: 'U 13', birthDate: '2014-06-05' },
-      { lastName: 'Eiche', firstName: 'Jonas', teamName: '', birthDate: null },
+      {
+        lastName: 'Ahorn',
+        firstName: 'Lukas',
+        teamName: 'U11',
+        birthDate: '2016-03-01',
+        homeClub: 'St. Martin Moos',
+        homeClubGiven: false,
+      },
+      {
+        lastName: 'Birke',
+        firstName: 'Felix',
+        teamName: 'U 13',
+        birthDate: '2014-06-05',
+        homeClub: 'SV Gast',
+        homeClubGiven: true,
+      },
+      {
+        lastName: 'Eiche',
+        firstName: 'Jonas',
+        teamName: '',
+        birthDate: null,
+        homeClub: 'St. Martin Moos',
+        homeClubGiven: false,
+      },
     ])
     expect(r.warnings).toHaveLength(2)
   })
@@ -39,6 +60,8 @@ describe('planRoster', () => {
     firstName,
     teamName,
     birthDate: null,
+    homeClub: 'St. Martin Moos',
+    homeClubGiven: false,
   })
   it('ordnet Mannschaften zu, erkennt vorhandene Spieler, doppelte Zeilen und fehlende Mannschaften', () => {
     const plan = planRoster(
@@ -52,7 +75,16 @@ describe('planRoster', () => {
       ],
       [true, true, true, true, true, false],
       teams,
-      [{ id: 'p1', team_id: 't11', first_name: 'Lukas', last_name: 'Ahorn', birth_date: null }],
+      [
+        {
+          id: 'p1',
+          team_id: 't11',
+          first_name: 'Lukas',
+          last_name: 'Ahorn',
+          birth_date: null,
+          home_club: 'St. Martin Moos',
+        },
+      ],
     )
     expect(plan.items.map((i) => i.status)).toEqual([
       'existing',
@@ -68,7 +100,14 @@ describe('planRoster', () => {
   })
   it('gleicher Name in anderer Mannschaft gilt als neu', () => {
     const plan = planRoster([row('Ahorn', 'Lukas', 'U13')], [true], teams, [
-      { id: 'p1', team_id: 't11', first_name: 'Lukas', last_name: 'Ahorn', birth_date: null },
+      {
+        id: 'p1',
+        team_id: 't11',
+        first_name: 'Lukas',
+        last_name: 'Ahorn',
+        birth_date: null,
+        home_club: 'St. Martin Moos',
+      },
     ])
     expect(plan.items[0].status).toBe('new')
   })

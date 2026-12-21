@@ -54,6 +54,10 @@ export function PlayerPage() {
             </dd>
           </div>
           <div>
+            <dt className="text-slate-500">Stammverein</dt>
+            <dd className="font-medium">{p.home_club}</dd>
+          </div>
+          <div>
             <dt className="text-slate-500">Anwesend</dt>
             <dd className="font-medium">
               {s

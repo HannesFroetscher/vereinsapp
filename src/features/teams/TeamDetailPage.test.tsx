@@ -17,6 +17,7 @@ vi.mock('./api', () => ({
         first_name: 'Paul',
         last_name: 'Berg',
         birth_date: '2013-02-14',
+        home_club: 'St. Martin Moos',
         captain_role: 'C',
         is_active: true,
         squad_role: 'spieler',

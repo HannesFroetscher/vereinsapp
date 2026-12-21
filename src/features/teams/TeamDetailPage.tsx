@@ -1,3 +1,4 @@
+import { DEFAULT_HOME_CLUB } from '../../config/club'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -83,6 +84,7 @@ export function TeamDetailPage() {
                 : p.squad_role === 'betreuer'
                   ? 'Betreuer'
                   : age(p.birth_date)}
+              {p.home_club !== DEFAULT_HOME_CLUB && ` · ${p.home_club}`}
             </p>
           </div>
           {canEdit && editing === null && (
@@ -98,6 +100,7 @@ export function TeamDetailPage() {
                     first_name: p.first_name,
                     last_name: p.last_name,
                     birth_date: p.birth_date,
+                    home_club: p.home_club,
                     captain_role: p.is_active ? null : p.captain_role,
                     squad_role: p.squad_role,
                     is_active: !p.is_active,

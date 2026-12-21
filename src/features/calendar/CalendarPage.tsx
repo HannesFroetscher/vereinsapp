@@ -1,3 +1,4 @@
+import { EventBusInfo } from '../buses/EventBusInfo'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -103,6 +104,12 @@ export function CalendarPage() {
                       eventId={c.id}
                       past={(c.ends_at ?? c.starts_at) < new Date().toISOString()}
                     />
+                    <EventBusInfo
+                      club
+                      event={{ ...c, opponent: null }}
+                      teamName={c.title}
+                      canBook={isAdmin}
+                    />
                   </span>
                   {isAdmin && (
                     <button
@@ -198,28 +205,38 @@ export function CalendarPage() {
           </>
         }
       />
-      <div
-        role="tablist"
-        aria-label="Ansicht"
-        className="mb-3 inline-flex rounded-lg bg-slate-100 p-1"
-      >
-        {(
-          [
-            ['liste', 'Liste'],
-            ['monat', 'Monat'],
-          ] as const
-        ).map(([v, label]) => (
-          <button
-            key={v}
-            role="tab"
-            type="button"
-            aria-selected={view === v}
-            onClick={() => setParams(v === 'monat' ? { ansicht: 'monat' } : {}, { replace: true })}
-            className={`min-h-9 rounded-md px-4 text-sm font-semibold ${view === v ? 'bg-white shadow-sm' : 'text-slate-600'}`}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div
+          role="tablist"
+          aria-label="Ansicht"
+          className="inline-flex rounded-lg bg-slate-100 p-1"
+        >
+          {(
+            [
+              ['liste', 'Liste'],
+              ['monat', 'Monat'],
+            ] as const
+          ).map(([v, label]) => (
+            <button
+              key={v}
+              role="tab"
+              type="button"
+              aria-selected={view === v}
+              onClick={() =>
+                setParams(v === 'monat' ? { ansicht: 'monat' } : {}, { replace: true })
+              }
+              className={`min-h-9 rounded-md px-4 text-sm font-semibold ${view === v ? 'bg-white shadow-sm' : 'text-slate-600'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <Link
+          to="/busse"
+          className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-primary ring-1 ring-slate-200 hover:bg-primary/10"
+        >
+          🚌 Busübersicht
+        </Link>
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <label className="sr-only" htmlFor="cal-filter">
@@ -258,15 +275,6 @@ export function CalendarPage() {
             onClick={() => setMonth(shiftMonth(month, 1))}
           >
             →
-          </Button>
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setMonth(today.slice(0, 7))
-              setSelected(today)
-            }}
-          >
-            Heute
           </Button>
         </div>
       </div>

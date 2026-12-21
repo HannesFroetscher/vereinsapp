@@ -13,6 +13,7 @@ const p = (
   first_name: 'X',
   last_name: last,
   birth_date: null,
+  home_club: 'St. Martin Moos',
   captain_role: cap,
   is_active: active,
   squad_role: role,
