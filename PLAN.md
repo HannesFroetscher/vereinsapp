@@ -2529,6 +2529,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | Ajax-Reset, Kader nur eigene Mannschaften, Präsenzen „Weitere Mannschaften“, Reiter „Feldplan“, Wichtige Dokumente | tsc, oxlint, Vitest 147, pgTAP 160, Playwright 10 + Regression 14 | bestanden | Claude |
 | 2026-12-21 | Benutzerverwaltung: Benutzername/Passwort statt Einladung (Edge Function manage-user), Profile ändern/löschen, Trainerdaten (Kontakt, Lizenzen, Historie) | tsc, oxlint, Vitest 150, pgTAP 169, Playwright Benutzer 9 + Batch 10 + Regression 14 | bestanden | Claude |
 | 2026-12-21 | Fix: Benutzer löschen scheiterte an Triggern (Zu-/Absage-Protokoll, created_by bei Terminen/Notizen) | pgTAP 174 (neu 020_user_delete, vorher rot) | bestanden | Claude |
+| 2026-12-21 | Benutzer & Trainer übersichtlicher: Liste mit Funktion, Details per Klick, Knopf „+ Neues Profil“; Mannschafts-Häkchen beim Laden korrekt | tsc, oxlint, Vitest 150, Playwright Benutzer 10 + Regression 14 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

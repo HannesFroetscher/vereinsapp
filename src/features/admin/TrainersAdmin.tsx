@@ -72,63 +72,90 @@ function TrainerRow({
     selected.length !== trainer.team_ids.filter((id) => scope.includes(id)).length ||
     selected.some((id) => !trainer.team_ids.includes(id))
 
+  const [open, setOpen] = useState(false)
+  const teamNames = teams.filter((t) => trainer.team_ids.includes(t.id)).map((t) => t.name)
+  const fn = `${trainer.role === 'admin' ? 'Admin' : 'Trainer'} · ${
+    teamNames.length ? teamNames.join(', ') : 'keine Mannschaft'
+  }`
+
   return (
-    <Card>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="font-semibold">{trainer.full_name || 'Ohne Namen'}</p>
-          <p className="text-sm text-slate-600">
-            {trainer.username ? `Benutzername: ${trainer.username}` : 'Anmeldung mit E-Mail'}
-          </p>
+    <li className="rounded-lg bg-white ring-1 ring-slate-200">
+      <button
+        type="button"
+        aria-expanded={open}
+        className="flex min-h-11 w-full items-center gap-3 px-4 py-2 text-left"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{trainer.full_name || 'Ohne Namen'}</span>
+          <span className="block text-sm text-slate-600">{fn}</span>
+        </span>
+        <span aria-hidden="true" className="text-slate-500">
+          {open ? '▲' : '▼'}
+        </span>
+      </button>
+      {open && (
+        <div className="border-t border-slate-200 px-4 py-3">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-slate-600">
+              {trainer.username ? `Benutzername: ${trainer.username}` : 'Anmeldung mit E-Mail'}
+            </p>
+            <select
+              aria-label={`Rolle von ${trainer.full_name}`}
+              className={`${inputClass} w-auto`}
+              value={trainer.role}
+              disabled={isSelf || setRole.isPending}
+              onChange={(e) =>
+                setRole.mutate({ profileId: trainer.id, role: e.target.value as AppRole })
+              }
+            >
+              <option value="trainer">Trainer</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <p className="mb-1 text-sm font-medium">Mannschaften</p>
+          <TeamCheckboxes teams={teams} selected={selected} onChange={setSelected} />
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button
+              variant="secondary"
+              disabled={!dirty || setTeams.isPending}
+              onClick={() =>
+                setTeams.mutate({ profileId: trainer.id, teamIds: selected, scopeTeamIds: scope })
+              }
+            >
+              Zuordnung speichern
+            </Button>
+            <Link
+              to={`/admin/trainer/${trainer.id}`}
+              className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary ring-1 ring-slate-200 hover:bg-primary/10"
+            >
+              Profil & Zugang
+            </Link>
+            <ErrorText>{setTeams.error?.message ?? setRole.error?.message}</ErrorText>
+          </div>
         </div>
-        <select
-          aria-label={`Rolle von ${trainer.full_name}`}
-          className={`${inputClass} w-auto`}
-          value={trainer.role}
-          disabled={isSelf || setRole.isPending}
-          onChange={(e) =>
-            setRole.mutate({ profileId: trainer.id, role: e.target.value as AppRole })
-          }
-        >
-          <option value="trainer">Trainer</option>
-          <option value="admin">Admin</option>
-        </select>
-      </div>
-      <TeamCheckboxes teams={teams} selected={selected} onChange={setSelected} />
-      <div className="mt-3 flex items-center gap-3">
-        <Button
-          variant="secondary"
-          disabled={!dirty || setTeams.isPending}
-          onClick={() =>
-            setTeams.mutate({ profileId: trainer.id, teamIds: selected, scopeTeamIds: scope })
-          }
-        >
-          Zuordnung speichern
-        </Button>
-        <Link
-          to={`/admin/trainer/${trainer.id}`}
-          className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-primary ring-1 ring-slate-200 hover:bg-primary/10"
-        >
-          Profil & Zugang
-        </Link>
-        <ErrorText>{setTeams.error?.message ?? setRole.error?.message}</ErrorText>
-      </div>
-    </Card>
+      )}
+    </li>
   )
 }
 
-function CreateUserForm({ teams }: { teams: Team[] }) {
+function CreateUserForm({
+  teams,
+  onDone,
+  onCancel,
+}: {
+  teams: Team[]
+  onDone: (text: string) => void
+  onCancel: () => void
+}) {
   const manage = useManageUser()
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [role, setRole] = useState<AppRole>('trainer')
   const [teamIds, setTeamIds] = useState<string[]>([])
-  const [done, setDone] = useState<string | null>(null)
-
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
-    setDone(null)
     const name = username.trim().toLowerCase()
     const ok = await manage
       .mutateAsync({
@@ -142,17 +169,12 @@ function CreateUserForm({ teams }: { teams: Team[] }) {
       .then(() => true)
       .catch(() => false)
     if (!ok) return
-    setDone(`Benutzer „${name}“ wurde angelegt. Gib Benutzername und Passwort persönlich weiter.`)
-    setUsername('')
-    setPassword('')
-    setFullName('')
-    setTeamIds([])
-    setRole('trainer')
+    onDone(`Profil „${name}“ wurde angelegt. Gib Benutzername und Passwort persönlich weiter.`)
   }
 
   return (
     <Card className="mb-6">
-      <h2 className="mb-3 font-semibold">Benutzer anlegen</h2>
+      <h2 className="mb-3 font-semibold">Neues Profil anlegen</h2>
       <form onSubmit={onSubmit} className="space-y-3">
         <div className="grid gap-3 md:grid-cols-3">
           <Field label="Name">
@@ -202,14 +224,14 @@ function CreateUserForm({ teams }: { teams: Team[] }) {
           <TeamCheckboxes teams={teams} selected={teamIds} onChange={setTeamIds} />
         </div>
         <ErrorText>{manage.error?.message}</ErrorText>
-        {done && (
-          <p role="status" className="text-sm text-green-700">
-            {done}
-          </p>
-        )}
-        <Button type="submit" disabled={manage.isPending}>
-          {manage.isPending ? 'Wird angelegt …' : 'Benutzer anlegen'}
-        </Button>
+        <div className="flex gap-2">
+          <Button type="submit" disabled={manage.isPending}>
+            {manage.isPending ? 'Wird angelegt …' : 'Profil anlegen'}
+          </Button>
+          <Button variant="ghost" onClick={onCancel}>
+            Abbrechen
+          </Button>
+        </div>
       </form>
     </Card>
   )
@@ -222,23 +244,53 @@ export function TrainersAdmin() {
   const teams = useTeamsOfSeason(current?.id)
   const trainers = useTrainers()
   const myId = state.status === 'signedIn' ? state.session.user.id : ''
+  const [creating, setCreating] = useState(false)
+  const [done, setDone] = useState('')
 
   return (
     <Page>
       <BackToAdmin />
-      <PageHeader title="Benutzer & Trainer" />
+      <PageHeader
+        title="Benutzer & Trainer"
+        actions={
+          !creating && (
+            <Button
+              onClick={() => {
+                setDone('')
+                setCreating(true)
+              }}
+            >
+              + Neues Profil
+            </Button>
+          )
+        }
+      />
       {(trainers.isLoading || teams.isLoading || seasons.isLoading) && <Spinner />}
-      <CreateUserForm teams={teams.data ?? []} />
-      <div className="space-y-3">
+      {done && (
+        <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">
+          {done}
+        </p>
+      )}
+      {creating && (
+        <CreateUserForm
+          teams={teams.data ?? []}
+          onCancel={() => setCreating(false)}
+          onDone={(text) => {
+            setCreating(false)
+            setDone(text)
+          }}
+        />
+      )}
+      <ul className="space-y-2">
         {trainers.data?.map((t) => (
           <TrainerRow
-            key={`${t.id}-${t.team_ids.join()}`}
+            key={`${t.id}-${t.team_ids.join()}-${teams.data?.length ?? 0}`}
             trainer={t}
             teams={teams.data ?? []}
             isSelf={t.id === myId}
           />
         ))}
-      </div>
+      </ul>
     </Page>
   )
 }

@@ -136,8 +136,8 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   und legt auf Wunsch fehlende Mannschaften an. Wechselt ein Spieler die Mannschaft, entsteht ein
   neuer Eintrag; der alte bleibt in der bisherigen Mannschaft.
 - **Verwaltung** (`src/features/admin/`): `/admin`, `/admin/trainer` („Benutzer & Trainer“:
-  Benutzer mit Benutzername und Passwort anlegen, Mannschaften zuordnen, Rollen, Link „Profil &
-  Zugang“), `/admin/mannschaften`, `/admin/saisonen`. Keine E-Mail-Einladungen mehr.
+  Liste aller Profile mit Funktion (Rolle · Mannschaften), Klick klappt Details auf (Rolle,
+  Mannschaften, Link „Profil & Zugang“); Knopf „+ Neues Profil“ öffnet das Anlegeformular), `/admin/mannschaften`, `/admin/saisonen`. Keine E-Mail-Einladungen mehr.
 - **Anmeldung mit Benutzername** (`src/lib/username.ts`): Konten mit Benutzername haben intern die
   E-Mail `<benutzername>@benutzer.invalid` (reservierte, nie zustellbare Domain). Das Anmeldefeld
   nimmt Benutzername oder E-Mail (`loginEmail`); alte Konten mit echter E-Mail funktionieren weiter.
