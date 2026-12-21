@@ -206,6 +206,18 @@ export function WeekPrintPage() {
                     )}
                   </div>
                   <div className="wp-grid">
+                    {/* senkrechte Rasterlinien: kräftig je halbe Stunde, fein je Viertelstunde */}
+                    {Array.from(
+                      { length: slots - 1 },
+                      (_, k) => start + (k + 1) * SLOT_MINUTES,
+                    ).map((m) => (
+                      <div
+                        key={m}
+                        aria-hidden="true"
+                        className={m % 30 === 0 ? 'wp-vline wp-vline-half' : 'wp-vline'}
+                        style={{ left: pct(m) }}
+                      />
+                    ))}
                     <div className="wp-head wp-times" style={{ height: `${HEAD_MM}mm` }}>
                       {halfHours.map((m) => (
                         <span key={m} style={{ left: pct(m) }}>
@@ -222,7 +234,6 @@ export function WeekPrintPage() {
                             className="wp-row"
                             style={{
                               height: `${rowMm}mm`,
-                              backgroundSize: `${100 / slots}% 100%`,
                             }}
                           >
                             {laid.map(({ booking: b, from, to, lane, lanes }) => {
@@ -319,11 +330,12 @@ const PRINT_CSS = `
   font-weight: 700; font-size: 5.5pt; line-height: 1; overflow: hidden; }
 .wp-head { display: flex; align-items: center; justify-content: center; text-align: center;
   font-weight: 700; font-size: 5.5pt; line-height: 1; border-bottom: 0.2mm solid #94a3b8; overflow: hidden; }
-.wp-grid { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.wp-times { position: relative; justify-content: flex-start; font-style: italic; }
+.wp-grid { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wp-times { position: relative; z-index: 1; background: #fff; justify-content: flex-start; font-style: italic; }
 .wp-times span { position: absolute; transform: translateX(-50%); font-size: 6pt; }
-.wp-row { position: relative; border-top: 0.2mm solid #94a3b8;
-  background-image: linear-gradient(to right, #cbd5e1 0.15mm, transparent 0.15mm); }
+.wp-row { position: relative; z-index: 1; border-top: 0.2mm solid #94a3b8; }
+.wp-vline { position: absolute; top: 0; bottom: 0; border-left: 0.15mm solid #cbd5e1; z-index: 0; }
+.wp-vline-half { border-left: 0.25mm solid #64748b; }
 .wp-bar, .wp-buffer { position: absolute; display: flex; align-items: center; justify-content: center;
   overflow: hidden; text-align: center; line-height: 1; font-weight: 700; font-size: 6pt; border: 0.15mm solid #fff;
   box-sizing: border-box; }
