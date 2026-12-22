@@ -2547,6 +2547,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-22 | Kaderübersicht: Stammverein immer neben dem Jahrgang, Knöpfe brechen am Handy um | tsc, oxlint, Vitest 159, Playwright Kader-Check, regress 14/14 | bestanden | Claude |
 | 2026-12-22 | Kaderübersicht: nur „Bearbeiten“, „Inaktiv“ und „Löschen“ im Bearbeiten-Formular | tsc, oxlint, Vitest 159, Playwright spieler-serie 16/16, regress 14/14 | bestanden | Claude |
 | 2026-12-22 | Jugendliste: sortierbar nach Name, Mannschaft, Geburtsdatum, Stammverein (Spaltenkopf antippen) | tsc, oxlint, Vitest 159, Playwright Sortier-Check | bestanden | Claude |
+| 2026-12-22 | Start: Termine bearbeitbar; Mitteilungen an Trainer bei bestätigtem/abgelehntem Feldwunsch | tsc, oxlint, Vitest 159, pgTAP 265 (neu 028: 10), Playwright feldwuensche 23, start-bearbeiten 5, termine-bus-platz 14, spieler-serie 16, feldplan-admin 6, regress 14/14 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

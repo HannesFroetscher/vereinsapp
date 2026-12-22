@@ -18,4 +18,5 @@ node e2e/termine-bus-platz.cjs
 | `termine-bus-platz.cjs`           | Termine/Spiele mit Bus und Platz, Doppelbuchungen, Verschieben (Platz und Bus ziehen mit), Löschen, Rechte                                                    |
 | `spieler-serie-vereinstermin.cjs` | Spieler anlegen/ändern/inaktiv/löschen, Kapitän doppelt, Trainingsserie ändern/löschen ab hier, Vereinstermin mit Bus                                         |
 | `feldwuensche.cjs`                | Feldwünsche in nicht freigegebener Woche (Feldplan und Termin), zwei Wünsche gleichzeitig, belegtes Feld buchen mit Hinweis, Feldanfragen bestätigen/ablehnen |
+| `start-bearbeiten.cjs`            | Termine auf der Startseite bearbeiten (Trainer), Vereinstermine (Admin)                                                                                       |
 | `feldplan-admin.cjs`              | Feldplan als Admin: vierte Belegung, Sperre, nicht bespielbar, Wochen-Ausdruck                                                                                |

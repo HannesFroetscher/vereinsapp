@@ -7,6 +7,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { TodayCard } from '../attendance/TodayCard'
 import { useAuth } from '../auth/useAuth'
 import { FieldRequestsCard } from '../fields/FieldRequestsCard'
+import { NotificationsCard } from '../notifications/NotificationsCard'
 import { useActivePlayerCounts, useMyTeamIds, useTeams } from './api'
 import { UpcomingCard } from './UpcomingCard'
 
@@ -28,6 +29,7 @@ export function HomePage() {
           Dir ist noch keine Mannschaft zugeordnet. Wende dich an die Vereinsleitung.
         </EmptyState>
       )}
+      <NotificationsCard />
       {isAdmin && <FieldRequestsCard linkToPlan />}
       <TodayCard teamIds={myTeams.map((t) => t.id)} />
       {!mine.isLoading && <UpcomingCard teamIds={myTeams.map((t) => t.id)} />}

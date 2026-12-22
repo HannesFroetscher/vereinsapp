@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card'
 import { addDays, todayZoned, toUtcIso, toZoned } from '../../lib/zonedTime'
 import { useEventPlace } from '../fields/useEventPlace'
 import { useTodayEvents } from './api'
+import { EditEventButton } from './EditEventButton'
 import { EventBadge } from './EventBadge'
 import { eventLabel } from './eventLabels'
 
@@ -28,8 +29,11 @@ export function TodayCard({ teamIds }: { teamIds: string[] }) {
         <ul className="space-y-2">
           {list.map((e) => (
             <li key={e.id}>
-              <Link to={`/anwesenheit/termin/${e.id}`}>
-                <Card className="flex min-h-11 items-center gap-3 hover:ring-primary">
+              <Card className="flex min-h-11 items-center gap-2 hover:ring-primary">
+                <Link
+                  to={`/anwesenheit/termin/${e.id}`}
+                  className="flex min-w-0 flex-1 items-center gap-3"
+                >
                   <EventBadge type={e.type} />
                   <span className="flex-1">
                     <span className="block font-semibold">
@@ -39,8 +43,9 @@ export function TodayCard({ teamIds }: { teamIds: string[] }) {
                       {placeOf(e) ? `${placeOf(e)} · ` : ''}Präsenz erfassen →
                     </span>
                   </span>
-                </Card>
-              </Link>
+                </Link>
+                <EditEventButton event={e} />
+              </Card>
             </li>
           ))}
         </ul>

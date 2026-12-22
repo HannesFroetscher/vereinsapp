@@ -3,10 +3,13 @@ import { Link } from 'react-router'
 import { Card } from '../../components/ui/Card'
 import { addDays, formatDate, todayZoned, toUtcIso, toZoned } from '../../lib/zonedTime'
 import { useTodayEvents } from '../attendance/api'
+import { EditEventButton } from '../attendance/EditEventButton'
 import { EventBadge } from '../attendance/EventBadge'
 import { eventLabel } from '../attendance/eventLabels'
+import { useAuth } from '../auth/useAuth'
+import { ClubEventDialog } from '../club/ClubEventDialog'
 import { ClubRsvp } from '../club/ClubRsvp'
-import { clubKindLabel, useClubEvents } from '../club/api'
+import { clubKindLabel, useClubEvents, type ClubEvent } from '../club/api'
 import { useEventPlace } from '../fields/useEventPlace'
 
 /** Tage, die „Demnächst“ für Termine der eigenen Mannschaften vorausschaut. */
@@ -22,6 +25,8 @@ type Item =
 /** Startseite „Demnächst“: Termine der eigenen Mannschaften und wichtige Vereinstermine. */
 export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
   const [today] = useState(() => todayZoned())
+  const { isAdmin } = useAuth()
+  const [clubEdit, setClubEdit] = useState<ClubEvent | null>(null)
   const tomorrow = addDays(today, 1)
   const team = useTodayEvents(
     teamIds,
@@ -43,8 +48,11 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
       id: e.id,
       at: e.starts_at,
       node: (
-        <Link to={`/anwesenheit/termin/${e.id}`}>
-          <Card className="flex min-h-11 items-center gap-3 p-3 hover:ring-primary">
+        <Card className="flex min-h-11 items-center gap-2 p-3 hover:ring-primary">
+          <Link
+            to={`/anwesenheit/termin/${e.id}`}
+            className="flex min-w-0 flex-1 items-center gap-3"
+          >
             <EventBadge type={e.type} />
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">
@@ -55,8 +63,9 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
                 {[when(e.starts_at), placeOf(e)].filter(Boolean).join(' · ')}
               </span>
             </span>
-          </Card>
-        </Link>
+          </Link>
+          <EditEventButton event={e} />
+        </Card>
       ),
     })),
     ...(club.data ?? []).map((c) => ({
@@ -65,18 +74,33 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
       at: c.starts_at,
       node: (
         <Card className="border-l-4 border-amber-400 p-3">
-          <Link to="/kalender" className="flex min-h-11 items-center gap-3">
-            <span aria-hidden="true" className="text-xl text-amber-500">
-              ★
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold">{c.title}</span>
-              <span className="block text-sm text-slate-600">
-                {when(c.starts_at)} · {clubKindLabel[c.kind]}
-                {c.location ? ` · ${c.location}` : ''}
+          <div className="flex items-center gap-2">
+            <Link to="/kalender" className="flex min-h-11 min-w-0 flex-1 items-center gap-3">
+              <span aria-hidden="true" className="text-xl text-amber-500">
+                ★
               </span>
-            </span>
-          </Link>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{c.title}</span>
+                <span className="block text-sm text-slate-600">
+                  {when(c.starts_at)} · {clubKindLabel[c.kind]}
+                  {c.location ? ` · ${c.location}` : ''}
+                </span>
+              </span>
+            </Link>
+            {isAdmin && (
+              <button
+                type="button"
+                aria-label={`${c.title} bearbeiten oder löschen`}
+                onClick={() => setClubEdit(c)}
+                className="flex h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary hover:bg-primary/10"
+              >
+                <span aria-hidden="true" className="text-xl">
+                  ✎
+                </span>
+                <span className="hidden sm:inline">Bearbeiten</span>
+              </button>
+            )}
+          </div>
           <ClubRsvp eventId={c.id} past={false} />
         </Card>
       ),
@@ -98,6 +122,13 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
             <li key={`${it.kind}-${it.id}`}>{it.node}</li>
           ))}
         </ul>
+      )}
+      {clubEdit && (
+        <ClubEventDialog
+          date={toZoned(clubEdit.starts_at).date}
+          event={clubEdit}
+          onClose={() => setClubEdit(null)}
+        />
       )}
     </section>
   )

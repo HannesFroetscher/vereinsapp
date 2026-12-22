@@ -157,6 +157,36 @@ const SHOT = process.env.SHOT_DIR
   await ad.waitForTimeout(1500)
   ok('Ein Wunsch abgelehnt', q('select count(*) from field_bookings where is_request') === '1')
 
+  // 5b. Trainer bekommen eine Mitteilung auf Start (bestätigt bzw. abgelehnt)
+  await t1.goto('http://localhost:5173/')
+  const n1 = t1.getByLabel('Mitteilungen', { exact: true })
+  await n1.waitFor()
+  ok(
+    'Trainer 1: Mitteilung „Feldwunsch bestätigt“',
+    await n1.getByText('Feldwunsch bestätigt').isVisible(),
+  )
+  ok(
+    'Menü: Zähler am Start',
+    await t1
+      .getByLabel(/neue Mitteilungen/)
+      .last()
+      .isVisible(),
+  )
+  if (SHOT) await t1.screenshot({ path: SHOT + '/mitteilung-trainer.png' })
+  await t2.goto('http://localhost:5173/')
+  const n2 = t2.getByLabel('Mitteilungen', { exact: true })
+  await n2.waitFor()
+  ok(
+    'Trainer 2: Mitteilung „Feldwunsch abgelehnt“',
+    await n2.getByText('Feldwunsch abgelehnt').isVisible(),
+  )
+  await n2.getByRole('button', { name: 'Feldwunsch abgelehnt gelesen' }).click()
+  await t2.waitForTimeout(1200)
+  ok(
+    '„OK“ blendet die Mitteilung aus',
+    (await t2.getByLabel('Mitteilungen', { exact: true }).count()) === 0,
+  )
+
   // 6. Admin im Feldplan: Wunsch antippen → bestätigen
   await ad.goto('http://localhost:5173/felder?datum=2027-01-07')
   await ad.getByRole('button', { name: /^Wunsch: U11/ }).click()
