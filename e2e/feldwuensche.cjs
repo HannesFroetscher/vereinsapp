@@ -129,7 +129,7 @@ const SHOT = process.env.SHOT_DIR
     await d.getByText(/noch nicht freigegeben\. Der Platz wird als/).isVisible(),
   )
   await d.getByRole('button', { name: 'Speichern' }).click()
-  await d.getByText('als Wunsch eingetragen').waitFor()
+  await d.getByText('Der Termin wurde gespeichert.').waitFor()
   ok(
     'Termin gespeichert, Platz als Wunsch',
     q(

@@ -2548,6 +2548,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-22 | Kaderübersicht: nur „Bearbeiten“, „Inaktiv“ und „Löschen“ im Bearbeiten-Formular | tsc, oxlint, Vitest 159, Playwright spieler-serie 16/16, regress 14/14 | bestanden | Claude |
 | 2026-12-22 | Jugendliste: sortierbar nach Name, Mannschaft, Geburtsdatum, Stammverein (Spaltenkopf antippen) | tsc, oxlint, Vitest 159, Playwright Sortier-Check | bestanden | Claude |
 | 2026-12-22 | Start: Termine bearbeitbar; Mitteilungen an Trainer bei bestätigtem/abgelehntem Feldwunsch | tsc, oxlint, Vitest 159, pgTAP 265 (neu 028: 10), Playwright feldwuensche 23, start-bearbeiten 5, termine-bus-platz 14, spieler-serie 16, feldplan-admin 6, regress 14/14 | bestanden | Claude |
+| 2026-12-22 | Test Buchen/Verknüpfung Feld ↔ Termin; Fix: Ändern im Feldplan verschiebt Termin (+ zweite Hälfte, Bus), Verschieben in geschlossene Woche → Wunsch | pgTAP 285 (neu 029: 20), Vitest 159, Playwright buchen-verknuepft 15, feldwuensche 23, termine-bus-platz 14, spieler-serie 16, feldplan-admin 6, start-bearbeiten 5, regress 14/14 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

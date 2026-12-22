@@ -223,6 +223,7 @@ export function useSaveBookingsLinked() {
 
 export function useUpdateBooking() {
   const invalidate = useInvalidate()
+  const qc = useQueryClient()
   return useMutation({
     mutationFn: async ({ id, ...values }: Partial<Booking> & { id: string }) => {
       const res = check(
@@ -230,7 +231,12 @@ export function useUpdateBooking() {
       )
       if (!res?.length) throw new Error('Buchung konnte nicht geändert werden.')
     },
-    onSettled: invalidate,
+    // der verknüpfte Termin (und sein Bus) zieht in der Datenbank mit
+    onSettled: () => {
+      invalidate()
+      for (const key of ['events', 'event', 'today-events', 'bus-trips', 'away-games'])
+        void qc.invalidateQueries({ queryKey: [key] })
+    },
   })
 }
 

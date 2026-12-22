@@ -198,7 +198,13 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   (Datum/Uhrzeit, auch „diesen und folgende“ einer Serie), ziehen verknüpfte Platzbuchungen und
   Busfahrten mit (Trigger `events_sync_moves` → `sync_event_moves()`, Migration
   `20261221140000_event_moves_bookings.sql`); passt der neue Zeitraum nicht, wird die Änderung mit
-  „Termin nicht verschoben: …“ abgelehnt. Dieselbe Zuordnung nutzt
+  „Termin nicht verschoben: …“ abgelehnt. Umgekehrt zieht eine im Feldplan geänderte Buchung
+  (Tag/Zeit) den verknüpften Termin mit, und damit auch weitere Buchungen des Termins und den Bus
+  (Trigger `field_bookings_sync_moves` → `sync_booking_moves()`, Migration
+  `20261222110000_booking_event_link.sql`); bei Platzwechsel folgt ein automatisch eingetragener
+  Ort. Verschiebt ein Trainer einen Termin in eine nicht freigegebene Woche, wird die feste
+  Buchung zum Feldwunsch. Löschen eines Termins löscht seine Buchungen (ohne
+  „abgelehnt“-Mitteilung). Dieselbe Zuordnung nutzt
   `useEventPlace`/`eventPlace` (`fields/useEventPlace.ts`, `fields/eventPlace.ts`), um den Platz („Moos · Kunstrasen“,
   sonst den eingetragenen Ort) auf der Startseite („Heute“, „Demnächst“) und in der
   Kalender-Liste anzuzeigen. Plätze ohne Feldplan (`EXTRA_PLACES` in `src/config/club.ts`, z. B.
