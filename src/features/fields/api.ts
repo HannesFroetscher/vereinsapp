@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import type { TablesInsert } from '../../lib/database.types'
-import { addDays, toUtcIso } from '../../lib/zonedTime'
+import { addDays, toUtcIso, weekdayOf } from '../../lib/zonedTime'
 import type { Booking } from './grid'
 
 function check<T>(res: { data: T; error: { message: string } | null }): T {
@@ -13,6 +13,8 @@ export interface BookingTeam {
   name: string
   color: string | null
   field_need: string
+  /** Trainer der Mannschaft (für den Hinweis „bitte absprechen“) */
+  team_trainers?: { profiles: { full_name: string } | null }[]
 }
 export type BookingRow = Booking & { teams: BookingTeam | null }
 
@@ -41,7 +43,7 @@ export function useVenues() {
 }
 
 const BOOKING_COLS =
-  'id, field_id, date, start_time, end_time, team_id, kind, cabin, cabin_guest, with_buffer, note, event_id, teams(name, color, field_need)'
+  'id, field_id, date, start_time, end_time, team_id, kind, cabin, cabin_guest, with_buffer, note, event_id, is_request, teams(name, color, field_need, team_trainers(profiles(full_name)))'
 
 /** Buchungen von `from` bis einschließlich `to` (YYYY-MM-DD). */
 export function useBookings(from: string, to: string) {
@@ -272,4 +274,81 @@ export function bookingError(message: string | undefined) {
   if (/row-level security/i.test(message))
     return 'Dafür fehlen die Rechte (nur eigene Mannschaft bzw. Admin).'
   return message
+}
+
+/** Ist die Woche von `date` zur Buchung durch Trainer freigegeben? */
+export async function isWeekOpen(date: string) {
+  const monday = addDays(date, 1 - weekdayOf(date))
+  const rows = check(
+    await supabase.from('field_open_weeks').select('week_start').eq('week_start', monday),
+  )
+  return (rows ?? []).length > 0
+}
+
+/** Feste Buchungen (ohne Feldwünsche) – für Raster-Logik, Planung und Ausdruck. */
+export const confirmedOnly = <T extends { is_request: boolean }>(rows: T[]) =>
+  rows.filter((b) => !b.is_request)
+
+/** Trainernamen einer Buchung, z. B. „Toni Testtrainer, Tina Testtrainerin“. */
+export function trainerNames(b: BookingRow) {
+  return (b.teams?.team_trainers ?? [])
+    .map((t) => t.profiles?.full_name)
+    .filter((n): n is string => !!n)
+    .join(', ')
+}
+
+/** Offene Feldwünsche ab heute (für die Feldanfragen des Admins). */
+export function useFieldRequests(fromDate: string) {
+  return useQuery({
+    queryKey: ['field-bookings', 'requests', fromDate],
+    // „Benachrichtigung“ des Admins: regelmäßig nachsehen
+    refetchInterval: 60_000,
+    queryFn: async () =>
+      (check(
+        await supabase
+          .from('field_bookings')
+          .select(BOOKING_COLS)
+          .eq('is_request', true)
+          .gte('date', fromDate)
+          .order('date')
+          .order('start_time'),
+      ) ?? []) as BookingRow[],
+  })
+}
+
+/** Feldwunsch bestätigen (nur Admin; die Datenbank prüft die Belegung). */
+export function useConfirmRequest() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const rows = check(
+        await supabase
+          .from('field_bookings')
+          .update({ is_request: false })
+          .eq('id', id)
+          .select('id'),
+      )
+      if (!rows?.length) throw new Error('Wunsch konnte nicht bestätigt werden.')
+    },
+    onSettled: invalidate,
+  })
+}
+
+/** Feldwunsch ablehnen bzw. zurückziehen: nur die Buchung, der Termin bleibt. */
+export function useDeleteRequest() {
+  const invalidate = useInvalidate()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const rows = check(
+        await supabase
+          .from('field_bookings')
+          .delete()
+          .eq('id', id)
+          .eq('is_request', true)
+          .select('id'),
+      )
+      if (!rows?.length) throw new Error('Wunsch konnte nicht entfernt werden.')
+    },
+    onSettled: invalidate,
+  })
 }

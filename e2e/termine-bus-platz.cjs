@@ -104,7 +104,8 @@ const ok = (n, c) => {
     ) === '1',
   )
 
-  // 4. Trainer 2: gleicher Platz zur gleichen Zeit → Termin ja, Platz nein, mit Meldung
+  // 4. Trainer 2: gleicher Platz zur gleichen Zeit → Hinweis „belegt von U11 … absprechen“,
+  //    Buchung trotzdem möglich (Platz wird geteilt)
   await t2.getByRole('button', { name: '+ Termin' }).click()
   d = dlg(t2)
   await d.getByLabel('Datum').fill('2026-12-29')
@@ -116,15 +117,20 @@ const ok = (n, c) => {
   )
   ok('Platzauswahl zeigt Belegung: ' + lbl, /belegt/.test(lbl))
   await sel.selectOption({ label: lbl })
+  ok(
+    'Trainer 2: Hinweis „schon von U11 belegt … absprechen“',
+    /schon von U11 \(Trainer: .+\) belegt/.test(await d.innerText()),
+  )
   await d.getByRole('button', { name: 'Speichern' }).click()
   await t2.waitForTimeout(1500)
   ok(
-    'Trainer 2: Meldung „Platz nicht gebucht“',
-    (await d.innerText()).includes('Platz nicht gebucht'),
+    'Trainer 2: Platz trotzdem gebucht (geteilt)',
+    q(
+      "select count(*) from field_bookings b join fields f on f.id=b.field_id join venues v on v.id=f.venue_id where v.name='Moos' and f.name='Kunstrasen' and b.date='2026-12-29' and not b.is_request",
+    ) === '2',
   )
-  await d.getByRole('button', { name: 'Schließen', exact: true }).last().click()
 
-  // 5. Trainer 1 verschiebt sein Training um 1 h → Platz zieht mit, aber Konflikt? (T2 hat keinen Platz) → klappt
+  // 5. Trainer 1 verschiebt sein Training um 1 h → Platz zieht mit (geteilt mit T2, max. 3) → klappt
   await t1.reload()
   await t1.waitForTimeout(1500)
   const card = t1.locator('li').filter({ hasText: '17:00–18:30 · U11' })
@@ -141,9 +147,10 @@ const ok = (n, c) => {
     ) === '18:00:00-19:30:00',
   )
 
-  // 6. Admin belegt Moos Kunstrasen am 30.12. 18–20 mit Sonstiges; Trainer 1 verschiebt Training dorthin → Ablehnung
+  // 6. Admin sperrt Moos Kunstrasen am 30.12. 17–20; Trainer 1 verschiebt Training dorthin → Ablehnung
+  //    (belegte Plätze dürfen Trainer teilen, gesperrte nicht)
   q(
-    "insert into field_bookings(field_id,date,start_time,end_time,team_id,kind,with_buffer,note) select f.id,'2026-12-30','17:00','20:00',null,'sonstiges',false,'Camp' from fields f join venues v on v.id=f.venue_id where v.name='Moos' and f.name='Kunstrasen'",
+    "insert into field_bookings(field_id,date,start_time,end_time,team_id,kind,with_buffer) select f.id,'2026-12-30','17:00','20:00',null,'sperre',false from fields f join venues v on v.id=f.venue_id where v.name='Moos' and f.name='Kunstrasen'",
   )
   await t1.reload()
   await t1.waitForTimeout(1500)

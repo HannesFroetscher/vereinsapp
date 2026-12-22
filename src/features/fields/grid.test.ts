@@ -25,6 +25,7 @@ const b = (p: Partial<Booking>): Booking => ({
   with_buffer: p.with_buffer ?? true,
   note: null,
   event_id: p.event_id ?? null,
+  is_request: p.is_request ?? false,
 })
 describe('Zeit', () => {
   it('rechnet HH:MM(:SS) in Minuten und zurück', () => {

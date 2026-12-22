@@ -1,9 +1,15 @@
 import { NavLink } from 'react-router'
 import { club } from '../../config/club'
+import type { ReactNode } from 'react'
 import { navItems } from './navItems'
 
 /** Seitliche Navigation ab 768 px Breite. */
-export function SideNav() {
+export function SideNav({
+  badges,
+}: {
+  /** Zähler je Menüpunkt (z. B. offene Feldanfragen bei „/felder“) */
+  badges?: Record<string, ReactNode>
+} = {}) {
   return (
     <nav
       aria-label="Hauptnavigation"
@@ -32,6 +38,7 @@ export function SideNav() {
             >
               {item.icon}
               <span>{item.label}</span>
+              {badges?.[item.to] && <span className="ml-auto">{badges[item.to]}</span>}
             </NavLink>
           </li>
         ))}

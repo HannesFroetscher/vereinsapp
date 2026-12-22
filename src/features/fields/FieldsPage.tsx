@@ -9,7 +9,10 @@ import { useAuth } from '../auth/useAuth'
 import { useMyTeamIds, useTeams } from '../teams/api'
 import {
   bookingError,
+  trainerNames,
   useBookings,
+  useConfirmRequest,
+  useDeleteRequest,
   useDeleteBooking,
   useOpenWeeks,
   useSetWeekOpen,
@@ -20,10 +23,19 @@ import { useUnavailable } from '../planning/api'
 import { BookingDialog } from './BookingDialog'
 import { CopyWeekDialog } from './CopyWeekDialog'
 import { DayGrid } from './DayGrid'
-import { fromMin, gridRange, toMin, trainerMaxEnd, type FieldInfo } from './grid'
+import { FieldRequestsCard } from './FieldRequestsCard'
+import { fromMin, gridRange, SLOT_MINUTES, toMin, trainerMaxEnd, type FieldInfo } from './grid'
 
 type Dialog =
-  | { type: 'book'; date: string; fieldId: string; start: number; maxEnd?: number }
+  | {
+      type: 'book'
+      date: string
+      fieldId: string
+      start: number
+      maxEnd?: number
+      /** Trainer: Woche freigegeben? Sonst Wunsch */
+      open?: boolean
+    }
   | { type: 'edit'; booking: BookingRow }
   | { type: 'details'; booking: BookingRow }
   | { type: 'copy' }
@@ -47,6 +59,8 @@ export function FieldsPage() {
   const myIds = useMyTeamIds().data
   const venues = useVenues()
   const del = useDeleteBooking()
+  const confirm = useConfirmRequest()
+  const reject = useDeleteRequest()
 
   const monday = addDays(date, 1 - weekdayOf(date))
   const days = week ? Array.from({ length: 7 }, (_, i) => addDays(monday, i)) : [date]
@@ -65,6 +79,11 @@ export function FieldsPage() {
   const myTeams = useMemo(() => teams.filter((t) => (myIds ?? []).includes(t.id)), [teams, myIds])
   const canEdit = (b: BookingRow) =>
     isAdmin || (b.kind === 'training' && !!b.team_id && (myIds ?? []).includes(b.team_id))
+  const resetMutations = () => {
+    del.reset()
+    confirm.reset()
+    reject.reset()
+  }
 
   const go = (d: string) => setParams({ datum: d }, { replace: true })
   const step = week ? 7 : 1
@@ -143,13 +162,16 @@ export function FieldsPage() {
       >
         {weekOpen
           ? 'Diese Woche ist für Trainer zur Buchung geöffnet.'
-          : 'Diese Woche ist für Trainer noch nicht zur Buchung geöffnet.'}{' '}
+          : 'Die Feldbuchung für diese Woche ist noch nicht freigegeben.'}{' '}
         {isAdmin
-          ? 'Leeres Kästchen antippen = Buchung ab dieser Zeit. Buchung antippen für Details, Bearbeiten oder „Platz teilen“.'
-          : weekOpen && myTeams.length > 0
-            ? 'Freie (hellgrüne) Kästchen antippen, um für deine Mannschaft zu buchen.'
-            : 'Buchung antippen für Details.'}
+          ? 'Leeres Kästchen antippen = Buchung ab dieser Zeit. Buchung antippen für Details, Bearbeiten oder „Platz teilen“. Gestrichelt = Wunsch eines Trainers (antippen zum Bestätigen).'
+          : myTeams.length === 0
+            ? 'Buchung antippen für Details.'
+            : weekOpen
+              ? 'Freie (hellgrüne) Kästchen antippen, um für deine Mannschaft zu buchen.'
+              : 'Kästchen antippen, um einen Feldwunsch einzutragen. Der Admin bestätigt ihn. Gestrichelt = Wunsch.'}
       </p>
+      {isAdmin && <FieldRequestsCard />}
       <ErrorText>{setOpen.error?.message}</ErrorText>
       <ErrorText>{venues.error?.message ?? bookings.error?.message}</ErrorText>
 
@@ -158,9 +180,12 @@ export function FieldsPage() {
           const dayBookings = (bookings.data ?? []).filter((b) => b.date === d)
           const range = gridRange(d, dayBookings)
           const dayOpen = openWeeks.data?.has(addDays(d, 1 - weekdayOf(d))) ?? false
+          const firm = dayBookings.filter((b) => !b.is_request)
           const trainerEnd = (fieldId: string, m: number) =>
-            trainerMaxEnd(fieldId, m, dayBookings, range[0], range[1])
-          const clickable = isAdmin || (dayOpen && myTeams.length > 0)
+            trainerMaxEnd(fieldId, m, firm, range[0], range[1])
+          // Trainer: in freigegebenen Wochen buchen (auch belegte Felder, mit Hinweis),
+          // sonst Wunsch eintragen
+          const clickable = isAdmin || myTeams.length > 0
           return (
             <section key={d}>
               <h2 className="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">
@@ -175,8 +200,9 @@ export function FieldsPage() {
                     (unavailable.data ?? []).filter((u) => u.date === d).map((u) => u.field_id),
                   )
                 }
-                isClickable={
-                  isAdmin
+                isClickable={isAdmin ? undefined : (_fieldId, m) => m >= range[0] + SLOT_MINUTES}
+                isFree={
+                  isAdmin || !dayOpen
                     ? undefined
                     : (fieldId, m) => {
                         const e = trainerEnd(fieldId, m)
@@ -193,13 +219,14 @@ export function FieldsPage() {
                             date: d,
                             fieldId,
                             start: m,
-                            maxEnd: trainerEnd(fieldId, m) ?? m,
+                            maxEnd: range[1],
+                            open: dayOpen,
                           })
                       }
                     : undefined
                 }
                 onBookingClick={(b) => {
-                  del.reset()
+                  resetMutations()
                   setDialog({ type: 'details', booking: b })
                 }}
               />
@@ -216,6 +243,7 @@ export function FieldsPage() {
                     dayBookings={dayBookings}
                     maxEnd={dialog.maxEnd}
                     range={range}
+                    weekOpen={isAdmin || dialog.open !== false}
                     onClose={() => setDialog(null)}
                   />
                 )
@@ -226,11 +254,22 @@ export function FieldsPage() {
       </div>
 
       {dialog?.type === 'details' && (
-        <Modal title="Buchung" onClose={() => setDialog(null)}>
+        <Modal
+          title={dialog.booking.is_request ? 'Feldwunsch' : 'Buchung'}
+          onClose={() => setDialog(null)}
+        >
           {(() => {
             const b = dialog.booking
+            const trainers = trainerNames(b)
+            const dayOpen = openWeeks.data?.has(addDays(b.date, 1 - weekdayOf(b.date))) ?? false
+            const mine = !!b.team_id && (myIds ?? []).includes(b.team_id)
             return (
               <div className="space-y-2">
+                {b.is_request && (
+                  <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-800">
+                    Das ist nur ein <strong>Wunsch</strong> – noch nicht vom Admin bestätigt.
+                  </p>
+                )}
                 <p className="text-lg font-semibold">
                   {b.teams?.name ??
                     (b.kind === 'sonstiges' && b.note ? b.note : KIND_LABEL[b.kind])}
@@ -246,8 +285,61 @@ export function FieldsPage() {
                   {b.cabin_guest ? ` · Gäste ${b.cabin_guest}` : ''}
                   {b.note && b.kind !== 'sonstiges' ? ` · ${b.note}` : ''}
                 </p>
-                <ErrorText>{bookingError(del.error?.message)}</ErrorText>
-                {canEdit(b) && (
+                {trainers && <p className="text-sm text-slate-600">Trainer: {trainers}</p>}
+                <ErrorText>
+                  {bookingError(
+                    del.error?.message ?? confirm.error?.message ?? reject.error?.message,
+                  )}
+                </ErrorText>
+                {isAdmin && b.is_request && (
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    <Button
+                      disabled={confirm.isPending}
+                      onClick={() => confirm.mutate(b.id, { onSuccess: () => setDialog(null) })}
+                    >
+                      ✓ Wunsch bestätigen
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => setDialog({ type: 'edit', booking: b })}
+                    >
+                      Bearbeiten
+                    </Button>
+                    <Button
+                      variant="danger"
+                      disabled={reject.isPending}
+                      onClick={() => {
+                        if (window.confirm('Wunsch ablehnen und entfernen?'))
+                          reject.mutate(b.id, { onSuccess: () => setDialog(null) })
+                      }}
+                    >
+                      Ablehnen
+                    </Button>
+                  </div>
+                )}
+                {!isAdmin && myTeams.length > 0 && !mine && b.kind !== 'sperre' && (
+                  <div className="pt-2">
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        setDialog({
+                          type: 'book',
+                          date: b.date,
+                          fieldId: b.field_id,
+                          start: toMin(b.start_time),
+                          maxEnd: gridRange(
+                            b.date,
+                            (bookings.data ?? []).filter((o) => o.date === b.date),
+                          )[1],
+                          open: dayOpen,
+                        })
+                      }
+                    >
+                      {dayOpen ? 'Hier trotzdem buchen' : 'Hier auch Wunsch eintragen'}
+                    </Button>
+                  </div>
+                )}
+                {canEdit(b) && !(isAdmin && b.is_request) && (
                   <div className="flex flex-wrap gap-2 pt-2">
                     {isAdmin && (
                       <Button onClick={() => setDialog({ type: 'edit', booking: b })}>
@@ -286,7 +378,7 @@ export function FieldsPage() {
                           del.mutate(b.id, { onSuccess: () => setDialog(null) })
                       }}
                     >
-                      Löschen
+                      {b.is_request ? 'Wunsch zurückziehen' : 'Löschen'}
                     </Button>
                   </div>
                 )}

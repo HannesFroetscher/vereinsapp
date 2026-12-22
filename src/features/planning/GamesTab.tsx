@@ -7,7 +7,7 @@ import { ErrorText } from '../../components/ui/form'
 import { Spinner } from '../../components/ui/Spinner'
 import { addDays, toZoned } from '../../lib/zonedTime'
 import { eventLabel } from '../attendance/eventLabels'
-import { useBookings, useVenues } from '../fields/api'
+import { confirmedOnly, useBookings, useVenues } from '../fields/api'
 import { bookingsForEvent, fromMin, toMin } from '../fields/grid'
 import { useTeams } from '../teams/api'
 import { useUnavailable, useWeekGames, type WeekGame } from './api'
@@ -52,7 +52,8 @@ export function GamesTab({ monday }: { monday: string }) {
       <ul className="space-y-2">
         {(games.data ?? []).map((g) => {
           const z = toZoned(g.starts_at)
-          const own = g.is_home !== false ? bookingsForEvent(g, bookings.data ?? []) : []
+          const own =
+            g.is_home !== false ? bookingsForEvent(g, confirmedOnly(bookings.data ?? [])) : []
           const cabins = own.find((b) => b.cabin || b.cabin_guest)
           return (
             <li key={g.id}>
@@ -109,7 +110,7 @@ export function GamesTab({ monday }: { monday: string }) {
           game={dialog.game}
           teams={teams}
           venues={venues.data ?? []}
-          weekBookings={bookings.data ?? []}
+          weekBookings={confirmedOnly(bookings.data ?? [])}
           unavailable={off}
           onClose={() => setDialog(null)}
         />

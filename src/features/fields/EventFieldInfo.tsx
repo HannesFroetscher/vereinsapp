@@ -38,6 +38,7 @@ export function EventFieldInfo({
               o.id !== b.id &&
               o.field_id === b.field_id &&
               o.team_id !== b.team_id &&
+              !o.is_request &&
               occupied(o)[0] < occupied(b)[1] &&
               occupied(o)[1] > occupied(b)[0],
           )
@@ -46,6 +47,7 @@ export function EventFieldInfo({
               {i > 0 && ' + '}
               {fieldLabel(b.field_id)} · {fromMin(toMin(b.start_time))}–{fromMin(toMin(b.end_time))}
               {b.cabin ? ` · Kabine ${b.cabin}` : ''}
+              {b.is_request ? ' · nur Wunsch, noch nicht bestätigt' : ''}
               {others.length > 0 &&
                 ` · geteilt mit ${others.map((o) => o.teams?.name ?? 'Belegung').join(', ')}`}
             </span>

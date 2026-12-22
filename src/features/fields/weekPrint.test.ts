@@ -22,6 +22,7 @@ const booking = (over: Partial<Booking>): Booking => ({
   with_buffer: true,
   note: null,
   event_id: null,
+  is_request: false,
   ...over,
 })
 const ev = (over: Partial<PrintEvent>): PrintEvent => ({

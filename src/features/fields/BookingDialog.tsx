@@ -12,6 +12,7 @@ import {
   useBookWithEvent,
   useSaveBookings,
   useUpdateBooking,
+  trainerNames,
   useVenues,
   type BookingRow,
 } from './api'
@@ -56,9 +57,21 @@ function useTeamEvents(teamId: string, date: string) {
   })
 }
 
+/** Text für den Hinweis „bitte absprechen“: „U13 (Trainer: Toni Testtrainer)“ */
+function whoText(rows: BookingRow[]) {
+  return rows
+    .map((b) => {
+      const name = b.teams?.name ?? (b.kind === 'sonstiges' ? (b.note ?? 'Sonstiges') : 'Belegung')
+      const t = trainerNames(b)
+      return t ? `${name} (Trainer: ${t})` : name
+    })
+    .join(', ')
+}
+
 /**
  * Buchung anlegen oder (Admin) bearbeiten. Trainer: nur eigene Mannschaft, nur Training, Ende
- * höchstens `maxEnd` (frei und freigegeben).
+ * höchstens `maxEnd`. In einer nicht freigegebenen Woche (`weekOpen` false) tragen Trainer
+ * einen Feldwunsch ein, den der Admin bestätigt.
  */
 export function BookingDialog({
   date,
@@ -71,6 +84,7 @@ export function BookingDialog({
   dayBookings,
   maxEnd,
   range,
+  weekOpen = true,
   onClose,
 }: {
   date: string
@@ -83,8 +97,11 @@ export function BookingDialog({
   dayBookings: BookingRow[]
   maxEnd?: number
   range: [number, number]
+  /** Woche zur Buchung durch Trainer freigegeben? Sonst trägt ein Trainer einen Wunsch ein. */
+  weekOpen?: boolean
   onClose: () => void
 }) {
+  const request = !isAdmin && !existing && !weekOpen
   const save = useSaveBookings()
   const update = useUpdateBooking()
   const bookWithEvent = useBookWithEvent()
@@ -116,7 +133,7 @@ export function BookingDialog({
           team.field_need as FieldNeed,
           field,
           fields,
-          dayBookings.filter((b) => b.id !== existing?.id),
+          dayBookings.filter((b) => b.id !== existing?.id && !b.is_request),
           team.id,
           start,
           end,
@@ -127,10 +144,12 @@ export function BookingDialog({
     end_time: fromMin(end),
     with_buffer: withBuffer,
   })
-  const shared = dayBookings.filter(
+  const overlapping = dayBookings.filter(
     (b) =>
       b.id !== existing?.id && b.field_id === field && occupied(b)[0] < to && occupied(b)[1] > from,
   )
+  const shared = overlapping.filter((b) => !b.is_request)
+  const wishes = overlapping.filter((b) => b.is_request)
 
   const startOptions: number[] = []
   const optFrom = isAdmin ? Math.min(range[0], 6 * 60) : range[0]
@@ -168,6 +187,7 @@ export function BookingDialog({
       cabin_guest: kind === 'spiel' && isAdmin ? cabinGuest.trim() || null : null,
       with_buffer: withBuffer,
       note: note.trim() || null,
+      is_request: existing ? existing.is_request : request,
       event_id: linkEvents
         ? resolvedChoice === 'neu' || resolvedChoice === 'ohne'
           ? null
@@ -190,7 +210,7 @@ export function BookingDialog({
             type: kind === 'spiel' ? gameType : 'training',
             starts_at: toUtcIso(date, fromMin(start)),
             ends_at: toUtcIso(date, fromMin(end)),
-            location: venue ? `${venue.name} · ${fieldInfo?.name}` : null,
+            location: venue && !request ? `${venue.name} · ${fieldInfo?.name}` : null,
             is_home: kind === 'spiel' ? true : null,
           },
           rows,
@@ -205,7 +225,10 @@ export function BookingDialog({
   const fieldName = (id: string) => fields.find((f) => f.id === id)?.name ?? ''
 
   return (
-    <Modal title={existing ? 'Buchung bearbeiten' : 'Platz buchen'} onClose={onClose}>
+    <Modal
+      title={existing ? 'Buchung bearbeiten' : request ? 'Feldwunsch eintragen' : 'Platz buchen'}
+      onClose={onClose}
+    >
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -214,6 +237,12 @@ export function BookingDialog({
         }}
       >
         <p className="text-sm text-slate-600">{formatDate(toUtcIso(date, '12:00'))}</p>
+        {request && (
+          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
+            Die Feldbuchung für diesen Zeitraum ist noch nicht freigegeben. Du kannst den Platz aber
+            als <strong>Wunsch</strong> eintragen – der Admin bestätigt ihn dann.
+          </p>
+        )}
         {isAdmin && (
           <Field label="Art">
             <select
@@ -286,7 +315,6 @@ export function BookingDialog({
             <select
               className={inputClass}
               value={start}
-              disabled={!isAdmin}
               onChange={(e) => {
                 const s = Number(e.target.value)
                 setStart(s)
@@ -419,6 +447,23 @@ export function BookingDialog({
             )}
           </div>
         )}
+        {!isAdmin && wishes.length > 0 && (
+          <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-800" role="alert">
+            Für diesen Platz und Zeitraum ist bereits ein Wunsch hinterlegt ({whoText(wishes)}). Du
+            kannst trotzdem eintragen – der Admin sieht beide.
+          </p>
+        )}
+        {!isAdmin && shared.length > 0 && (
+          <p className="rounded-lg bg-red-50 p-3 text-sm text-red-900" role="alert">
+            <strong>Achtung:</strong> Das Feld ist in dieser Zeit schon von {whoText(shared)}{' '}
+            belegt. Bitte sprich dich mit diesem Trainer ab.
+          </p>
+        )}
+        {isAdmin && wishes.length > 0 && (
+          <p className="rounded-lg bg-slate-100 p-3 text-sm text-slate-800">
+            Offene Wünsche in dieser Zeit: {whoText(wishes)}.
+          </p>
+        )}
         {isAdmin && shared.length > 0 && kind !== 'sperre' && (
           <p className="rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
             Der Platz ist in dieser Zeit schon belegt (
@@ -432,7 +477,7 @@ export function BookingDialog({
             type="submit"
             disabled={busy || (needsTeam && !teamId) || (linkEvents && events.isLoading)}
           >
-            {existing ? 'Speichern' : 'Buchen'}
+            {existing ? 'Speichern' : request ? 'Als Wunsch eintragen' : 'Buchen'}
           </Button>
           <Button type="button" variant="secondary" onClick={onClose}>
             Abbrechen

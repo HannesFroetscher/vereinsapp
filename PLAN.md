@@ -2543,6 +2543,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | Wochenplanung: Sonstiges eintragen (mehrere Plätze × Tage); Admin löscht Feedback | tsc, oxlint, Vitest 155, pgTAP 194, Playwright wsonst (5) + fbdel (5), regress 14/14 | bestanden | Claude |
 | 2026-12-21 | Wochen-Ausdruck der Feldeinteilung (A4), Mannschaftsfarben nach Vorlage, Trainer ändern Farbe | tsc, oxlint, Vitest 159, pgTAP 202, Playwright druck (9, PDF 1 Seite) + farbe (3), regress 14/14 | bestanden | Claude |
 | 2026-12-21 | Umfassender Test (Termine, Spiele, Spieler, Bus, Feld, Doppelbuchungen); Fix: verschobener Termin nimmt Platz und Bus mit | pgTAP 241 (neu 026: 39), Vitest 159, Playwright e2e 13+15+6, regress 14/14 | bestanden | Claude |
+| 2026-12-22 | Feldwünsche: Wunsch in nicht freigegebener Woche (Feldplan, Termin), Admin-Feldanfragen mit Bestätigen/Zähler, Trainer buchen belegte Felder mit Hinweis | tsc, oxlint, Vitest 159, pgTAP 255 (neu 027: 14), Playwright feldwuensche 19/19, termine-bus-platz 14, spieler-serie 15, feldplan-admin 6, regress 14/14 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

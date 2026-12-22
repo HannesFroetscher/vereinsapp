@@ -8,7 +8,7 @@ import { addDays, formatDate, todayZoned, toUtcIso, toZoned } from '../../lib/zo
 import { club } from '../../config/club'
 import { useBuses, useBusTrips } from '../buses/api'
 import { useClubEvents } from '../club/api'
-import { useBookings, useVenues, type BookingRow } from './api'
+import { confirmedOnly, useBookings, useVenues, type BookingRow } from './api'
 import { fromMin, layoutField, SLOT_MINUTES, toMin } from './grid'
 import { DEFAULT_TEAM_COLOR, textOn } from './teamColors'
 import {
@@ -68,7 +68,8 @@ export function WeekPrintPage() {
   const error = queries.find((q) => q.error)?.error?.message
   const go = (d: string) => setParams({ woche: mondayOf(d) }, { replace: true })
 
-  const allBookings = bookings.data ?? []
+  // Ausdruck: nur bestätigte Buchungen (keine Wünsche)
+  const allBookings = confirmedOnly(bookings.data ?? [])
   const allEvents = events.data ?? []
   const eventById = new Map(allEvents.map((e) => [e.id, e]))
   const busName = (id: string) => buses.data?.find((b) => b.id === id)?.name ?? 'Bus'

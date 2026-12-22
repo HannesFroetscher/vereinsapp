@@ -30,6 +30,7 @@ export function DayGrid({
   bookings,
   selection,
   isClickable,
+  isFree,
   onCellClick,
   onBookingClick,
   unavailableFieldIds,
@@ -39,6 +40,8 @@ export function DayGrid({
   bookings: BookingRow[]
   selection?: Selection | null
   isClickable?: (fieldId: string, minute: number) => boolean
+  /** Kästchen hellgrün hervorheben (frei buchbar) */
+  isFree?: (fieldId: string, minute: number) => boolean
   onCellClick?: (fieldId: string, minute: number) => void
   onBookingClick?: (b: BookingRow) => void
   /** Plätze, die an diesem Tag nicht bespielbar sind (nicht buchbar, schraffiert) */
@@ -131,7 +134,7 @@ export function DayGrid({
                             key={m}
                             type="button"
                             aria-label={`${f.short_name} ${fromMin(m)}`}
-                            className={`${cls} ${isClickable && !selected ? 'bg-green-50' : ''} hover:bg-primary/15`}
+                            className={`${cls} ${isFree?.(f.id, m) && !selected ? 'bg-green-50' : ''} hover:bg-primary/15`}
                             onClick={() => onCellClick(f.id, m)}
                           />
                         ) : (
@@ -149,12 +152,34 @@ export function DayGrid({
                             : (b.teams?.color ?? (b.team_id ? DEFAULT_TEAM_COLOR : '#cbd5e1'))
                       const bufferEnd = b.with_buffer ? from + SLOT_MINUTES : from
                       const label = [
+                        b.is_request ? 'Wunsch:' : '',
                         b.teams?.name,
                         KIND_SHORT[b.kind],
                         b.kind === 'sonstiges' ? b.note : '',
                       ]
                         .filter(Boolean)
                         .join(' · ')
+                        .replace('Wunsch: · ', 'Wunsch: ')
+                      // Feldwunsch: nur gestrichelt umrandet, Mannschaftsfarbe als schmaler Streifen
+                      if (b.is_request)
+                        return (
+                          <button
+                            key={b.id}
+                            type="button"
+                            onClick={() => onBookingClick?.(b)}
+                            aria-label={`${label} ${fromMin(toMin(b.start_time))}–${fromMin(toMin(b.end_time))}, noch nicht bestätigt`}
+                            className="absolute z-10 flex items-center overflow-hidden rounded-sm border-2 border-dashed border-slate-500 bg-slate-200/90 text-left text-[11px] leading-tight text-slate-700 italic"
+                            style={{
+                              left: pct(Math.max(start, from)),
+                              width: `calc(${pct(Math.min(end, to))} - ${pct(Math.max(start, from))})`,
+                              top: `${(lane * 100) / lanes}%`,
+                              height: `${100 / lanes}%`,
+                              borderLeft: `6px solid ${color}`,
+                            }}
+                          >
+                            <span className="truncate px-1 font-semibold">{label}</span>
+                          </button>
+                        )
                       return (
                         <button
                           key={b.id}

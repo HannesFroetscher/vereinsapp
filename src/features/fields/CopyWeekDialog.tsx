@@ -32,6 +32,7 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
         )
         .gte('date', monday)
         .lte('date', sunday)
+        .eq('is_request', false)
       if (b.error) throw new Error(b.error.message)
       // vorhandene Einträge im Zielzeitraum: nichts doppelt anlegen, belegte Plätze nicht teilen
       const tb = await supabase
@@ -39,6 +40,7 @@ export function CopyWeekDialog({ monday, onClose }: { monday: string; onClose: (
         .select('field_id, date, start_time, end_time, with_buffer')
         .gt('date', sunday)
         .lte('date', until)
+        .eq('is_request', false)
       if (tb.error) throw new Error(tb.error.message)
       // nur gegen vor dem Kopieren vorhandene Buchungen prüfen, damit geteilte Plätze mitkommen
       const taken = tb.data ?? []

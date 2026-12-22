@@ -22,7 +22,10 @@ export function eventPlace(e: PlaceEvent, bookings: Booking[], venues: VenueLite
   const labels = [
     ...new Set(
       bookingsForEvent(e, bookings)
-        .map((b) => labelOf(b.field_id))
+        .map((b) => {
+          const l = labelOf(b.field_id)
+          return l && b.is_request ? `${l} (Wunsch)` : l
+        })
         .filter((l): l is string => !!l),
     ),
   ]

@@ -6,11 +6,12 @@ import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
 import { TodayCard } from '../attendance/TodayCard'
 import { useAuth } from '../auth/useAuth'
+import { FieldRequestsCard } from '../fields/FieldRequestsCard'
 import { useActivePlayerCounts, useMyTeamIds, useTeams } from './api'
 import { UpcomingCard } from './UpcomingCard'
 
 export function HomePage() {
-  const { state } = useAuth()
+  const { state, isAdmin } = useAuth()
   const { teams, isLoading } = useTeams()
   const mine = useMyTeamIds()
   const myTeams = teams.filter((t) => mine.data?.includes(t.id))
@@ -27,6 +28,7 @@ export function HomePage() {
           Dir ist noch keine Mannschaft zugeordnet. Wende dich an die Vereinsleitung.
         </EmptyState>
       )}
+      {isAdmin && <FieldRequestsCard linkToPlan />}
       <TodayCard teamIds={myTeams.map((t) => t.id)} />
       {!mine.isLoading && <UpcomingCard teamIds={myTeams.map((t) => t.id)} />}
       <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">

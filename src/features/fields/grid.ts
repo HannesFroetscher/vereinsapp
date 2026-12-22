@@ -170,3 +170,11 @@ export const OTHER_SUGGESTIONS = [
   'DELTA Fördertraining',
   'JuniorCamp',
 ]
+
+/**
+ * Wird ein Platz beim Termin für einen Trainer nur als Wunsch eingetragen? Ja, wenn die Woche
+ * noch nicht freigegeben ist oder es kein Training ist (Spiele vergibt der Admin).
+ */
+export function fieldAsRequest(isAdmin: boolean, weekOpen: boolean, kind: string) {
+  return !isAdmin && (!weekOpen || kind !== 'training')
+}

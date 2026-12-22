@@ -22,6 +22,7 @@ const booking: BookingRow = {
   with_buffer: true,
   note: null,
   event_id: null,
+  is_request: false,
   teams: { name: 'U11', color: '#00B0F0', field_need: 'halb' },
 }
 

@@ -224,6 +224,7 @@ export function EventForm({
           endTime={endTime}
           value={fieldId}
           onChange={setFieldId}
+          training={type === 'training' || type === 'hallentraining'}
         />
       )}
       {showBus && <BusFields date={date} startTime={startTime} value={bus} onChange={setBus} />}

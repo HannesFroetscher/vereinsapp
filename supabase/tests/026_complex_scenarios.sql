@@ -83,12 +83,13 @@ select lives_ok($$ insert into public.field_bookings (id, field_id, date, start_
   values ('a2600000-0000-0000-0000-0000000000a1', 'a2600000-0000-0000-0000-0000000000f1', '2095-09-06', '17:00', '18:30', 'a2600000-0000-0000-0000-000000000011', 'training', 'a2600000-0000-0000-0000-0000000000e3') $$,
   'Trainer A bucht Training in geöffneter Woche');
 set local request.jwt.claims to '{"sub":"a2600000-0000-0000-0000-000000000002","role":"authenticated"}';
-select throws_ok($$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind)
-  values ('a2600000-0000-0000-0000-0000000000f1', '2095-09-06', '18:00', '19:00', 'a2600000-0000-0000-0000-000000000012', 'training') $$,
-  'P0001', 'Platz bereits belegt', 'Trainer B: überlappend abgelehnt');
-select throws_ok($$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind)
-  values ('a2600000-0000-0000-0000-0000000000f1', '2095-09-06', '18:30', '19:30', 'a2600000-0000-0000-0000-000000000012', 'training') $$,
-  'P0001', 'Platz bereits belegt', 'Trainer B: graues Kästchen ragt in fremde Einheit → abgelehnt');
+select lives_ok($$ insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id, kind)
+  values ('a2600000-0000-0000-0000-0000000000a9', 'a2600000-0000-0000-0000-0000000000f1', '2095-09-06', '18:00', '19:00', 'a2600000-0000-0000-0000-000000000012', 'training') $$,
+  'Trainer B: überlappend erlaubt (geteilt, mit Hinweis in der App)');
+delete from public.field_bookings where id = 'a2600000-0000-0000-0000-0000000000a9';
+select lives_ok($$ insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id, kind, is_request)
+  values ('a2600000-0000-0000-0000-0000000000a8', 'a2600000-0000-0000-0000-0000000000f2', '2095-09-14', '17:00', '18:00', 'a2600000-0000-0000-0000-000000000012', 'training', true) $$,
+  'Trainer B: Wunsch in geschlossener Woche');
 select lives_ok($$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind)
   values ('a2600000-0000-0000-0000-0000000000f1', '2095-09-06', '18:45', '20:00', 'a2600000-0000-0000-0000-000000000012', 'training') $$,
   'Trainer B: direkt danach (mit Puffer) erlaubt');
@@ -97,10 +98,10 @@ select throws_ok($$ insert into public.field_bookings (field_id, date, start_tim
   '42501', null, 'Trainer B bucht nicht für fremde Mannschaft');
 select throws_ok($$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind)
   values ('a2600000-0000-0000-0000-0000000000f2', '2095-09-13', '17:00', '18:00', 'a2600000-0000-0000-0000-000000000012', 'training') $$,
-  'P0001', 'Diese Woche ist nicht zur Buchung geöffnet', 'Trainer: geschlossene Woche abgelehnt');
+  'P0001', 'Die Feldbuchung für diesen Zeitraum ist noch nicht freigegeben – bitte als Wunsch eintragen', 'Trainer: feste Buchung in geschlossener Woche abgelehnt');
 select throws_ok($$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind)
   values ('a2600000-0000-0000-0000-0000000000f2', '2095-09-06', '17:00', '18:00', 'a2600000-0000-0000-0000-000000000012', 'spiel') $$,
-  'P0001', 'Trainer können nur Trainings buchen', 'Trainer bucht kein Spiel');
+  'P0001', 'Trainer können nur Trainings buchen – Spiele bitte als Wunsch eintragen', 'Trainer bucht kein Spiel');
 delete from public.field_bookings where id = 'a2600000-0000-0000-0000-0000000000a1';
 select is((select count(*)::int from public.field_bookings where id = 'a2600000-0000-0000-0000-0000000000a1'), 1,
   'Trainer B löscht keine fremde Buchung');
@@ -153,9 +154,9 @@ select lives_ok($$ update public.events set starts_at = '2095-09-07 16:00+00', e
   where id = 'a2600000-0000-0000-0000-0000000000e3' $$, 'Trainer verschiebt eigenes Training auf einen anderen Tag');
 select is((select date::text || ' ' || start_time::text from public.field_bookings where id = 'a2600000-0000-0000-0000-0000000000a1'),
   '2095-09-07 18:00:00', 'Buchung wandert auf den neuen Tag');
-select throws_ok($$ update public.events set starts_at = '2095-09-06 16:00+00', ends_at = '2095-09-06 17:30+00'
+select lives_ok($$ update public.events set starts_at = '2095-09-06 16:00+00', ends_at = '2095-09-06 17:30+00'
   where id = 'a2600000-0000-0000-0000-0000000000e3' $$,
-  'P0001', 'Termin nicht verschoben: Platz bereits belegt', 'Zurück auf den belegten Platz: Trainer bekommt klare Ablehnung');
+  'Zurück auf den belegten Platz: erlaubt (geteilt), höchstens drei Belegungen');
 set local request.jwt.claims to '{"sub":"a2600000-0000-0000-0000-000000000003","role":"authenticated"}';
 
 -- ===== Löschen mit Abhängigkeiten =====

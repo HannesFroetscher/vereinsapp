@@ -4,8 +4,9 @@ import { Field, inputClass } from '../../components/ui/form'
 import { Modal } from '../../components/ui/Modal'
 import { toZoned } from '../../lib/zonedTime'
 import { useSaveTrip } from '../buses/api'
-import { bookingError, useSaveBookings } from '../fields/api'
-import { DEFAULT_TRAINING_MINUTES, fromMin, toMin } from '../fields/grid'
+import { useAuth } from '../auth/useAuth'
+import { bookingError, isWeekOpen, useSaveBookings } from '../fields/api'
+import { DEFAULT_TRAINING_MINUTES, fieldAsRequest, fromMin, toMin } from '../fields/grid'
 import { useCreateEvents } from './api'
 import { EventForm, type EventFormResult } from './EventForm'
 import { isGame } from './eventLabels'
@@ -32,6 +33,8 @@ export function NewEventDialog({
   const create = useCreateEvents()
   const saveTrip = useSaveTrip()
   const saveBookings = useSaveBookings()
+  const { isAdmin } = useAuth()
+  const [requested, setRequested] = useState(false)
 
   async function save(r: EventFormResult) {
     if (!teamId) {
@@ -42,6 +45,7 @@ export function NewEventDialog({
     try {
       const [eventId] = await create.mutateAsync([{ ...r.values, team_id: teamId }])
       const problems: string[] = []
+      let asked = false
       if (r.bus && eventId) {
         try {
           await saveTrip.mutateAsync({
@@ -59,7 +63,14 @@ export function NewEventDialog({
         const start = toZoned(r.values.starts_at)
         const end = r.endTime || fromMin(toMin(start.time) + DEFAULT_TRAINING_MINUTES)
         const type = r.values.type
+        const kind = isGame(type)
+          ? ('spiel' as const)
+          : type === 'training' || type === 'hallentraining'
+            ? ('training' as const)
+            : ('sonstiges' as const)
         try {
+          // Trainer: in nicht freigegebenen Wochen (und für Spiele) nur als Wunsch
+          const asRequest = fieldAsRequest(isAdmin, isAdmin || (await isWeekOpen(start.date)), kind)
           await saveBookings.mutateAsync([
             {
               field_id: r.fieldId,
@@ -67,20 +78,19 @@ export function NewEventDialog({
               start_time: start.time,
               end_time: end,
               team_id: teamId,
-              kind: isGame(type)
-                ? 'spiel'
-                : type === 'training' || type === 'hallentraining'
-                  ? 'training'
-                  : 'sonstiges',
+              kind,
               with_buffer: true,
               event_id: eventId,
+              is_request: asRequest,
             },
           ])
+          asked = asRequest
         } catch (e) {
           problems.push(`Platz nicht gebucht: ${bookingError((e as Error).message)}`)
         }
       }
       if (problems.length) setWarnings(problems)
+      else if (asked) setRequested(true)
       else onClose()
     } catch {
       // Fehlermeldung zeigt das Formular (create.error)
@@ -91,7 +101,16 @@ export function NewEventDialog({
 
   return (
     <Modal title="Neuer Termin" onClose={onClose}>
-      {warnings ? (
+      {requested ? (
+        <div className="space-y-3">
+          <p className="font-semibold">Der Termin wurde gespeichert.</p>
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900" role="status">
+            Der Platz ist als <strong>Wunsch</strong> eingetragen. Der Admin bestätigt ihn; bis
+            dahin steht er im Feldplan gestrichelt.
+          </p>
+          <Button onClick={onClose}>Schließen</Button>
+        </div>
+      ) : warnings ? (
         <div className="space-y-3">
           <p className="font-semibold">Der Termin wurde gespeichert.</p>
           <ul

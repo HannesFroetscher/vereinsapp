@@ -21,7 +21,7 @@ export function AvailabilityTab({ monday }: { monday: string }) {
   const off = new Set((unavailable.data ?? []).map((u) => `${u.field_id}|${u.date}`))
   const allFields = (venues.data ?? []).flatMap((v) => v.fields)
   const conflicts = (bookings.data ?? []).filter(
-    (b) => b.kind !== 'sperre' && off.has(`${b.field_id}|${b.date}`),
+    (b) => b.kind !== 'sperre' && !b.is_request && off.has(`${b.field_id}|${b.date}`),
   )
 
   if (venues.isLoading || unavailable.isLoading) return <Spinner />

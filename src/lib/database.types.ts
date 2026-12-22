@@ -404,6 +404,7 @@ export type Database = {
           event_id: string | null
           field_id: string
           id: string
+          is_request: boolean
           kind: Database['public']['Enums']['booking_kind']
           note: string | null
           start_time: string
@@ -421,6 +422,7 @@ export type Database = {
           event_id?: string | null
           field_id: string
           id?: string
+          is_request?: boolean
           kind?: Database['public']['Enums']['booking_kind']
           note?: string | null
           start_time: string
@@ -437,6 +439,7 @@ export type Database = {
           event_id?: string | null
           field_id?: string
           id?: string
+          is_request?: boolean
           kind?: Database['public']['Enums']['booking_kind']
           note?: string | null
           start_time?: string

@@ -5,7 +5,13 @@ import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { Spinner } from '../../components/ui/Spinner'
 import { addDays } from '../../lib/zonedTime'
-import { bookingError, useBookings, useSaveBookingsLinked, useVenues } from '../fields/api'
+import {
+  bookingError,
+  confirmedOnly,
+  useBookings,
+  useSaveBookingsLinked,
+  useVenues,
+} from '../fields/api'
 import { fromMin, occupied, toMin } from '../fields/grid'
 import { useTeams } from '../teams/api'
 import { useAddTrainingSlots, useDeleteTrainingSlot, useTrainingSlots, useUnavailable } from './api'
@@ -71,8 +77,8 @@ export function TrainingsTab({ monday }: { monday: string }) {
       slots: slots.data ?? [],
       fields: allFields,
       unavailable: unavailable.data ?? [],
-      bookings: week.data ?? [],
-      history: (past.data ?? [])
+      bookings: confirmedOnly(week.data ?? []),
+      history: confirmedOnly(past.data ?? [])
         .filter((b) => b.kind === 'training' && b.team_id)
         .map((b) => ({ team_id: b.team_id!, field_id: b.field_id })),
       firstTeamIds: new Set(teams.filter((t) => isFirstTeam(t.name)).map((t) => t.id)),
@@ -89,7 +95,11 @@ export function TrainingsTab({ monday }: { monday: string }) {
       const [a, z] = occupied(b)
       return a < range[1] && z > range[0]
     }
-    if ((week.data ?? []).some((b) => b.field_id === fieldId && b.date === r.date && hit(b)))
+    if (
+      confirmedOnly(week.data ?? []).some(
+        (b) => b.field_id === fieldId && b.date === r.date && hit(b),
+      )
+    )
       return 'belegt'
     if (
       rows?.some(

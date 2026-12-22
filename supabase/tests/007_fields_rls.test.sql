@@ -61,18 +61,19 @@ select lives_ok(
   $$ insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id, cabin)
      values ('f3000000-0000-0000-0000-00000000000a', 'f2000000-0000-0000-0000-000000000001', '2030-09-02', '16:30', '18:00', 'c1000000-0000-0000-0000-00000000000a', '2') $$,
   'Trainer bucht freies Kästchen in geöffneter Woche');
-select throws_ok(
-  $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
-     values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '18:15', '18:45', 'c1000000-0000-0000-0000-00000000000a') $$,
-  'P0001', 'Platz bereits belegt', 'Trainer bucht kein belegtes Kästchen');
-select throws_ok(
-  $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, with_buffer)
-     values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '18:00', '18:30', 'c1000000-0000-0000-0000-00000000000a', false) $$,
-  'P0001', 'Platz bereits belegt', 'Puffer der fremden Buchung zählt als belegt');
+select lives_ok(
+  $$ insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id)
+     values ('f3000000-0000-0000-0000-0000000000c1', 'f2000000-0000-0000-0000-000000000001', '2030-09-02', '18:15', '18:45', 'c1000000-0000-0000-0000-00000000000a') $$,
+  'Trainer darf belegtes Kästchen buchen (geteilt, App weist darauf hin)');
+delete from public.field_bookings where id = 'f3000000-0000-0000-0000-0000000000c1';
+select lives_ok(
+  $$ insert into public.field_bookings (id, field_id, date, start_time, end_time, team_id, is_request)
+     values ('f3000000-0000-0000-0000-0000000000c2', 'f2000000-0000-0000-0000-000000000002', '2030-09-10', '17:00', '18:00', 'c1000000-0000-0000-0000-00000000000a', true) $$,
+  'Trainer trägt in geschlossener Woche einen Wunsch ein');
 select throws_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
      values ('f2000000-0000-0000-0000-000000000002', '2030-09-10', '17:00', '18:00', 'c1000000-0000-0000-0000-00000000000a') $$,
-  'P0001', 'Diese Woche ist nicht zur Buchung geöffnet', 'Trainer bucht nicht in einer geschlossenen Woche');
+  'P0001', 'Die Feldbuchung für diesen Zeitraum ist noch nicht freigegeben – bitte als Wunsch eintragen', 'Trainer bucht nicht fest in einer geschlossenen Woche');
 select throws_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id)
      values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '19:45', '20:00', 'c1000000-0000-0000-0000-00000000000b') $$,
@@ -80,7 +81,7 @@ select throws_ok(
 select throws_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind)
      values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '19:45', '20:00', 'c1000000-0000-0000-0000-00000000000a', 'spiel') $$,
-  'P0001', 'Trainer können nur Trainings buchen', 'Trainer bucht kein Spiel');
+  'P0001', 'Trainer können nur Trainings buchen – Spiele bitte als Wunsch eintragen', 'Trainer bucht kein Spiel');
 update public.field_bookings set cabin = '9' where id = 'f3000000-0000-0000-0000-00000000000a';
 select is((select cabin from public.field_bookings where id = 'f3000000-0000-0000-0000-00000000000a'), '2', 'Trainer ändert keine Buchung (nur löschen und neu buchen)');
 select lives_ok(
