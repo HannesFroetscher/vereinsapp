@@ -5,6 +5,10 @@ import { bookingError, useBookings, useChangeEventField, useVenues } from '../fi
 import { Button } from '../../components/ui/Button'
 import { ErrorText } from '../../components/ui/form'
 import { Modal } from '../../components/ui/Modal'
+import { EventBusInfo } from '../buses/EventBusInfo'
+import { EventCameraInfo } from '../camera/EventCameraInfo'
+import { useTeam } from '../teams/api'
+import { busPossible, isGame } from './eventLabels'
 import { useDeleteEvent, useUpdateEvent, type EventRow, type Scope } from './api'
 import { EventForm, type EventFormResult } from './EventForm'
 
@@ -15,6 +19,9 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteScope, setDeleteScope] = useState<Scope>('single')
   const isSeries = !!event.series_id
+  const team = useTeam(event.team_id)
+  const showBus = busPossible(event.type, event.is_home)
+  const showCamera = isGame(event.type)
   const changeField = useChangeEventField()
   const venues = useVenues()
   const day = toZoned(event.starts_at).date
@@ -73,6 +80,14 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
               onCancel={onClose}
               onSave={(r) => void save(r)}
             />
+          )}
+          {(showBus || showCamera) && (
+            <section aria-label="Bus und Kamera" className="mt-4">
+              <h3 className="text-sm font-semibold text-slate-700">Bus und Kamera</h3>
+              <p className="text-xs text-slate-500">Änderungen hier werden sofort gespeichert.</p>
+              {showBus && <EventBusInfo event={event} teamName={team.data?.name ?? ''} canBook />}
+              {showCamera && <EventCameraInfo eventId={event.id} canEdit />}
+            </section>
           )}
           <hr className="my-4 border-slate-200" />
           <Button variant="ghost" className="text-red-700" onClick={() => setConfirmDelete(true)}>

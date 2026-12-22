@@ -1,0 +1,95 @@
+// „Termin bearbeiten“ (Start): Bus und Veo-Kamera eines bestehenden Auswärtsspiels nachträglich
+// ändern, hinzufügen, entfernen. Voraussetzung: frische lokale DB.
+const { chromium } = require('playwright')
+const { execSync } = require('child_process')
+const D = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres'
+const q = (s) =>
+  execSync(`psql ${D} -Atc "${s.replace(/"/g, '\\"')}"`)
+    .toString()
+    .trim()
+let fails = 0
+const ok = (n, c, extra = '') => {
+  if (!c) fails++
+  console.log((c ? 'OK  ' : 'FAIL') + ' ' + n + (c ? '' : ' ' + extra))
+}
+const U11 = '30000000-0000-0000-0000-000000000011'
+;(async () => {
+  // Auswärtsspiel U11 morgen 15:00 mit Bus 1 und reservierter Kamera
+  const at = (t) => `((current_date + 1)::text || ' ${t}')::timestamp at time zone 'Europe/Rome'`
+  const id = q(
+    `insert into events (team_id, type, starts_at, ends_at, opponent, is_home, location) values ('${U11}','meisterschaft',${at('15:00')},${at('17:00')},'E2E Gegner', false, 'Meran') returning id`,
+  ).split('\n')[0]
+  q(
+    `insert into bus_trips (bus_id, event_id, depart_at, return_at) values ('52000000-0000-0000-0000-000000000001','${id}',${at('13:30')},${at('18:30')})`,
+  )
+  q(`insert into camera_reservations (event_id) values ('${id}')`)
+  const b = await chromium.launch()
+  const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage()
+  p.setDefaultTimeout(8000)
+  await p.goto('http://localhost:5173/login')
+  await p.getByLabel(/Benutzername oder E-Mail/).fill('trainer1@example.test')
+  await p.getByLabel(/^Passwort/).fill('test1234')
+  await p.getByRole('button', { name: /anmelden/i }).click()
+  await p.waitForTimeout(2000)
+  const row = p.locator('li').filter({ hasText: /E2E Gegner/ })
+  await row.first().waitFor()
+  await row.first().getByRole('button', { name: 'Termin bearbeiten oder löschen' }).click()
+  const d = p.getByRole('dialog').first()
+  const sec = d.getByRole('region', { name: 'Bus und Kamera' })
+  await sec.waitFor()
+  ok('Bereich „Bus und Kamera“ im Bearbeiten', await sec.isVisible())
+  ok('Gebuchter Bus angezeigt', await sec.getByText(/Bus 1, Abfahrt 13:30/).isVisible())
+  ok(
+    'Kamera als reserviert angezeigt',
+    await sec.getByText('für dieses Spiel reserviert').isVisible(),
+  )
+
+  // Abfahrt ändern
+  await sec.getByRole('button', { name: 'Ändern' }).click()
+  const t = p.getByRole('dialog').last()
+  await t.locator('input[type=time]').first().fill('13:00')
+  await t.getByRole('button', { name: /Speichern|Zuordnen/ }).click()
+  await p.waitForTimeout(1500)
+  ok('Bearbeiten-Fenster bleibt offen', await sec.isVisible())
+  ok(
+    'Abfahrt auf 13:00 geändert',
+    q(
+      `select to_char(depart_at at time zone 'Europe/Rome','HH24:MI') from bus_trips where event_id='${id}'`,
+    ) === '13:00',
+  )
+  // zweiten Bus dazu
+  await sec.getByRole('button', { name: 'Weiteren Bus buchen' }).click()
+  await p
+    .getByRole('dialog')
+    .last()
+    .getByRole('button', { name: /Speichern|Zuordnen/ })
+    .click()
+  await p.waitForTimeout(1500)
+  ok('Zweiter Bus gebucht', q(`select count(*) from bus_trips where event_id='${id}'`) === '2')
+  // ersten entfernen
+  await sec.getByRole('button', { name: 'Bus 1 entfernen' }).click()
+  await p.waitForTimeout(1200)
+  ok('Bus 1 entfernt', q(`select count(*) from bus_trips where event_id='${id}'`) === '1')
+  // Kamera freigeben und wieder reservieren
+  await sec.getByRole('button', { name: 'Freigeben' }).click()
+  await p.waitForTimeout(1200)
+  ok(
+    'Kamera freigegeben',
+    q(`select count(*) from camera_reservations where event_id='${id}'`) === '0',
+  )
+  await sec.getByRole('button', { name: 'Reservieren' }).click()
+  await p.waitForTimeout(1200)
+  ok(
+    'Kamera wieder reserviert',
+    q(`select count(*) from camera_reservations where event_id='${id}'`) === '1',
+  )
+  if (process.env.SHOT_DIR) {
+    await sec.scrollIntoViewIfNeeded()
+    await p.screenshot({ path: process.env.SHOT_DIR + '/bus-veo-bearbeiten.png' })
+  }
+  await b.close()
+  console.log(fails ? `${fails} FAIL` : 'alle OK')
+})().catch((e) => {
+  console.log('ABBRUCH', e.message.split('\n')[0])
+  process.exit(1)
+})
