@@ -34,10 +34,11 @@ describe('busBusy', () => {
 })
 
 describe('busChoiceError', () => {
-  const b = { busId: 'b1', depart: '08:00', back: '13:00', returnNextDay: false, note: '' }
+  const b = { busIds: ['b1'], depart: '08:00', back: '13:00', returnNextDay: false, note: '' }
   it('verlangt Bus und Rückkehr nach Abfahrt', () => {
     expect(busChoiceError(b)).toBe('')
-    expect(busChoiceError({ ...b, busId: '' })).toMatch(/Bus wählen/)
+    expect(busChoiceError({ ...b, busIds: [] })).toMatch(/Bus wählen/)
+    expect(busChoiceError({ ...b, busIds: ['b1', 'b2'] })).toBe('')
     expect(busChoiceError({ ...b, back: '07:00' })).toMatch(/Rückkehr/)
     expect(busChoiceError({ ...b, back: '07:00', returnNextDay: true })).toBe('')
   })

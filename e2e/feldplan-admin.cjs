@@ -32,10 +32,17 @@ const ok = (n, c) => {
   await p.waitForTimeout(2000)
   ok(
     'Feldplan zeigt 3 Belegungen auf Moos Kunstrasen',
-    (await p.getByRole('row', { name: /Moos Kunstrasen/ }).innerText()).match(/U11|U13|Camp/g)
-      ?.length === 3,
+    (
+      await p
+        .locator('#tag-2027-01-05')
+        .getByRole('row', { name: /Moos Kunstrasen/ })
+        .innerText()
+    ).match(/U11|U13|Camp/g)?.length === 3,
   )
-  await p.getByRole('button', { name: 'Kunstrasen 20:00', exact: true }).click()
+  await p
+    .locator('#tag-2027-01-05')
+    .getByRole('button', { name: 'Kunstrasen 20:00', exact: true })
+    .click()
   let d = p.getByRole('dialog')
   await d.getByLabel('Beginn').selectOption('1050')
   await d.getByLabel('Ende').selectOption('1110')
@@ -64,7 +71,10 @@ const ok = (n, c) => {
   await p.waitForTimeout(1800)
   ok(
     'Nicht bespielbarer Platz markiert',
-    (await p.getByRole('row', { name: /Moos Kunstrasen, nicht bespielbar/ }).count()) === 1,
+    (await p
+      .locator('#tag-2027-01-06')
+      .getByRole('row', { name: /Moos Kunstrasen, nicht bespielbar/ })
+      .count()) === 1,
   )
   // Ausdruck zeigt geteilte Belegung
   await p.goto('http://localhost:5173/felder/druck?woche=2027-01-04')

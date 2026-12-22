@@ -158,6 +158,36 @@ export type Database = {
         }
         Relationships: []
       }
+      camera_reservations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          event_id: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          event_id: string
+          note?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          event_id?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'camera_reservations_event_id_fkey'
+            columns: ['event_id']
+            isOneToOne: true
+            referencedRelation: 'events'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       club_documents: {
         Row: {
           created_at: string
@@ -1121,6 +1151,8 @@ export type Database = {
     }
     Functions: {
       booking_from: { Args: { p_buffer: boolean; p_start: string }; Returns: string }
+      camera_conflict: { Args: { p_event_id: string }; Returns: string }
+      camera_range: { Args: { p_event_id: string }; Returns: unknown }
       change_event_field: { Args: { p_event_id: string; p_field_id: string }; Returns: undefined }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of: { Args: { p_team_id: string }; Returns: boolean }

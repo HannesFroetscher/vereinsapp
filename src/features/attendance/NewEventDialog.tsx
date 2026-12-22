@@ -1,4 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { supabase } from '../../lib/supabase'
 import { Button } from '../../components/ui/Button'
 import { Field, inputClass } from '../../components/ui/form'
 import { Modal } from '../../components/ui/Modal'
@@ -33,6 +35,7 @@ export function NewEventDialog({
   const create = useCreateEvents()
   const saveTrip = useSaveTrip()
   const saveBookings = useSaveBookings()
+  const qc = useQueryClient()
   const { isAdmin } = useAuth()
   const [requested, setRequested] = useState(false)
 
@@ -47,17 +50,25 @@ export function NewEventDialog({
       const problems: string[] = []
       let asked = false
       if (r.bus && eventId) {
-        try {
-          await saveTrip.mutateAsync({
-            bus_id: r.bus.busId,
-            event_id: eventId,
-            depart_at: r.bus.departAt,
-            return_at: r.bus.returnAt,
-            note: r.bus.note,
-          })
-        } catch (e) {
-          problems.push(`Bus nicht gebucht: ${(e as Error).message}`)
+        // mehrere Busse: je Bus eine Fahrt mit gleicher Abfahrt und Rückkehr
+        for (const busId of r.bus.busIds) {
+          try {
+            await saveTrip.mutateAsync({
+              bus_id: busId,
+              event_id: eventId,
+              depart_at: r.bus.departAt,
+              return_at: r.bus.returnAt,
+              note: r.bus.note,
+            })
+          } catch (e) {
+            problems.push(`Bus nicht gebucht: ${(e as Error).message}`)
+          }
         }
+      }
+      if (r.veo && eventId) {
+        const res = await supabase.from('camera_reservations').insert({ event_id: eventId })
+        if (res.error) problems.push(`Veo-Kamera nicht reserviert: ${res.error.message}`)
+        void qc.invalidateQueries({ queryKey: ['camera'] })
       }
       if (r.fieldId && eventId) {
         const start = toZoned(r.values.starts_at)
@@ -122,7 +133,7 @@ export function NewEventDialog({
             ))}
           </ul>
           <p className="text-sm text-slate-600">
-            Bus und Platz kannst du in der Termin-Ansicht bzw. unter „Feldplan“ nachtragen.
+            Bus, Kamera und Platz kannst du in der Termin-Ansicht bzw. unter „Feldplan“ nachtragen.
           </p>
           <Button onClick={onClose}>Schließen</Button>
         </div>

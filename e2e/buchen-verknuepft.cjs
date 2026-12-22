@@ -36,7 +36,7 @@ const local = (col) => `to_char(${col} at time zone 'Europe/Rome','YYYY-MM-DD HH
 
   // 1. Admin bucht im Feldplan U11 Di 29.12. 17:15 auf Kunstrasen Nord → neuer Termin, verknüpft
   await ad.goto('http://localhost:5173/felder?datum=2026-12-29')
-  await ad.getByRole('button', { name: 'Kunstrasen Nord 17:15' }).click()
+  await ad.locator('#tag-2026-12-29').getByRole('button', { name: 'Kunstrasen Nord 17:15' }).click()
   let d = dlg(ad)
   await d.getByLabel('Mannschaft').selectOption({ label: 'U11' })
   await ad.waitForTimeout(800)
@@ -53,7 +53,10 @@ const local = (col) => `to_char(${col} at time zone 'Europe/Rome','YYYY-MM-DD HH
   )
 
   // 2. Admin ändert die Buchung im Feldplan (18:00–19:30) → Termin zieht mit
-  await ad.getByRole('button', { name: /^U11 17:15/ }).click()
+  await ad
+    .locator('#tag-2026-12-29')
+    .getByRole('button', { name: /^U11 17:15/ })
+    .click()
   await dlg(ad).getByRole('button', { name: 'Bearbeiten' }).click()
   d = dlg(ad)
   await d.getByLabel('Beginn').selectOption(String(18 * 60))
@@ -108,10 +111,17 @@ const local = (col) => `to_char(${col} at time zone 'Europe/Rome','YYYY-MM-DD HH
   )
   await ad.goto('http://localhost:5173/felder?datum=2027-01-05')
   await ad
+    .locator('#tag-2027-01-05')
     .getByRole('button', { name: /^Wunsch: U11/ })
     .waitFor()
     .catch(() => {})
-  ok('Feldplan zeigt Wunsch', await ad.getByRole('button', { name: /^Wunsch: U11/ }).isVisible())
+  ok(
+    'Feldplan zeigt Wunsch',
+    await ad
+      .locator('#tag-2027-01-05')
+      .getByRole('button', { name: /^Wunsch: U11/ })
+      .isVisible(),
+  )
   const reqCard = ad.getByLabel('Feldanfragen', { exact: true })
   ok('Admin sieht ihn in den Feldanfragen', await reqCard.isVisible())
 
@@ -162,7 +172,7 @@ const local = (col) => `to_char(${col} at time zone 'Europe/Rome','YYYY-MM-DD HH
     `insert into events (team_id, type, starts_at, ends_at, note) values ('${U11}','training','2026-12-28 17:00'::timestamp at time zone 'Europe/Rome','2026-12-28 18:30'::timestamp at time zone 'Europe/Rome','E2E ohne Platz')`,
   )
   await t1.goto('http://localhost:5173/felder?datum=2026-12-28')
-  await t1.getByRole('button', { name: 'Naturrasen Süd 17:00' }).click()
+  await t1.locator('#tag-2026-12-28').getByRole('button', { name: 'Naturrasen Süd 17:00' }).click()
   d = dlg(t1)
   await t1.waitForTimeout(800)
   const choice = await d.getByLabel('Termin im Kalender').locator('option:checked').innerText()
@@ -181,6 +191,7 @@ const local = (col) => `to_char(${col} at time zone 'Europe/Rome','YYYY-MM-DD HH
 
   // 8. Löschen: Buchung im Feldplan → Termin weg; Termin im Kalender → Buchung weg
   await t1
+    .locator('#tag-2026-12-28')
     .getByRole('button', { name: /^U11 17:00/ })
     .first()
     .click()

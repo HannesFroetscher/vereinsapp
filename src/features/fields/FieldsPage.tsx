@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { ErrorText } from '../../components/ui/form'
@@ -52,7 +52,7 @@ export function FieldsPage() {
   const [params, setParams] = useSearchParams()
   const today = todayZoned()
   const date = params.get('datum') ?? today
-  const [week, setWeek] = useState(false)
+  // immer ganze Woche (Mo–So); ?datum= wählt die Woche und scrollt zu diesem Tag
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const { isAdmin } = useAuth()
   const { teams } = useTeams()
@@ -63,7 +63,7 @@ export function FieldsPage() {
   const reject = useDeleteRequest()
 
   const monday = addDays(date, 1 - weekdayOf(date))
-  const days = week ? Array.from({ length: 7 }, (_, i) => addDays(monday, i)) : [date]
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
   const from = days[0]
   const to = days.at(-1)!
   const bookings = useBookings(from, to)
@@ -86,7 +86,12 @@ export function FieldsPage() {
   }
 
   const go = (d: string) => setParams({ datum: d }, { replace: true })
-  const step = week ? 7 : 1
+  const step = 7
+  const scrollTo = params.get('datum')
+  useEffect(() => {
+    if (!scrollTo || scrollTo === monday) return
+    document.getElementById(`tag-${scrollTo}`)?.scrollIntoView({ block: 'start' })
+  }, [scrollTo, monday, venues.isSuccess])
 
   const fieldName = (id: string) => {
     for (const v of venues.data ?? []) {
@@ -114,25 +119,6 @@ export function FieldsPage() {
           <Button variant="ghost" aria-label="Vor" onClick={() => go(addDays(date, step))}>
             →
           </Button>
-        </div>
-        <div role="tablist" className="inline-flex rounded-lg bg-slate-100 p-1">
-          {(
-            [
-              [false, 'Tag'],
-              [true, 'Woche'],
-            ] as const
-          ).map(([w, label]) => (
-            <button
-              key={label}
-              role="tab"
-              type="button"
-              aria-selected={week === w}
-              onClick={() => setWeek(w)}
-              className={`min-h-9 rounded-md px-3 text-sm font-semibold ${week === w ? 'bg-white shadow-sm' : 'text-slate-600'}`}
-            >
-              {label}
-            </button>
-          ))}
         </div>
         <Link
           to={`/felder/druck?woche=${monday}`}
@@ -187,7 +173,12 @@ export function FieldsPage() {
           // sonst Wunsch eintragen
           const clickable = isAdmin || myTeams.length > 0
           return (
-            <section key={d}>
+            <section
+              key={d}
+              id={`tag-${d}`}
+              aria-label={formatDate(toUtcIso(d, '12:00'))}
+              className="scroll-mt-4"
+            >
               <h2 className="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">
                 {formatDate(toUtcIso(d, '12:00'))}
               </h2>

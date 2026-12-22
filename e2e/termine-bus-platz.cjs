@@ -33,7 +33,7 @@ const ok = (n, c) => {
   const ad = await ctxFor()
   await login(ad, 'admin@example.test')
 
-  // 1. Trainer 1: Auswärtsspiel mit Bus 1
+  // 1. Trainer 1: Auswärtsspiel mit zwei Bussen (Bus 1 vorgewählt, Bus 2 dazu) und Veo-Kamera
   await t1.goto('http://localhost:5173/kalender?monat=2026-12')
   await t1.waitForTimeout(1500)
   await t1.getByRole('button', { name: '+ Termin' }).click()
@@ -47,13 +47,22 @@ const ok = (n, c) => {
   await d.getByLabel('Heim / Auswärts').selectOption('auswaerts')
   await d.getByLabel('Ort (optional)').fill('Latsch')
   await d.getByText('🚌 Bus buchen').click()
-  await d.locator('select:has(option:text("Bus 3"))').selectOption({ index: 1 })
+  const busBox = (n) => d.getByRole('group', { name: 'Busse' }).getByLabel(n, { exact: false })
+  ok('Erster freier Bus vorgewählt', await busBox('Bus 1').isChecked())
+  await busBox('Bus 2').check()
+  await d.getByText('🎥 Veo-Kamera reservieren').click()
   await d.getByRole('button', { name: 'Speichern' }).click()
   await t1.waitForTimeout(1500)
   ok(
-    'Spiel mit Bus 1 angelegt',
+    'Spiel mit zwei Bussen angelegt',
     q(
-      "select count(*) from bus_trips t join events e on e.id=t.event_id where e.opponent='E2E Gegner'",
+      "select string_agg(b.name, ',' order by b.name) from bus_trips t join buses b on b.id=t.bus_id join events e on e.id=t.event_id where e.opponent='E2E Gegner'",
+    ) === 'Bus 1,Bus 2',
+  )
+  ok(
+    'Veo-Kamera reserviert',
+    q(
+      "select count(*) from camera_reservations r join events e on e.id=r.event_id where e.opponent='E2E Gegner'",
     ) === '1',
   )
 
@@ -70,22 +79,28 @@ const ok = (n, c) => {
   await d.getByLabel('Heim / Auswärts').selectOption('auswaerts')
   await d.getByText('🚌 Bus buchen').click()
   await t2.waitForTimeout(800)
-  const opt = await d
-    .locator('select:has(option:text("Bus 3"))')
-    .locator('option', { hasText: 'Bus 1' })
-    .first()
+  const grp = d.getByRole('group', { name: 'Busse' })
   ok(
-    'Bus 1 für Trainer 2 als „unterwegs“ gesperrt',
-    (await opt.getAttribute('disabled')) !== null && (await opt.innerText()).includes('unterwegs'),
+    'Bus 1 und 2 für Trainer 2 als „unterwegs“ gesperrt',
+    (await grp.getByLabel(/Bus 1/).isDisabled()) &&
+      (await grp.getByLabel(/Bus 2/).isDisabled()) &&
+      (await grp.innerText()).includes('unterwegs'),
   )
-  await d.locator('select:has(option:text("Bus 3"))').selectOption({ index: 2 })
+  ok('Freier Bus 3 vorgewählt', await grp.getByLabel(/Bus 3/).isChecked())
+  // Veo-Kamera ist zur gleichen Zeit schon vergeben → Termin ja, Kamera nein, mit Meldung
+  await d.getByText('🎥 Veo-Kamera reservieren').click()
   await d.getByRole('button', { name: 'Speichern' }).click()
   await t2.waitForTimeout(1500)
   ok(
-    'Trainer 2 nimmt anderen Bus',
+    'Meldung: Veo-Kamera schon reserviert',
+    (await d.innerText()).includes('Veo-Kamera nicht reserviert'),
+  )
+  await d.getByRole('button', { name: 'Schließen', exact: true }).last().click()
+  ok(
+    'Trainer 2 nimmt Bus 3',
     q(
       "select b.name from bus_trips t join buses b on b.id=t.bus_id join events e on e.id=t.event_id where e.opponent='E2E Gegner 2'",
-    ) !== 'Bus 1',
+    ) === 'Bus 3',
   )
 
   // 3. Trainer 1: Training mit Platz Moos Kunstrasen
@@ -188,10 +203,10 @@ const ok = (n, c) => {
   await d.getByRole('button', { name: 'Speichern' }).click()
   await t1.waitForTimeout(1500)
   ok(
-    'Bus zieht mit (Abfahrt 13:00 → 14:00)',
+    'Beide Busse ziehen mit (Abfahrt 13:00 → 14:00)',
     q(
-      "select to_char(t.depart_at at time zone 'Europe/Rome','HH24:MI') from bus_trips t join events e on e.id=t.event_id where e.opponent='E2E Gegner'",
-    ) === '14:00',
+      "select string_agg(to_char(t.depart_at at time zone 'Europe/Rome','HH24:MI'), ',') from bus_trips t join events e on e.id=t.event_id where e.opponent='E2E Gegner'",
+    ) === '14:00,14:00',
   )
 
   // 8. Trainer 1 sieht bei U13-Terminen keinen Bearbeiten-Knopf

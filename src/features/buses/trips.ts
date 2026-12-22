@@ -32,7 +32,8 @@ export function busBusy(
 }
 
 export interface BusChoice {
-  busId: string
+  /** ein oder mehrere Busse (gleiche Abfahrt/Rückkehr) */
+  busIds: string[]
   depart: string
   back: string
   returnNextDay: boolean
@@ -41,7 +42,7 @@ export interface BusChoice {
 
 /** Prüft die Eingaben einer Busbuchung im Terminformular; leerer Text = in Ordnung. */
 export function busChoiceError(b: BusChoice) {
-  if (!b.busId) return 'Bitte einen Bus wählen.'
+  if (!b.busIds.length) return 'Bitte mindestens einen Bus wählen.'
   if (!b.returnNextDay && b.back <= b.depart) return 'Die Rückkehr muss nach der Abfahrt liegen.'
   return ''
 }

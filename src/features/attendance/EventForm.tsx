@@ -16,11 +16,13 @@ export interface EventFormResult {
   startTime: string
   endTime: string
   /** Nur bei neuen Terminen mit `allowBus`: gleich einen Bus buchen */
-  bus?: { busId: string; departAt: string; returnAt: string; note: string | null }
+  bus?: { busIds: string[]; departAt: string; returnAt: string; note: string | null }
   /** Nur bei neuen Terminen mit `allowField`: gewünschter Platz (wird gleich gebucht) */
   fieldId?: string
   /** Platzauswahl wie gewählt ('' = kein Platz, `ort:<Name>`, Platz-ID), wenn angezeigt */
   fieldChoice?: string
+  /** Nur bei neuen Spielen: Veo-Kamera gleich reservieren */
+  veo?: boolean
 }
 
 interface Props {
@@ -69,6 +71,7 @@ export function EventForm({
   const isSeries = !!event?.series_id
   const timeError = endTime && endTime <= startTime ? 'Das Ende muss nach dem Beginn liegen.' : ''
   const [bus, setBus] = useState<BusChoice | null>(null)
+  const [veo, setVeo] = useState(false)
   const game = isGame(type)
   const showBus = !!allowBus && busPossible(type, game && home ? home === 'heim' : null)
   const busError = showBus && bus ? busChoiceError(bus) : ''
@@ -92,10 +95,11 @@ export function EventForm({
     onSave({
       fieldId: showField && fieldId && !extraPlace ? fieldId : undefined,
       fieldChoice: showField ? fieldId : undefined,
+      veo: !event && isGame(type) ? veo : undefined,
       bus:
         showBus && bus
           ? {
-              busId: bus.busId,
+              busIds: bus.busIds,
               departAt: toUtcIso(date, bus.depart),
               returnAt: toUtcIso(bus.returnNextDay ? addDays(date, 1) : date, bus.back),
               note: bus.note.trim() || null,
@@ -238,6 +242,17 @@ export function EventForm({
           eventId={event?.id}
           current={currentField ?? undefined}
         />
+      )}
+      {!event && game && (
+        <label className="flex min-h-11 items-center gap-2 rounded-lg bg-slate-50 px-3">
+          <input
+            type="checkbox"
+            className="h-5 w-5"
+            checked={veo}
+            onChange={(e) => setVeo(e.target.checked)}
+          />
+          🎥 Veo-Kamera reservieren
+        </label>
       )}
       {showBus && <BusFields date={date} startTime={startTime} value={bus} onChange={setBus} />}
       <ErrorText>{timeError || busError || error}</ErrorText>

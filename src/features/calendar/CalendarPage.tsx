@@ -1,4 +1,5 @@
 import { EventBusInfo } from '../buses/EventBusInfo'
+import { useCameraReservations } from '../camera/api'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -62,6 +63,7 @@ export function CalendarPage() {
   // Abfahrt kann am Vortag liegen
   const trips = useBusTrips(toUtcIso(addDays(weeks[0][0], -1), '00:00'), toIso)
   const withBus = new Set((trips.data ?? []).map((t) => t.event_id))
+  const camera = useCameraReservations()
   const club = useClubEvents(fromIso, toIso)
   const clubByDay = new Map<string, ClubEvent[]>()
   for (const c of club.data ?? []) {
@@ -150,6 +152,9 @@ export function CalendarPage() {
                         {toZoned(e.starts_at).time}
                         {e.ends_at ? `–${toZoned(e.ends_at).time}` : ''} · {e.teams?.name}
                         {withBus.has(e.id) && <span title="Bus eingeplant"> · 🚌 Bus</span>}
+                        {camera.data?.has(e.id) && (
+                          <span title="Veo-Kamera reserviert"> · 🎥 Veo</span>
+                        )}
                       </span>
                       <span className="block truncate text-sm text-slate-500">
                         {[eventLabel[e.type], e.opponent && `gegen ${e.opponent}`, placeOf(e)]
@@ -354,6 +359,9 @@ export function CalendarPage() {
                               className={`truncate rounded px-1 text-[11px] ${eventColor[e.type]}`}
                             >
                               {withBus.has(e.id) && <span aria-label="mit Bus">🚌 </span>}
+                              {camera.data?.has(e.id) && (
+                                <span aria-label="mit Veo-Kamera">🎥 </span>
+                              )}
                               {toZoned(e.starts_at).time}{' '}
                               {multiTeam ? e.teams?.name : eventLabel[e.type]}
                             </span>

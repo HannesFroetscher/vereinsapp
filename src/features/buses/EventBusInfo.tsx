@@ -78,7 +78,7 @@ export function EventBusInfo({
             className="min-h-9 font-semibold text-primary underline"
             onClick={() => setDialog({})}
           >
-            Bus buchen
+            {list.length ? 'Weiteren Bus buchen' : 'Bus buchen'}
           </button>
         )}
         <Link
@@ -93,6 +93,7 @@ export function EventBusInfo({
         <TripDialog
           game={{ ...event, teams: { name: teamName } }}
           trip={dialog.trip}
+          template={dialog.trip ? undefined : list[0]}
           buses={buses.data ?? []}
           trips={around.data ?? []}
           onClose={() => setDialog(null)}

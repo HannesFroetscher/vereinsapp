@@ -10,6 +10,7 @@ import { busBusy, defaultTripTimes } from './trips'
 export function TripDialog({
   game,
   trip,
+  template,
   buses,
   trips,
   onClose,
@@ -20,19 +21,22 @@ export function TripDialog({
     teams: { name: string } | null
   }
   trip?: BusTrip
+  /** Neue Fahrt: Zeiten und Notiz eines schon gebuchten Busses übernehmen (weiterer Bus) */
+  template?: BusTrip
   buses: { id: string; name: string; seats: number | null }[]
   trips: BusTrip[]
   onClose: () => void
 }) {
   const save = useSaveTrip()
   const def = defaultTripTimes(game.starts_at)
-  const dep = toZoned(trip?.depart_at ?? def.depart)
-  const ret = toZoned(trip?.return_at ?? def.back)
+  const base = trip ?? template
+  const dep = toZoned(base?.depart_at ?? def.depart)
+  const ret = toZoned(base?.return_at ?? def.back)
   const [depDate, setDepDate] = useState(dep.date)
   const [depTime, setDepTime] = useState(dep.time)
   const [retDate, setRetDate] = useState(ret.date)
   const [retTime, setRetTime] = useState(ret.time)
-  const [note, setNote] = useState(trip?.note ?? '')
+  const [note, setNote] = useState(base?.note ?? '')
   const departIso = toUtcIso(depDate, depTime)
   const returnIso = toUtcIso(retDate, retTime)
   const busyOf = (id: string) => busBusy(id, departIso, returnIso, trips, trip?.id)

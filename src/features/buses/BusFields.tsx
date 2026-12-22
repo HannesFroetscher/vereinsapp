@@ -41,14 +41,14 @@ export function BusFields({
           onChange={() => {
             const start = startTime ? toMin(startTime) : 9 * 60
             const draft: BusChoice = {
-              busId: '',
+              busIds: [],
               depart: fromMin(clamp(start - 60)),
               back: fromMin(clamp(start + 4 * 60)),
               returnNextDay: false,
               note: '',
             }
             const free = (buses.data ?? []).find((b) => !busyOf(b.id, draft))
-            onChange({ ...draft, busId: free?.id ?? '' })
+            onChange({ ...draft, busIds: free ? [free.id] : [] })
           }}
         />
         🚌 Bus buchen
@@ -56,33 +56,39 @@ export function BusFields({
     )
   }
   const set = (patch: Partial<BusChoice>) => onChange({ ...value, ...patch })
-  const conflict = value.busId ? busyOf(value.busId, value) : undefined
+  const conflict = value.busIds.some((id) => busyOf(id, value))
+  const toggle = (id: string, on: boolean) =>
+    set({ busIds: on ? [...value.busIds, id] : value.busIds.filter((x) => x !== id) })
   return (
     <fieldset className="space-y-3 rounded-lg bg-slate-50 p-3">
       <label className="flex min-h-11 items-center gap-2">
         <input type="checkbox" className="h-5 w-5" checked onChange={() => onChange(null)} />
         🚌 Bus buchen
       </label>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Bus">
-          <select
-            className={inputClass}
-            value={value.busId}
-            onChange={(e) => set({ busId: e.target.value })}
-          >
-            <option value="">– wählen –</option>
-            {(buses.data ?? []).map((b) => {
-              const busy = busyOf(b.id, value)
-              return (
-                <option key={b.id} value={b.id} disabled={!!busy}>
-                  {b.name}
-                  {b.seats ? ` (${b.seats} Plätze)` : ''}
-                  {busy ? ' – unterwegs' : ''}
-                </option>
-              )
-            })}
-          </select>
-        </Field>
+      <div role="group" aria-label="Busse" className="flex flex-wrap gap-x-4">
+        <span className="w-full text-sm font-medium">Busse (einer oder mehrere)</span>
+        {(buses.data ?? []).map((b) => {
+          const busy = busyOf(b.id, value)
+          return (
+            <label
+              key={b.id}
+              className={`flex min-h-11 items-center gap-2 ${busy ? 'text-slate-400' : ''}`}
+            >
+              <input
+                type="checkbox"
+                className="h-5 w-5"
+                checked={value.busIds.includes(b.id)}
+                disabled={!!busy && !value.busIds.includes(b.id)}
+                onChange={(e) => toggle(b.id, e.target.checked)}
+              />
+              {b.name}
+              {b.seats ? ` (${b.seats} Plätze)` : ''}
+              {busy ? ' – unterwegs' : ''}
+            </label>
+          )
+        })}
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Abfahrt">
           <input
             type="time"
@@ -118,7 +124,7 @@ export function BusFields({
       </Field>
       {conflict && (
         <p role="alert" className="text-sm text-red-700">
-          Dieser Bus ist in der Zeit schon unterwegs.
+          Ein gewählter Bus ist in der Zeit schon unterwegs.
         </p>
       )}
     </fieldset>

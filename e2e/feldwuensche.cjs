@@ -46,7 +46,7 @@ const SHOT = process.env.SHOT_DIR
   await t1.goto('http://localhost:5173/felder?datum=2027-01-05')
   await t1.getByText('noch nicht freigegeben').first().waitFor()
   ok('Hinweis „noch nicht freigegeben“ im Feldplan', true)
-  await t1.getByRole('button', { name: 'Naturrasen Nord 17:15' }).click()
+  await t1.locator('#tag-2027-01-05').getByRole('button', { name: 'Naturrasen Nord 17:15' }).click()
   let d = dlg(t1)
   ok(
     'Dialog „Feldwunsch eintragen“',
@@ -66,16 +66,25 @@ const SHOT = process.env.SHOT_DIR
   )
   ok(
     'Wunsch im Raster gestrichelt sichtbar',
-    await t1.getByRole('button', { name: /^Wunsch: U11/ }).isVisible(),
+    await t1
+      .locator('#tag-2027-01-05')
+      .getByRole('button', { name: /^Wunsch: U11/ })
+      .isVisible(),
   )
 
   // 2. Trainer 2, gleicher Platz/Zeit → Hinweis auf vorhandenen Wunsch, trotzdem möglich
   await t2.goto('http://localhost:5173/felder?datum=2027-01-05')
   if (SHOT) {
-    await t2.getByRole('button', { name: /^Wunsch: U11/ }).scrollIntoViewIfNeeded()
+    await t2
+      .locator('#tag-2027-01-05')
+      .getByRole('button', { name: /^Wunsch: U11/ })
+      .scrollIntoViewIfNeeded()
     await t2.screenshot({ path: SHOT + '/feldwunsch-raster.png' })
   }
-  await t2.getByRole('button', { name: /^Wunsch: U11/ }).click()
+  await t2
+    .locator('#tag-2027-01-05')
+    .getByRole('button', { name: /^Wunsch: U11/ })
+    .click()
   d = dlg(t2)
   ok(
     'Details zeigen „nur ein Wunsch“',
@@ -96,7 +105,10 @@ const SHOT = process.env.SHOT_DIR
 
   // 3. Trainer 1, offene Woche, belegtes Feld → Hinweis „belegt von U13 … absprechen“, Buchung möglich
   await t1.goto('http://localhost:5173/felder?datum=2026-12-29')
-  await t1.getByRole('button', { name: /^U13 17:00/ }).click()
+  await t1
+    .locator('#tag-2026-12-29')
+    .getByRole('button', { name: /^U13 17:00/ })
+    .click()
   d = dlg(t1)
   await d.getByRole('button', { name: 'Hier trotzdem buchen' }).click()
   d = dlg(t1)
@@ -189,7 +201,10 @@ const SHOT = process.env.SHOT_DIR
 
   // 6. Admin im Feldplan: Wunsch antippen → bestätigen
   await ad.goto('http://localhost:5173/felder?datum=2027-01-07')
-  await ad.getByRole('button', { name: /^Wunsch: U11/ }).click()
+  await ad
+    .locator('#tag-2027-01-07')
+    .getByRole('button', { name: /^Wunsch: U11/ })
+    .click()
   await dlg(ad).getByRole('button', { name: '✓ Wunsch bestätigen' }).click()
   await ad.waitForTimeout(1500)
   ok('Bestätigt im Feldplan', q('select count(*) from field_bookings where is_request') === '0')

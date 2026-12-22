@@ -8,6 +8,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { formatDate, toZoned } from '../../lib/zonedTime'
 import { useCanEditTeam, usePlayers, useTeam, type Player } from '../teams/api'
 import { EventBusInfo } from '../buses/EventBusInfo'
+import { EventCameraInfo } from '../camera/EventCameraInfo'
 import { EventFieldInfo } from '../fields/EventFieldInfo'
 import { GameReportCard } from '../reports/GameReportCard'
 import { groupSquad } from '../teams/sortPlayers'
@@ -92,6 +93,7 @@ export function AttendancePage() {
         {busPossible(ev.type, ev.is_home) && (
           <EventBusInfo event={ev} teamName={team.data?.name ?? ''} canBook={canEdit} />
         )}
+        {isGame(ev.type) && <EventCameraInfo eventId={ev.id} canEdit={canEdit} />}
       </header>
       <nav aria-label="Termine blättern" className="mb-3 grid grid-cols-2 gap-2">
         {adjacent.data?.prev ? (
