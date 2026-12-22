@@ -1121,6 +1121,7 @@ export type Database = {
     }
     Functions: {
       booking_from: { Args: { p_buffer: boolean; p_start: string }; Returns: string }
+      change_event_field: { Args: { p_event_id: string; p_field_id: string }; Returns: undefined }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of: { Args: { p_team_id: string }; Returns: boolean }
       link_unlinked_bookings: { Args: Record<PropertyKey, never>; Returns: number }

@@ -20,4 +20,5 @@ node e2e/termine-bus-platz.cjs
 | `feldwuensche.cjs`                | Feldwünsche in nicht freigegebener Woche (Feldplan und Termin), zwei Wünsche gleichzeitig, belegtes Feld buchen mit Hinweis, Feldanfragen bestätigen/ablehnen |
 | `start-bearbeiten.cjs`            | Termine auf der Startseite bearbeiten (Trainer), Vereinstermine (Admin)                                                                                       |
 | `buchen-verknuepft.cjs`           | Feld ↔ Termin: Buchen über Feldplan und „+ Termin“, Ändern/Verschieben auf beiden Seiten, geschlossene Woche → Wunsch, Löschen                                |
+| `platz-bearbeiten.cjs`            | „Termin bearbeiten“: Platz ändern (fest, Wunsch), St. Leonhard, Platz entfernen                                                                               |
 | `feldplan-admin.cjs`              | Feldplan als Admin: vierte Belegung, Sperre, nicht bespielbar, Wochen-Ausdruck                                                                                |

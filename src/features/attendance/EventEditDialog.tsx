@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import { PLACE_PREFIX } from '../../config/club'
+import { toZoned } from '../../lib/zonedTime'
+import { bookingError, useBookings, useChangeEventField, useVenues } from '../fields/api'
 import { Button } from '../../components/ui/Button'
 import { ErrorText } from '../../components/ui/form'
 import { Modal } from '../../components/ui/Modal'
 import { useDeleteEvent, useUpdateEvent, type EventRow, type Scope } from './api'
-import { EventForm } from './EventForm'
+import { EventForm, type EventFormResult } from './EventForm'
 
 /** Termin bearbeiten oder löschen (bei Serien: nur diesen / diesen und alle folgenden). */
 export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: () => void }) {
@@ -12,18 +15,65 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteScope, setDeleteScope] = useState<Scope>('single')
   const isSeries = !!event.series_id
+  const changeField = useChangeEventField()
+  const venues = useVenues()
+  const day = toZoned(event.starts_at).date
+  const bookings = useBookings(day, day)
+  const linked = (bookings.data ?? []).filter((b) => b.event_id === event.id)
+  const currentField = linked[0]
+    ? { fieldId: linked[0].field_id, isRequest: linked[0].is_request }
+    : null
+  const labelOf = (fieldId: string) => {
+    for (const v of venues.data ?? []) {
+      const f = v.fields.find((x) => x.id === fieldId)
+      if (f) return `${v.name} · ${f.name}`
+    }
+    return null
+  }
+
+  async function save(r: EventFormResult) {
+    const choice = r.fieldChoice
+    const before = currentField?.fieldId ?? ''
+    // Platz geändert? (`ort:…` = Ort ohne Feldplan → Buchung entfernen)
+    const target =
+      choice === undefined || choice === before
+        ? undefined
+        : choice && !choice.startsWith(PLACE_PREFIX)
+          ? choice
+          : null
+    const values = { ...r.values }
+    // automatisch eingetragener Ort des alten Platzes passt nicht mehr
+    if (target !== undefined && before && values.location === labelOf(before))
+      values.location = null
+    try {
+      await update.mutateAsync({ event, ...r, values })
+      if (target !== undefined && (target !== null || linked.length > 0))
+        await changeField.mutateAsync({ eventId: event.id, fieldId: target })
+      onClose()
+    } catch {
+      // Meldung zeigt das Formular
+    }
+  }
 
   return (
     <Modal title="Termin bearbeiten" onClose={onClose}>
       {!confirmDelete ? (
         <>
-          <EventForm
-            event={event}
-            busy={update.isPending}
-            error={update.error?.message}
-            onCancel={onClose}
-            onSave={(r) => update.mutate({ event, ...r }, { onSuccess: onClose })}
-          />
+          {bookings.isLoading || venues.isLoading ? null : (
+            <EventForm
+              event={event}
+              busy={update.isPending || changeField.isPending}
+              error={
+                update.error?.message ??
+                (changeField.error
+                  ? `Termin gespeichert, Platz nicht geändert: ${bookingError(changeField.error.message)}`
+                  : undefined)
+              }
+              currentField={currentField}
+              onCancel={onClose}
+              onSave={(r) => void save(r)}
+            />
+          )}
           <hr className="my-4 border-slate-200" />
           <Button variant="ghost" className="text-red-700" onClick={() => setConfirmDelete(true)}>
             Termin löschen …

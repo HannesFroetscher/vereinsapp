@@ -358,3 +358,25 @@ export function useDeleteRequest() {
     onSettled: invalidate,
   })
 }
+
+/**
+ * Platz eines bestehenden Termins ändern (`null` = Platz entfernen). Die Datenbank ersetzt die
+ * Buchungen des Termins; Trainer bekommen in nicht freigegebenen Wochen und bei Spielen einen
+ * Wunsch.
+ */
+export function useChangeEventField() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ eventId, fieldId }: { eventId: string; fieldId: string | null }) => {
+      const res = await supabase.rpc('change_event_field', {
+        p_event_id: eventId,
+        p_field_id: fieldId as string,
+      })
+      if (res.error) throw new Error(res.error.message)
+    },
+    onSettled: () => {
+      for (const key of ['field-bookings', 'events', 'event', 'today-events'])
+        void qc.invalidateQueries({ queryKey: [key] })
+    },
+  })
+}

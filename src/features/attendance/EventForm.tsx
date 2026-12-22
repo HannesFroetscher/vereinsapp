@@ -19,6 +19,8 @@ export interface EventFormResult {
   bus?: { busId: string; departAt: string; returnAt: string; note: string | null }
   /** Nur bei neuen Terminen mit `allowField`: gewünschter Platz (wird gleich gebucht) */
   fieldId?: string
+  /** Platzauswahl wie gewählt ('' = kein Platz, `ort:<Name>`, Platz-ID), wenn angezeigt */
+  fieldChoice?: string
 }
 
 interface Props {
@@ -33,6 +35,8 @@ interface Props {
   allowField?: boolean
   /** Vorschlag für das Datum eines neuen Termins */
   defaultDate?: string
+  /** Beim Bearbeiten: bisheriger Platz (Buchung des Termins) – Platzwahl wird angezeigt */
+  currentField?: { fieldId: string; isRequest: boolean } | null
 }
 
 /** Einzeltermin anlegen oder bearbeiten; bei Serienterminen mit Auswahl des Umfangs. */
@@ -45,6 +49,7 @@ export function EventForm({
   allowBus,
   allowField,
   defaultDate,
+  currentField,
 }: Props) {
   const start = event
     ? toZoned(event.starts_at)
@@ -67,8 +72,12 @@ export function EventForm({
   const game = isGame(type)
   const showBus = !!allowBus && busPossible(type, game && home ? home === 'heim' : null)
   const busError = showBus && bus ? busChoiceError(bus) : ''
-  const [fieldId, setFieldId] = useState('')
-  const showField = !!allowField && !(game && home === 'auswaerts')
+  const [fieldId, setFieldId] = useState(() => {
+    if (currentField) return currentField.fieldId
+    const loc = event?.location?.trim() ?? ''
+    return (EXTRA_PLACES as readonly string[]).includes(loc) ? `${PLACE_PREFIX}${loc}` : ''
+  })
+  const showField = (!!allowField || currentField !== undefined) && !(game && home === 'auswaerts')
   const venues = useVenues()
   const placeOptions = [
     ...(venues.data ?? []).flatMap((v) => v.fields.map((f) => `${v.name} · ${f.name}`)),
@@ -82,6 +91,7 @@ export function EventForm({
     if (timeError || busError) return
     onSave({
       fieldId: showField && fieldId && !extraPlace ? fieldId : undefined,
+      fieldChoice: showField ? fieldId : undefined,
       bus:
         showBus && bus
           ? {
@@ -225,6 +235,8 @@ export function EventForm({
           value={fieldId}
           onChange={setFieldId}
           training={type === 'training' || type === 'hallentraining'}
+          eventId={event?.id}
+          current={currentField ?? undefined}
         />
       )}
       {showBus && <BusFields date={date} startTime={startTime} value={bus} onChange={setBus} />}

@@ -26,6 +26,8 @@ export function FieldPicker({
   value,
   onChange,
   training = true,
+  eventId,
+  current,
 }: {
   date: string
   startTime: string
@@ -34,6 +36,10 @@ export function FieldPicker({
   onChange: (fieldId: string) => void
   /** Training (Trainer dürfen in freigegebenen Wochen fest buchen) oder anderer Termin */
   training?: boolean
+  /** Beim Bearbeiten: eigene Buchungen dieses Termins nicht als Belegung zählen */
+  eventId?: string
+  /** Beim Bearbeiten: bisherige Platzbuchung des Termins (Hinweis „nur Wunsch“) */
+  current?: { fieldId: string; isRequest: boolean }
 }) {
   const { isAdmin } = useAuth()
   const venues = useVenues()
@@ -45,15 +51,23 @@ export function FieldPicker({
   const to = endTime ? toMin(endTime) : from + 90
   const overlapping = (fieldId: string) =>
     (bookings.data ?? []).filter(
-      (b) => b.field_id === fieldId && occupied(b)[0] < to && occupied(b)[1] > from,
+      (b) =>
+        b.field_id === fieldId &&
+        (!eventId || b.event_id !== eventId) &&
+        occupied(b)[0] < to &&
+        occupied(b)[1] > from,
     )
   const busy = (fieldId: string) => overlapping(fieldId).filter((b) => !b.is_request).length
   const isField = !!value && !value.startsWith(PLACE_PREFIX)
   const chosen = isField ? overlapping(value) : []
   const firm = chosen.filter((b) => !b.is_request)
   const wishes = chosen.filter((b) => b.is_request)
+  const unchanged = !!current && current.fieldId === value
   const request =
-    isField && !openWeeks.isLoading && fieldAsRequest(isAdmin, weekOpen, training ? 'training' : '')
+    isField &&
+    !unchanged &&
+    !openWeeks.isLoading &&
+    fieldAsRequest(isAdmin, weekOpen, training ? 'training' : '')
 
   return (
     <div>
@@ -83,6 +97,12 @@ export function FieldPicker({
           </optgroup>
         </select>
       </Field>
+      {unchanged && current?.isRequest && (
+        <p className="mt-2 rounded-lg bg-slate-100 p-3 text-sm text-slate-800">
+          Dieser Platz ist bisher nur als <strong>Wunsch</strong> eingetragen (noch nicht vom Admin
+          bestätigt).
+        </p>
+      )}
       {request && (
         <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
           {weekOpen

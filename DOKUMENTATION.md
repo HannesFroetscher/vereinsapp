@@ -203,7 +203,11 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   (Trigger `field_bookings_sync_moves` → `sync_booking_moves()`, Migration
   `20261222110000_booking_event_link.sql`); bei Platzwechsel folgt ein automatisch eingetragener
   Ort. Verschiebt ein Trainer einen Termin in eine nicht freigegebene Woche, wird die feste
-  Buchung zum Feldwunsch. Löschen eines Termins löscht seine Buchungen (ohne
+  Buchung zum Feldwunsch. In „Termin bearbeiten“ (`EventEditDialog`, `EventForm` mit
+  `currentField`) ist der Platz änderbar: RPC `change_event_field(event, field|null)` (Migration
+  `20261222120000_change_event_field.sql`) ersetzt die Buchungen des Termins durch eine auf dem neuen
+  Platz zur Terminzeit (Trainer: fest nur Training in freigegebener Woche, sonst Wunsch); „Ohne
+  Feldplan“/„kein Platz“ entfernt die Buchung. Gilt auch bei Serien nur für diesen Termin. Löschen eines Termins löscht seine Buchungen (ohne
   „abgelehnt“-Mitteilung). Dieselbe Zuordnung nutzt
   `useEventPlace`/`eventPlace` (`fields/useEventPlace.ts`, `fields/eventPlace.ts`), um den Platz („Moos · Kunstrasen“,
   sonst den eingetragenen Ort) auf der Startseite („Heute“, „Demnächst“) und in der
