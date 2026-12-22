@@ -1,4 +1,3 @@
-import { DEFAULT_HOME_CLUB } from '../../config/club'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -62,9 +61,9 @@ export function TeamDetailPage() {
     ) : (
       <li key={p.id}>
         <Card
-          className={`flex items-center justify-between gap-2 ${p.is_active ? '' : 'opacity-50'}`}
+          className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 ${p.is_active ? '' : 'opacity-50'}`}
         >
-          <div>
+          <div className="min-w-48 flex-1">
             <p className="font-medium">
               <Link
                 to={`/mannschaften/${p.team_id}/spieler/${p.id}`}
@@ -85,11 +84,11 @@ export function TeamDetailPage() {
                 : p.squad_role === 'betreuer'
                   ? 'Betreuer'
                   : age(p.birth_date)}
-              {p.home_club !== DEFAULT_HOME_CLUB && ` · ${p.home_club}`}
+              {p.home_club && ` · ${p.home_club}`}
             </p>
           </div>
           {canEdit && editing === null && (
-            <div className="flex gap-1">
+            <div className="-ml-3 flex flex-wrap gap-1 sm:ml-0">
               <Button variant="ghost" onClick={() => setEditing(p)}>
                 Bearbeiten
               </Button>
