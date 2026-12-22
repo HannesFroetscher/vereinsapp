@@ -171,12 +171,16 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Mannschaft, Trainingslager, DELTA Fördertraining, JuniorCamp). Im Raster lila (`OTHER_COLOR`) mit
   dieser Bezeichnung; kein Termin wird angelegt. Mehrtägiges (z. B. Camp) je Tag eintragen bzw. mit
   „Woche kopieren“.
+- **Wochenplanung – Plätze teilen**: `planWeek` nimmt zuerst freie Plätze; ist keiner frei, teilt
+  er einen Platz mit anderen Trainings (`MAX_SHARE` = 3, nie mit Spiel/Sperre, Hinweis
+  `FIELD_SHARED`). In der Platzwahl je Zeile sind belegte Plätze wählbar („geteilt mit …“), gesperrt
+  nur nicht bespielbar, Sperre oder voll.
 - **Veo-Kamera** (`src/features/camera/`, Migration `20261222130000_veo_camera.sql`): in der
   Termin-Ansicht von Spielen reservieren/freigeben (`EventCameraInfo`, zeigt belegendes Spiel über
   RPC `camera_conflict`), beim neuen Spiel per Häkchen, im Kalender „🎥 Veo“.
 - **Mehrere Busse**: beim neuen Termin mehrere Busse per Häkchen (gleiche Abfahrt/Rückkehr,
   `BusChoice.busIds`); in der Termin-Ansicht „Weiteren Bus buchen“ übernimmt die Zeiten des ersten.
-- **Feldeinteilung** (`src/features/fields/`, `/felder`, immer Wochenansicht Mo–So, `?datum=` wählt Woche und Tag): Raster wie im Excel-Gesamtplan
+- **Feldeinteilung** (`src/features/fields/`, `/felder`, immer Wochenansicht Mo–So, `?datum=` wählt Woche und Tag; Raster täglich ab 9:00, beim Öffnen steht 16:00 links – `GRID_SCROLL_START`, der Bereich ab 16:00 füllt mindestens die sichtbare Breite): Raster wie im Excel-Gesamtplan
   (`DayGrid`): Zeilen = Plätze je Anlage, Spalten = 15-Minuten-Kästchen (Mo–Fr 15–21 Uhr, Sa/So ab
   9 Uhr, erweitert auf Buchungen/Freigaben), farbige Blöcke je Mannschaft mit grauem
   Kabinen-Kästchen davor, geteilte Plätze in zwei oder drei Spuren, für Trainer buchbare Kästchen hellgrün, Anlagen- und Platznamen bleiben beim

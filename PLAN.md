@@ -2551,6 +2551,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-22 | Test Buchen/Verknüpfung Feld ↔ Termin; Fix: Ändern im Feldplan verschiebt Termin (+ zweite Hälfte, Bus), Verschieben in geschlossene Woche → Wunsch | pgTAP 285 (neu 029: 20), Vitest 159, Playwright buchen-verknuepft 15, feldwuensche 23, termine-bus-platz 14, spieler-serie 16, feldplan-admin 6, start-bearbeiten 5, regress 14/14 | bestanden | Claude |
 | 2026-12-22 | Termin bearbeiten: Platz (auch Wünsche) änderbar | pgTAP 296 (neu 030: 11), Vitest 159, Playwright platz-bearbeiten 9, buchen-verknuepft 15, feldwuensche 23, termine-bus-platz 14, spieler-serie 16, feldplan-admin 6, start-bearbeiten 5, regress 14/14 | bestanden | Claude |
 | 2026-12-22 | Mehrere Busse je Spiel, Feldplan immer Woche, Veo-Kamera reservieren | pgTAP 305 (neu 031: 9), Vitest 159, Playwright busse-veo-woche 7, termine-bus-platz 18, buchen-verknuepft 15, feldwuensche 23, spieler-serie 16, feldplan-admin 6, start-bearbeiten 5, platz-bearbeiten 9, regress 14/14 | bestanden | Claude |
+| 2026-12-22 | Wochenplanung: Plätze teilen; Feldplan ab 9:00, 16:00 beim Öffnen links | Vitest 160, Playwright planung-teilen 9, feldplan-zeiten 10, regress 14, feldplan-admin 6, feldwuensche 23, buchen-verknuepft 15, termine-bus-platz 18, busse-veo-woche 7, platz-bearbeiten 9, start-bearbeiten 5 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
-import { fromMin, gridRange, layoutField, SLOT_MINUTES, toMin } from './grid'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { fromMin, GRID_SCROLL_START, gridRange, layoutField, SLOT_MINUTES, toMin } from './grid'
 import type { BookingRow } from './api'
 import { DEFAULT_TEAM_COLOR, textOn } from './teamColors'
 
@@ -50,25 +50,43 @@ export function DayGrid({
   const [start, end] = gridRange(date, bookings)
   const slots = (end - start) / SLOT_MINUTES
   const pct = (m: number) => `${((m - start) / (end - start)) * 100}%`
-  const minWidth = `${slots * 28}px`
-  // Am Handy zur ersten Belegung/Freigabe scrollen (sonst 15:00), damit nichts versteckt bleibt
+  // Beim Öffnen steht 16:00 ganz links; davor (ab 9:00) und danach wird gescrollt. Damit das
+  // auch am PC geht, füllt der Bereich ab 16:00 mindestens die sichtbare Breite.
   const scroller = useRef<HTMLDivElement>(null)
-  const first = Math.min(...bookings.map((b) => toMin(b.start_time) - SLOT_MINUTES), 15 * 60)
-  const firstKey = `${date}|${first}`
+  const first = Math.max(start, GRID_SCROLL_START)
+  const [view, setView] = useState({ width: 0, label: 144 })
+  useLayoutEffect(() => {
+    const el = scroller.current
+    if (!el) return
+    const measure = () => {
+      const label = el.querySelector<HTMLElement>('[role=row] > div')?.offsetWidth ?? 144
+      setView((v) =>
+        v.width === el.clientWidth && v.label === label ? v : { width: el.clientWidth, label },
+      )
+    }
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const track = Math.max(
+    slots * 28,
+    first < end ? ((view.width - view.label) * (end - start)) / (end - first) : 0,
+  )
+  const scrollKey = `${date}|${start}|${end}|${Math.round(track)}`
   useEffect(() => {
     const el = scroller.current
     if (!el || el.scrollWidth <= el.clientWidth) return
-    const label = el.querySelector<HTMLElement>('[role=row] > div')?.offsetWidth ?? 96
-    const track = el.scrollWidth - label
-    el.scrollLeft = Math.max(0, ((first - start) / (end - start)) * track - 8)
-    // nur beim Wechsel des Tages bzw. der ersten Belegung neu positionieren
+    el.scrollLeft = Math.max(0, ((first - start) / (end - start)) * track)
+    // nur beim Wechsel des Tages, des Zeitbereichs oder der Breite neu positionieren
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firstKey])
+  }, [scrollKey])
   const labels = Array.from({ length: (end - start) / 30 }, (_, i) => start + i * 30)
 
   return (
     <div ref={scroller} className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-      <div role="grid" aria-label="Feldeinteilung" style={{ minWidth: `calc(${minWidth} + 9rem)` }}>
+      <div role="grid" aria-label="Feldeinteilung" style={{ minWidth: `${track + view.label}px` }}>
         {/* Kopf: Uhrzeiten wie im Excel (15.00, 15.30, …) */}
         <div className="flex border-b border-slate-200 bg-slate-50 text-[11px] text-slate-600">
           <div className="sticky left-0 z-20 w-24 shrink-0 border-r border-slate-200 bg-slate-50 px-2 py-1 font-semibold md:w-36">

@@ -22,4 +22,6 @@ node e2e/termine-bus-platz.cjs
 | `buchen-verknuepft.cjs`           | Feld ↔ Termin: Buchen über Feldplan und „+ Termin“, Ändern/Verschieben auf beiden Seiten, geschlossene Woche → Wunsch, Löschen                                |
 | `platz-bearbeiten.cjs`            | „Termin bearbeiten“: Platz ändern (fest, Wunsch), St. Leonhard, Platz entfernen                                                                               |
 | `busse-veo-woche.cjs`             | Weiterer Bus übernimmt Zeiten, Veo-Kamera reservieren/freigeben, Feldplan als Woche                                                                           |
+| `planung-teilen.cjs`              | Wochenplanung: Platz automatisch und bei der Platzwahl teilen                                                                                                 |
+| `feldplan-zeiten.cjs`             | Feldplan ab 9:00, 16:00 beim Öffnen links (Handy und PC), scrollbar                                                                                           |
 | `feldplan-admin.cjs`              | Feldplan als Admin: vierte Belegung, Sperre, nicht bespielbar, Wochen-Ausdruck                                                                                |

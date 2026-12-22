@@ -30,9 +30,9 @@ describe('DayGrid', () => {
   it('Buchung 17:00–18:30 überspannt 6 Kästchen plus graues Kabinen-Kästchen davor', () => {
     render(<DayGrid date="2026-12-21" venues={venues} bookings={[booking]} />)
     const block = screen.getByRole('button', { name: 'U11 17:00–18:30, Kabine 3' })
-    // Raster 15–21 Uhr = 24 Kästchen; Block ab 16:45 (Puffer) = Kästchen 7, Länge 7 Kästchen
-    expect(parseFloat(block.style.left)).toBeCloseTo((7 / 24) * 100, 2)
-    expect(block.style.width).toMatch(/29\.16/) // 7 Kästchen breit
+    // Raster 9–21 Uhr = 48 Kästchen; Block ab 16:45 (Puffer) = Kästchen 31, Länge 7 Kästchen
+    expect(parseFloat(block.style.left)).toBeCloseTo((31 / 48) * 100, 2)
+    expect(block.style.width).toMatch(/14\.58/) // 7 von 48 Kästchen breit
     const cabin = block.firstElementChild as HTMLElement
     expect(cabin.textContent).toBe('3')
     expect(parseFloat(cabin.style.width)).toBeCloseTo((1 / 7) * 100, 2)

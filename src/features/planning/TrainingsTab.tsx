@@ -86,34 +86,39 @@ export function TrainingsTab({ monday }: { monday: string }) {
     setRows(proposals.map((p) => ({ ...p, include: p.status === 'neu' })))
   }
 
-  /** Warum ein Platz für eine Vorschlagszeile nicht wählbar ist (kein automatisches Teilen). */
+  /**
+   * Platzwahl je Vorschlagszeile: Plätze dürfen geteilt werden (höchstens drei Mannschaften
+   * gleichzeitig, wie im Feldplan). Gesperrt sind nur nicht bespielbare, gesperrte und volle Plätze.
+   */
   const fieldProblem = (fieldId: string, r: Row, index: number) => {
     if ((unavailable.data ?? []).some((u) => u.field_id === fieldId && u.date === r.date))
-      return 'nicht bespielbar'
+      return { block: 'nicht bespielbar' }
     const range = occupied({ start_time: r.start_time, end_time: r.end_time, with_buffer: true })
     const hit = (b: { start_time: string; end_time: string; with_buffer: boolean }) => {
       const [a, z] = occupied(b)
       return a < range[1] && z > range[0]
     }
-    if (
-      confirmedOnly(week.data ?? []).some(
-        (b) => b.field_id === fieldId && b.date === r.date && hit(b),
-      )
+    const booked = confirmedOnly(week.data ?? []).filter(
+      (b) => b.field_id === fieldId && b.date === r.date && hit(b),
     )
-      return 'belegt'
-    if (
-      rows?.some(
-        (o, k) =>
-          k !== index &&
-          o.include &&
-          o.status === 'neu' &&
-          o.field_id === fieldId &&
-          o.date === r.date &&
-          hit({ ...o, with_buffer: true }),
-      )
+    if (booked.some((b) => b.kind === 'sperre')) return { block: 'gesperrt' }
+    const proposed = (rows ?? []).filter(
+      (o, k) =>
+        k !== index &&
+        o.include &&
+        o.status === 'neu' &&
+        o.field_id === fieldId &&
+        o.date === r.date &&
+        hit({ ...o, with_buffer: true }),
     )
-      return 'schon vorgeschlagen'
-    return null
+    const names = [
+      ...booked.map(
+        (b) => b.teams?.name ?? (b.kind === 'sonstiges' ? (b.note ?? 'Sonstiges') : 'belegt'),
+      ),
+      ...proposed.map((o) => teamName(o.team_id)),
+    ]
+    if (names.length >= 3) return { block: 'voll (3 Mannschaften)' }
+    return names.length ? { note: `geteilt mit ${names.join(', ')}` } : {}
   }
 
   const patch = (i: number, values: Partial<Row>) =>
@@ -169,9 +174,10 @@ export function TrainingsTab({ monday }: { monday: string }) {
         <h2 className="mb-1 font-semibold">Woche verteilen</h2>
         <p className="mb-3 text-sm text-slate-600">
           Die App schlägt für jede feste Trainingszeit einen freien, bespielbaren Platz am gewählten
-          Ort vor. Wer in den letzten {HISTORY_WEEKS} Wochen öfter auf Kunstrasen war, kommt eher
-          auf Naturrasen (und umgekehrt) und wechselt den Platz. Kabinen 2–5, die Erste Mannschaft
-          1.
+          Ort vor. Ist keiner frei, teilt sie einen Platz mit einem anderen Training (höchstens 3
+          Mannschaften). Auch bei der Platzwahl kannst du belegte Plätze teilen. Wer in den letzten{' '}
+          {HISTORY_WEEKS} Wochen öfter auf Kunstrasen war, kommt eher auf Naturrasen (und umgekehrt)
+          und wechselt den Platz. Kabinen 2–5, die Erste Mannschaft 1.
         </p>
         <Button disabled={!ready || !(slots.data ?? []).length} onClick={plan}>
           Woche planen
@@ -249,9 +255,10 @@ export function TrainingsTab({ monday }: { monday: string }) {
                               onChange={(e) => patch(i, { field_id: e.target.value })}
                             >
                               {options.map((f) => {
-                                const why = fieldProblem(f.id, r, i)
+                                const { block, note } = fieldProblem(f.id, r, i)
+                                const why = block ?? note
                                 return (
-                                  <option key={f.id} value={f.id} disabled={!!why}>
+                                  <option key={f.id} value={f.id} disabled={!!block}>
                                     {venueName(f.venue_id)} · {f.name}
                                     {why ? ` – ${why}` : ''}
                                   </option>
@@ -261,6 +268,13 @@ export function TrainingsTab({ monday }: { monday: string }) {
                           ) : (
                             fieldName(r.field_id)
                           )}
+                          {r.status === 'neu' &&
+                            r.field_id &&
+                            fieldProblem(r.field_id, r, i).note && (
+                              <p className="text-xs font-semibold text-amber-700">
+                                Platz {fieldProblem(r.field_id, r, i).note}
+                              </p>
+                            )}
                         </td>
                         <td className="p-1">
                           {r.status === 'neu' ? (

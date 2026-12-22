@@ -3,6 +3,8 @@ import {
   assignGameCabins,
   cabinsOf,
   FIELD_BLOCKED,
+  FIELD_SHARED,
+  NO_FIELD_FREE,
   planWeek,
   type PlanBooking,
   type PlanField,
@@ -123,14 +125,33 @@ describe('planWeek', () => {
     expect(p.field_id).toBe('nr-sued')
   })
 
-  it('meldet „Kein Platz frei“, wenn alles belegt ist', () => {
+  it('teilt einen Platz mit einem anderen Training, wenn keiner frei ist', () => {
     const [p] = planWeek({
       ...base,
       slots: [slot('u13', 4, '17:30', '19:00', MOOS)],
       bookings: [booking({ field_id: 'moos-kr', date: '2030-09-05' })],
       unavailable: [{ field_id: 'moos-nr', date: '2030-09-05' }],
     })
-    expect(p).toMatchObject({ field_id: null, status: 'kein_platz', reason: 'Kein Platz frei' })
+    expect(p).toMatchObject({ field_id: 'moos-kr', status: 'neu', reason: FIELD_SHARED })
+  })
+
+  it('meldet „Kein Platz frei“, wenn der Platz voll ist oder ein Spiel darauf läuft', () => {
+    const full = planWeek({
+      ...base,
+      slots: [slot('u13', 4, '17:30', '19:00', MOOS)],
+      bookings: ['x', 'y', 'z'].map((team_id) =>
+        booking({ field_id: 'moos-kr', date: '2030-09-05', team_id }),
+      ),
+      unavailable: [{ field_id: 'moos-nr', date: '2030-09-05' }],
+    })
+    expect(full[0]).toMatchObject({ field_id: null, status: 'kein_platz', reason: NO_FIELD_FREE })
+    const game = planWeek({
+      ...base,
+      slots: [slot('u13', 4, '17:30', '19:00', MOOS)],
+      bookings: [booking({ field_id: 'moos-kr', date: '2030-09-05', kind: 'spiel' })],
+      unavailable: [{ field_id: 'moos-nr', date: '2030-09-05' }],
+    })
+    expect(game[0]).toMatchObject({ field_id: null, status: 'kein_platz' })
   })
 
   it('übernimmt eine vorhandene Buchung der Mannschaft statt doppelt zu planen', () => {
@@ -160,9 +181,10 @@ describe('planWeek', () => {
       slots: [slot('b', 1, '17:00', '18:30', MOOS), slot('a', 1, '17:00', '18:30', MOOS)],
       unavailable: [{ field_id: 'moos-nr', date: MONDAY }],
     })
-    // nur ein Platz frei: einer bekommt ihn, der andere nicht – keiner doppelt
-    expect(res.filter((p) => p.field_id === 'moos-kr')).toHaveLength(1)
-    expect(res.filter((p) => p.status === 'kein_platz')).toHaveLength(1)
+    // nur ein Platz frei: einer bekommt ihn allein, der andere teilt ihn
+    expect(res.filter((p) => p.field_id === 'moos-kr')).toHaveLength(2)
+    expect(res.filter((p) => p.reason === FIELD_SHARED)).toHaveLength(1)
+    expect(res.filter((p) => p.status === 'kein_platz')).toHaveLength(0)
   })
 
   it('verteilt gleichzeitige Trainings auf verschiedene Plätze', () => {

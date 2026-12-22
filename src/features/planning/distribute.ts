@@ -4,8 +4,9 @@ import { occupied, toMin, type Booking } from '../fields/grid'
 /**
  * Verteil- und Kabinenlogik des Planungsassistenten (reine Funktionen, ohne Datenbank).
  *
- * Trainings: jede Mannschaft trainiert einmal auf einem Platz (in Mortin eine Hälfte); Plätze
- * werden nicht automatisch geteilt. Fairness: zuerst der Belag (Natur-/Kunstrasen), den die
+ * Trainings: jede Mannschaft trainiert einmal auf einem Platz (in Mortin eine Hälfte). Freie Plätze
+ * haben Vorrang; ist keiner frei, wird ein Platz mit anderen Trainings geteilt (höchstens
+ * MAX_SHARE Mannschaften gleichzeitig, nie mit Spielen oder Sperren). Fairness: zuerst der Belag (Natur-/Kunstrasen), den die
  * Mannschaft in der Vorgeschichte seltener hatte, dann der Platz, auf dem sie seltener war,
  * zuletzt die Priorität des Platzes.
  *
@@ -78,6 +79,9 @@ export interface PlanInput {
 /** Kabine bleibt nach dem Ende noch so lange belegt (Duschen/Umziehen). */
 export const CABIN_AFTER_MINUTES = 30
 export const NO_FIELD_FREE = 'Kein Platz frei'
+export const FIELD_SHARED = 'Platz geteilt'
+/** Höchstens so viele Mannschaften gleichzeitig auf einem Platz (wie im Feldplan). */
+export const MAX_SHARE = 3
 export const FIELD_BLOCKED = 'Gebuchter Platz ist nicht bespielbar – bitte umbuchen'
 
 const TRAINING_CABINS = ['2', '3', '4', '5']
@@ -197,15 +201,19 @@ export function planWeek(input: PlanInput): Proposal[] {
     }
   }
 
-  const candidates = (t: (typeof todo)[number]) =>
-    fields.filter(
-      (f) =>
-        f.venue_id === t.slot.venue_id &&
-        !blocked.has(`${f.id}|${t.date}`) &&
-        !booked.some(
-          (b) => b.field_id === f.id && b.date === t.date && overlaps(occupied(b), t.range),
-        ),
+  const usage = (t: (typeof todo)[number], fieldId: string) =>
+    booked.filter(
+      (b) => b.field_id === fieldId && b.date === t.date && overlaps(occupied(b), t.range),
     )
+  const usable = (t: (typeof todo)[number]) =>
+    fields.filter((f) => f.venue_id === t.slot.venue_id && !blocked.has(`${f.id}|${t.date}`))
+  const candidates = (t: (typeof todo)[number]) => usable(t).filter((f) => !usage(t, f.id).length)
+  /** Plätze, die nur mit anderen Trainings belegt und noch nicht voll sind. */
+  const shareable = (t: (typeof todo)[number]) =>
+    usable(t).filter((f) => {
+      const u = usage(t, f.id)
+      return u.length < MAX_SHARE && u.every((b) => b.kind === 'training')
+    })
 
   while (todo.length) {
     // Mannschaft mit den wenigsten freien Plätzen zuerst, dann früher am Tag
@@ -220,6 +228,13 @@ export function planWeek(input: PlanInput): Proposal[] {
     const { t, i, options } = scored[0]
     todo.splice(i, 1)
     const { slot, date } = t
+    let shared = false
+    if (!options.length) {
+      const fallback = shareable(t)
+      const least = Math.min(...fallback.map((f) => usage(t, f.id).length))
+      options.push(...fallback.filter((f) => usage(t, f.id).length === least))
+      shared = options.length > 0
+    }
     if (!options.length) {
       result.push({
         ...base(slot, date),
@@ -240,7 +255,13 @@ export function planWeek(input: PlanInput): Proposal[] {
         a.priority - b.priority,
     )[0]
     const cabin = pickCabin(slot, date, field.id)
-    result.push({ ...base(slot, date), field_id: field.id, cabin, status: 'neu' })
+    result.push({
+      ...base(slot, date),
+      field_id: field.id,
+      cabin,
+      status: 'neu',
+      ...(shared ? { reason: FIELD_SHARED } : {}),
+    })
     history.push({ team_id: slot.team_id, field_id: field.id })
     booked.push({
       field_id: field.id,

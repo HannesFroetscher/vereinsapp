@@ -1,4 +1,4 @@
-import { toZoned, weekdayOf } from '../../lib/zonedTime'
+import { toZoned } from '../../lib/zonedTime'
 import type { Tables } from '../../lib/database.types'
 
 export type Booking = Omit<Tables<'field_bookings'>, 'created_at' | 'created_by'>
@@ -28,9 +28,12 @@ export function occupied(b: Pick<Booking, 'start_time' | 'end_time' | 'with_buff
 
 const overlap = (a: [number, number], b: [number, number]) => a[0] < b[1] && b[0] < a[1]
 
-/** Sichtbarer Bereich eines Tages: Mo–Fr 15–21 Uhr, Sa/So 9–21 Uhr, erweitert auf Buchungen. */
-export function gridRange(date: string, bookings: Booking[]): [number, number] {
-  let start = weekdayOf(date) >= 6 ? 9 * 60 : 15 * 60
+/** Raster beginnt beim Öffnen hier ganz links (davor und danach wird gescrollt). */
+export const GRID_SCROLL_START = 16 * 60
+
+/** Sichtbarer Bereich eines Tages: täglich 9–21 Uhr, erweitert auf Buchungen. */
+export function gridRange(_date: string, bookings: Booking[]): [number, number] {
+  let start = 9 * 60
   let end = 21 * 60
   for (const b of bookings) {
     const [s, e] = occupied(b)
