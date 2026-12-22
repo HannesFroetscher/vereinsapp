@@ -14,6 +14,13 @@ const ROLE: Record<string, string> = {
   co_trainer: 'Co-Trainer',
   betreuer: 'Betreuer',
 }
+type SortKey = 'name' | 'team' | 'birth' | 'club'
+const COLUMNS: [SortKey, string][] = [
+  ['name', 'Name'],
+  ['team', 'Mannschaft'],
+  ['birth', 'Geburtsdatum'],
+  ['club', 'Stammverein'],
+]
 const fmtBirth = (d: string | null) => (d ? d.split('-').reverse().join('.') : '–')
 
 /**
@@ -42,12 +49,17 @@ export function YouthListPage() {
   const [club, setClub] = useState('')
   const [onlyPlayers, setOnlyPlayers] = useState(true)
   const [showInactive, setShowInactive] = useState(false)
+  const [sort, setSort] = useState<{ key: SortKey; asc: boolean }>({ key: 'name', asc: true })
   const clubs = [...new Set((players.data ?? []).map((p) => p.home_club))].sort((a, b) =>
     a.localeCompare(b, 'de'),
   )
   const teamName = (id: string) => teams.find((t) => t.id === id)?.name ?? ''
   const q = query.trim().toLocaleLowerCase('de')
-  const list = (players.data ?? []).filter(
+  // Mannschaften in der Reihenfolge wie in der Übersicht (jüngste zuerst)
+  const teamRank = (id: string) => teams.findIndex((t) => t.id === id)
+  const byName = (a: { last_name: string; first_name: string }, b: typeof a) =>
+    a.last_name.localeCompare(b.last_name, 'de') || a.first_name.localeCompare(b.first_name, 'de')
+  const filtered = (players.data ?? []).filter(
     (p) =>
       (!teamId || p.team_id === teamId) &&
       (!club || p.home_club === club) &&
@@ -55,6 +67,17 @@ export function YouthListPage() {
       (showInactive || p.is_active) &&
       (!q || `${p.last_name} ${p.first_name} ${p.home_club}`.toLocaleLowerCase('de').includes(q)),
   )
+  const list = [...filtered].sort((a, b) => {
+    const d =
+      sort.key === 'team'
+        ? teamRank(a.team_id) - teamRank(b.team_id)
+        : sort.key === 'birth'
+          ? (a.birth_date ?? '9999').localeCompare(b.birth_date ?? '9999')
+          : sort.key === 'club'
+            ? a.home_club.localeCompare(b.home_club, 'de')
+            : 0
+    return (sort.asc ? d : -d) || (sort.key === 'name' && !sort.asc ? -1 : 1) * byName(a, b)
+  })
 
   return (
     <Page>
@@ -129,10 +152,26 @@ export function YouthListPage() {
           <table className="w-full text-sm">
             <thead className="bg-slate-50 text-left text-slate-600">
               <tr>
-                <th className="px-3 py-2">Name</th>
-                <th className="px-3 py-2">Mannschaft</th>
-                <th className="px-3 py-2">Geburtsdatum</th>
-                <th className="px-3 py-2">Stammverein</th>
+                {COLUMNS.map(([key, label]) => (
+                  <th
+                    key={key}
+                    className="px-1 py-1"
+                    aria-sort={
+                      sort.key === key ? (sort.asc ? 'ascending' : 'descending') : undefined
+                    }
+                  >
+                    <button
+                      type="button"
+                      className={`min-h-9 rounded px-2 text-left hover:bg-slate-200 ${sort.key === key ? 'font-semibold text-slate-900' : ''}`}
+                      onClick={() => setSort((s) => ({ key, asc: s.key === key ? !s.asc : true }))}
+                    >
+                      {label}{' '}
+                      <span aria-hidden="true">
+                        {sort.key === key ? (sort.asc ? '▲' : '▼') : '↕'}
+                      </span>
+                    </button>
+                  </th>
+                ))}
                 {!onlyPlayers && <th className="px-3 py-2">Rolle</th>}
               </tr>
             </thead>
