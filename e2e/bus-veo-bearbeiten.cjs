@@ -33,6 +33,16 @@ const U11 = '30000000-0000-0000-0000-000000000011'
   await p.waitForTimeout(2000)
   const row = p.locator('li').filter({ hasText: /E2E Gegner/ })
   await row.first().waitFor()
+  ok(
+    'Start: 🚌-Symbol beim Termin',
+    await row.first().getByRole('img', { name: 'mit Bus' }).isVisible(),
+  )
+  ok(
+    'Start: 🎥-Symbol beim Termin',
+    await row.first().getByRole('img', { name: 'mit Veo-Kamera' }).isVisible(),
+  )
+  if (process.env.SHOT_DIR)
+    await p.screenshot({ path: process.env.SHOT_DIR + '/start-symbole.png' })
   await row.first().getByRole('button', { name: 'Termin bearbeiten oder löschen' }).click()
   const d = p.getByRole('dialog').first()
   const sec = d.getByRole('region', { name: 'Bus und Kamera' })
@@ -87,6 +97,14 @@ const U11 = '30000000-0000-0000-0000-000000000011'
     await sec.scrollIntoViewIfNeeded()
     await p.screenshot({ path: process.env.SHOT_DIR + '/bus-veo-bearbeiten.png' })
   }
+  await p.keyboard.press('Escape')
+  await p.goto('http://localhost:5173/anwesenheit/' + U11)
+  await p.waitForTimeout(1500)
+  const li = p
+    .locator('li')
+    .filter({ hasText: /bei E2E Gegner/ })
+    .first()
+  ok('Präsenzen-Liste: 🚌 und 🎥', (await li.getByRole('img').count()) === 2)
   await b.close()
   console.log(fails ? `${fails} FAIL` : 'alle OK')
 })().catch((e) => {

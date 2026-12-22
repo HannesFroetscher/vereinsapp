@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { EventIcons } from '../buses/EventIcons'
 import { Link, useParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -137,6 +138,7 @@ export function EventListPage() {
                     <span className="min-w-0">
                       <span className="block font-medium">
                         {formatDate(e.starts_at)} · {timeRange(e)}
+                        <EventIcons eventId={e.id} />
                       </span>
                       <span className="block truncate text-sm text-slate-500">
                         {[

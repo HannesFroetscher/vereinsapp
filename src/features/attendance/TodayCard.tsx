@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { EventIcons } from '../buses/EventIcons'
 import { Link } from 'react-router'
 import { Card } from '../../components/ui/Card'
 import { addDays, todayZoned, toUtcIso, toZoned } from '../../lib/zonedTime'
@@ -38,6 +39,7 @@ export function TodayCard({ teamIds }: { teamIds: string[] }) {
                   <span className="flex-1">
                     <span className="block font-semibold">
                       {toZoned(e.starts_at).time} · {eventLabel[e.type]} {e.teams?.name}
+                      <EventIcons eventId={e.id} />
                     </span>
                     <span className="block text-sm text-slate-600">
                       {placeOf(e) ? `${placeOf(e)} · ` : ''}Präsenz erfassen →

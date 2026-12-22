@@ -1,5 +1,6 @@
 import { EventBusInfo } from '../buses/EventBusInfo'
 import { useCameraReservations } from '../camera/api'
+import { EventIcons } from '../buses/EventIcons'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -94,6 +95,7 @@ export function CalendarPage() {
                     <span className="block font-medium">
                       {toZoned(c.starts_at).time}
                       {c.ends_at ? `–${toZoned(c.ends_at).time}` : ''} · {c.title}
+                      <EventIcons eventId={c.id} />
                       {c.important && (
                         <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs font-semibold text-amber-900">
                           wichtig
@@ -351,6 +353,7 @@ export function CalendarPage() {
                             >
                               {c.important ? '★ ' : ''}
                               {toZoned(c.starts_at).time} {c.title}
+                              <EventIcons eventId={c.id} />
                             </span>
                           ))}
                           {list.slice(0, 3).map((e) => (

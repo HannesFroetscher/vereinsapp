@@ -175,6 +175,9 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   er einen Platz mit anderen Trainings (`MAX_SHARE` = 3, nie mit Spiel/Sperre, Hinweis
   `FIELD_SHARED`). In der Platzwahl je Zeile sind belegte Plätze wählbar („geteilt mit …“), gesperrt
   nur nicht bespielbar, Sperre oder voll.
+- **Symbole 🚌/🎥 in Listen** (`src/features/buses/EventIcons.tsx`): Start (Heute, Demnächst),
+  Präsenzen-Terminliste und Kalender zeigen hinter dem Termin, ob ein Bus eingeplant bzw. die
+  Veo-Kamera reserviert ist.
 - **Termin bearbeiten – Bus und Kamera**: `EventEditDialog` zeigt bei Bus-Terminen
   `EventBusInfo` und bei Spielen `EventCameraInfo` (Änderungen dort sofort gespeichert).
 - **Veo-Kamera** (`src/features/camera/`, Migration `20261222130000_veo_camera.sql`): in der

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { EventIcons } from '../buses/EventIcons'
 import { Link } from 'react-router'
 import { Card } from '../../components/ui/Card'
 import { addDays, formatDate, todayZoned, toUtcIso, toZoned } from '../../lib/zonedTime'
@@ -58,6 +59,7 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
               <span className="block font-semibold">
                 {eventLabel[e.type]} {e.teams?.name}
                 {e.opponent ? ` – ${e.opponent}` : ''}
+                <EventIcons eventId={e.id} />
               </span>
               <span className="block text-sm text-slate-600">
                 {[when(e.starts_at), placeOf(e)].filter(Boolean).join(' · ')}
@@ -80,7 +82,10 @@ export function UpcomingCard({ teamIds }: { teamIds: string[] }) {
                 ★
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{c.title}</span>
+                <span className="block font-semibold">
+                  {c.title}
+                  <EventIcons eventId={c.id} />
+                </span>
                 <span className="block text-sm text-slate-600">
                   {when(c.starts_at)} · {clubKindLabel[c.kind]}
                   {c.location ? ` · ${c.location}` : ''}
