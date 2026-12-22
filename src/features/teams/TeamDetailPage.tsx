@@ -55,6 +55,8 @@ export function TeamDetailPage() {
             error={save.error?.message}
             onCancel={() => setEditing(null)}
             onSave={(v) => save.mutate(v, { onSuccess: () => setEditing(null) })}
+            deleting={remove.isPending}
+            onDelete={() => remove.mutate(p.id, { onSuccess: () => setEditing(null) })}
           />
         </Card>
       </li>
@@ -88,41 +90,9 @@ export function TeamDetailPage() {
             </p>
           </div>
           {canEdit && editing === null && (
-            <div className="-ml-3 flex flex-wrap gap-1 sm:ml-0">
+            <div>
               <Button variant="ghost" onClick={() => setEditing(p)}>
                 Bearbeiten
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() =>
-                  save.mutate({
-                    id: p.id,
-                    first_name: p.first_name,
-                    last_name: p.last_name,
-                    birth_date: p.birth_date,
-                    home_club: p.home_club,
-                    captain_role: p.is_active ? null : p.captain_role,
-                    squad_role: p.squad_role,
-                    is_active: !p.is_active,
-                  })
-                }
-              >
-                {p.is_active ? 'Inaktiv setzen' : 'Aktivieren'}
-              </Button>
-              <Button
-                variant="ghost"
-                className="text-red-700"
-                disabled={remove.isPending}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `${p.first_name} ${p.last_name} endgültig löschen? Anwesenheit und Notizen dieser Person werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.`,
-                    )
-                  )
-                    remove.mutate(p.id)
-                }}
-              >
-                Löschen
               </Button>
             </div>
           )}

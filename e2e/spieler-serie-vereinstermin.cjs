@@ -81,21 +81,28 @@ const U11 = '30000000-0000-0000-0000-000000000011',
     'Spieler geändert',
     q("select count(*) from players where last_name='Neuling-Geändert'") === '1',
   )
-  await t1
-    .locator('li')
-    .filter({ hasText: 'Neuling-Geändert' })
-    .getByRole('button', { name: 'Inaktiv setzen' })
-    .click()
+  // Inaktiv setzen und Löschen stecken im Bearbeiten-Formular
+  ok(
+    'Übersicht: nur „Bearbeiten“ je Spieler',
+    (await t1.locator('li').filter({ hasText: 'Neuling-Geändert' }).getByRole('button').count()) ===
+      1,
+  )
+  const editRow = async () =>
+    t1
+      .locator('li')
+      .filter({ hasText: 'Neuling-Geändert' })
+      .getByRole('button', { name: 'Bearbeiten' })
+      .click()
+  await editRow()
+  await t1.getByLabel(/^Inaktiv/).check()
+  await t1.getByRole('button', { name: 'Speichern' }).click()
   await t1.waitForTimeout(1200)
   ok(
     'Spieler inaktiv',
     q("select is_active from players where last_name='Neuling-Geändert'") === 'f',
   )
-  await t1
-    .locator('li')
-    .filter({ hasText: 'Neuling-Geändert' })
-    .getByRole('button', { name: 'Löschen' })
-    .click()
+  await editRow()
+  await t1.getByRole('button', { name: 'Löschen' }).click()
   await t1.waitForTimeout(1200)
   ok(
     'Spieler gelöscht',

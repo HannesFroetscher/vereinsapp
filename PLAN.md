@@ -2545,6 +2545,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-21 | Umfassender Test (Termine, Spiele, Spieler, Bus, Feld, Doppelbuchungen); Fix: verschobener Termin nimmt Platz und Bus mit | pgTAP 241 (neu 026: 39), Vitest 159, Playwright e2e 13+15+6, regress 14/14 | bestanden | Claude |
 | 2026-12-22 | Feldwünsche: Wunsch in nicht freigegebener Woche (Feldplan, Termin), Admin-Feldanfragen mit Bestätigen/Zähler, Trainer buchen belegte Felder mit Hinweis | tsc, oxlint, Vitest 159, pgTAP 255 (neu 027: 14), Playwright feldwuensche 19/19, termine-bus-platz 14, spieler-serie 15, feldplan-admin 6, regress 14/14 | bestanden | Claude |
 | 2026-12-22 | Kaderübersicht: Stammverein immer neben dem Jahrgang, Knöpfe brechen am Handy um | tsc, oxlint, Vitest 159, Playwright Kader-Check, regress 14/14 | bestanden | Claude |
+| 2026-12-22 | Kaderübersicht: nur „Bearbeiten“, „Inaktiv“ und „Löschen“ im Bearbeiten-Formular | tsc, oxlint, Vitest 159, Playwright spieler-serie 16/16, regress 14/14 | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

@@ -10,11 +10,24 @@ interface Props {
   allPlayers: Player[]
   busy: boolean
   error?: string
-  onSave: (p: PlayerInput & { id?: string }) => void
+  onSave: (p: PlayerInput & { id?: string; is_active?: boolean }) => void
   onCancel: () => void
+  /** Nur beim Bearbeiten: Person endgültig löschen (fragt vorher nach) */
+  onDelete?: () => void
+  deleting?: boolean
 }
 
-export function PlayerForm({ player, allPlayers, busy, error, onSave, onCancel }: Props) {
+export function PlayerForm({
+  player,
+  allPlayers,
+  busy,
+  error,
+  onSave,
+  onCancel,
+  onDelete,
+  deleting,
+}: Props) {
+  const [active, setActive] = useState(player?.is_active ?? true)
   const [firstName, setFirstName] = useState(player?.first_name ?? '')
   const [lastName, setLastName] = useState(player?.last_name ?? '')
   const [birthDate, setBirthDate] = useState(player?.birth_date ?? '')
@@ -37,8 +50,10 @@ export function PlayerForm({ player, allPlayers, busy, error, onSave, onCancel }
       last_name: lastName.trim(),
       birth_date: birthDate || null,
       home_club: homeClub.trim(),
-      captain_role: isPlayer ? captain || null : null,
+      // Inaktive behalten keine Kapitänsrolle
+      captain_role: isPlayer && active ? captain || null : null,
       squad_role: role,
+      ...(player ? { is_active: active } : {}),
     })
   }
 
@@ -116,14 +131,37 @@ export function PlayerForm({ player, allPlayers, busy, error, onSave, onCancel }
           {captain === 'C' ? 'Kapitän' : 'Vizekapitän'}. Bitte dort zuerst entfernen.
         </ErrorText>
       )}
+      {player && (
+        <label className="flex min-h-11 items-center gap-2 text-sm">
+          <input type="checkbox" checked={!active} onChange={(e) => setActive(!e.target.checked)} />
+          Inaktiv (spielt derzeit nicht mit, bleibt aber in der Liste)
+        </label>
+      )}
       <ErrorText>{error}</ErrorText>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={busy || !!conflict}>
           Speichern
         </Button>
         <Button variant="secondary" onClick={onCancel}>
           Abbrechen
         </Button>
+        {player && onDelete && (
+          <Button
+            variant="ghost"
+            className="ml-auto text-red-700"
+            disabled={deleting}
+            onClick={() => {
+              if (
+                window.confirm(
+                  `${player.first_name} ${player.last_name} endgültig löschen? Anwesenheit und Notizen dieser Person werden ebenfalls gelöscht. Das lässt sich nicht rückgängig machen.`,
+                )
+              )
+                onDelete()
+            }}
+          >
+            Löschen
+          </Button>
+        )}
       </div>
     </form>
   )
