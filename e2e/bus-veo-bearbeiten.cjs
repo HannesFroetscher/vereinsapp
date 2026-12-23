@@ -45,14 +45,12 @@ const U11 = '30000000-0000-0000-0000-000000000011'
     await p.screenshot({ path: process.env.SHOT_DIR + '/start-symbole.png' })
   await row.first().getByRole('button', { name: 'Termin bearbeiten oder löschen' }).click()
   const d = p.getByRole('dialog').first()
-  const sec = d.getByRole('region', { name: 'Bus und Kamera' })
+  const sec = d.getByRole('region', { name: 'Bus' })
   await sec.waitFor()
-  ok('Bereich „Bus und Kamera“ im Bearbeiten', await sec.isVisible())
+  ok('Bereich „Bus“ im Bearbeiten', await sec.isVisible())
   ok('Gebuchter Bus angezeigt', await sec.getByText(/Bus 1, Abfahrt 13:30/).isVisible())
-  ok(
-    'Kamera als reserviert angezeigt',
-    await sec.getByText('für dieses Spiel reserviert').isVisible(),
-  )
+  const veoBox = d.getByLabel('🎥 Veo-Kamera reservieren')
+  ok('Kamera-Häkchen im Bearbeiten, gesetzt', await veoBox.isChecked())
 
   // Abfahrt ändern
   await sec.getByRole('button', { name: 'Ändern' }).click()
@@ -80,24 +78,54 @@ const U11 = '30000000-0000-0000-0000-000000000011'
   await sec.getByRole('button', { name: 'Bus 1 entfernen' }).click()
   await p.waitForTimeout(1200)
   ok('Bus 1 entfernt', q(`select count(*) from bus_trips where event_id='${id}'`) === '1')
-  // Kamera freigeben und wieder reservieren
-  await sec.getByRole('button', { name: 'Freigeben' }).click()
-  await p.waitForTimeout(1200)
-  ok(
-    'Kamera freigegeben',
-    q(`select count(*) from camera_reservations where event_id='${id}'`) === '0',
-  )
-  await sec.getByRole('button', { name: 'Reservieren' }).click()
-  await p.waitForTimeout(1200)
-  ok(
-    'Kamera wieder reserviert',
-    q(`select count(*) from camera_reservations where event_id='${id}'`) === '1',
-  )
   if (process.env.SHOT_DIR) {
-    await sec.scrollIntoViewIfNeeded()
+    await veoBox.scrollIntoViewIfNeeded()
     await p.screenshot({ path: process.env.SHOT_DIR + '/bus-veo-bearbeiten.png' })
   }
-  await p.keyboard.press('Escape')
+  // Kamera freigeben (Häkchen weg, Speichern) und wieder reservieren
+  const camCount = () => q(`select count(*) from camera_reservations where event_id='${id}'`)
+  await veoBox.uncheck()
+  await d.getByRole('button', { name: 'Speichern' }).click()
+  await d.waitFor({ state: 'detached' })
+  ok('Kamera freigegeben', camCount() === '0')
+  await row.first().getByRole('button', { name: 'Termin bearbeiten oder löschen' }).click()
+  await d.getByLabel('🎥 Veo-Kamera reservieren').check()
+  await d.getByRole('button', { name: 'Speichern' }).click()
+  await d.waitFor({ state: 'detached' })
+  ok('Kamera wieder reserviert', camCount() === '1')
+
+  // „Sonstiges“ mit Bus wird zum Spiel: Kamera direkt im Bearbeiten reservieren
+  const other = q(
+    `insert into events (team_id, type, starts_at, ends_at, note) values ('${U11}','sonstiges',${at('09:00').replace('+ 1', '+ 2')},${at('11:00').replace('+ 1', '+ 2')},'E2E Ausflug') returning id`,
+  ).split('\n')[0]
+  q(
+    `insert into bus_trips (bus_id, event_id, depart_at, return_at) values ('52000000-0000-0000-0000-000000000002','${other}',${at('08:00').replace('+ 1', '+ 2')},${at('12:00').replace('+ 1', '+ 2')})`,
+  )
+  await p.reload()
+  const row2 = p
+    .locator('li')
+    .filter({ hasText: /Sonstiges U11/ })
+    .first()
+  await row2.waitFor()
+  await row2.getByRole('button', { name: 'Termin bearbeiten oder löschen' }).click()
+  ok(
+    'Sonstiges: noch kein Kamera-Häkchen',
+    (await d.getByLabel('🎥 Veo-Kamera reservieren').count()) === 0,
+  )
+  await d.getByLabel('Terminart').selectOption('freundschaftsspiel')
+  await d.getByLabel('Gegner').fill('E2E Freund')
+  await d.getByLabel('Heim / Auswärts').selectOption({ label: 'Auswärts' })
+  ok(
+    'Nach Wechsel zu Spiel: Kamera-Häkchen da',
+    await d.getByLabel('🎥 Veo-Kamera reservieren').isVisible(),
+  )
+  await d.getByLabel('🎥 Veo-Kamera reservieren').check()
+  await d.getByRole('button', { name: 'Speichern' }).click()
+  await d.waitFor({ state: 'detached' })
+  ok(
+    'Spiel (vorher Sonstiges) hat Kamera',
+    q(`select count(*) from camera_reservations where event_id='${other}'`) === '1',
+  )
   await p.goto('http://localhost:5173/anwesenheit/' + U11)
   await p.waitForTimeout(1500)
   const li = p

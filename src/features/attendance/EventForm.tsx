@@ -21,7 +21,7 @@ export interface EventFormResult {
   fieldId?: string
   /** Platzauswahl wie gewählt ('' = kein Platz, `ort:<Name>`, Platz-ID), wenn angezeigt */
   fieldChoice?: string
-  /** Nur bei neuen Spielen: Veo-Kamera gleich reservieren */
+  /** Neue Spiele bzw. Bearbeiten mit `currentVeo`: Veo-Kamera reserviert (false = freigeben) */
   veo?: boolean
 }
 
@@ -39,6 +39,10 @@ interface Props {
   defaultDate?: string
   /** Beim Bearbeiten: bisheriger Platz (Buchung des Termins) – Platzwahl wird angezeigt */
   currentField?: { fieldId: string; isRequest: boolean } | null
+  /** Beim Bearbeiten: ist die Veo-Kamera für diesen Termin reserviert? – Häkchen wird angezeigt */
+  currentVeo?: boolean
+  /** Beim Bearbeiten: anderes Spiel, das die Kamera zu dieser Zeit hat (z. B. „U13 am 05.01. 15:00“) */
+  veoConflict?: string | null
 }
 
 /** Einzeltermin anlegen oder bearbeiten; bei Serienterminen mit Auswahl des Umfangs. */
@@ -52,6 +56,8 @@ export function EventForm({
   allowField,
   defaultDate,
   currentField,
+  currentVeo,
+  veoConflict,
 }: Props) {
   const start = event
     ? toZoned(event.starts_at)
@@ -71,7 +77,8 @@ export function EventForm({
   const isSeries = !!event?.series_id
   const timeError = endTime && endTime <= startTime ? 'Das Ende muss nach dem Beginn liegen.' : ''
   const [bus, setBus] = useState<BusChoice | null>(null)
-  const [veo, setVeo] = useState(false)
+  const [veo, setVeo] = useState(!!currentVeo)
+  const showVeo = (!event || currentVeo !== undefined) && isGame(type)
   const game = isGame(type)
   const showBus = !!allowBus && busPossible(type, game && home ? home === 'heim' : null)
   const busError = showBus && bus ? busChoiceError(bus) : ''
@@ -95,7 +102,7 @@ export function EventForm({
     onSave({
       fieldId: showField && fieldId && !extraPlace ? fieldId : undefined,
       fieldChoice: showField ? fieldId : undefined,
-      veo: !event && isGame(type) ? veo : undefined,
+      veo: showVeo ? veo : currentVeo ? false : undefined,
       bus:
         showBus && bus
           ? {
@@ -243,16 +250,24 @@ export function EventForm({
           current={currentField ?? undefined}
         />
       )}
-      {!event && game && (
-        <label className="flex min-h-11 items-center gap-2 rounded-lg bg-slate-50 px-3">
-          <input
-            type="checkbox"
-            className="h-5 w-5"
-            checked={veo}
-            onChange={(e) => setVeo(e.target.checked)}
-          />
-          🎥 Veo-Kamera reservieren
-        </label>
+      {showVeo && (
+        <div className="rounded-lg bg-slate-50 px-3">
+          <label className="flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              className="h-5 w-5"
+              checked={veo}
+              onChange={(e) => setVeo(e.target.checked)}
+            />
+            🎥 Veo-Kamera reservieren
+          </label>
+          {veo && !currentVeo && veoConflict && (
+            <p className="pb-2 text-sm text-amber-800">
+              Zu dieser Zeit schon vergeben ({veoConflict}). Verschieb den Termin oder gib die
+              Kamera dort frei.
+            </p>
+          )}
+        </div>
       )}
       {showBus && <BusFields date={date} startTime={startTime} value={bus} onChange={setBus} />}
       <ErrorText>{timeError || busError || error}</ErrorText>

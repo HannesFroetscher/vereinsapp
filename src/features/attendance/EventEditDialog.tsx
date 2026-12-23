@@ -6,9 +6,9 @@ import { Button } from '../../components/ui/Button'
 import { ErrorText } from '../../components/ui/form'
 import { Modal } from '../../components/ui/Modal'
 import { EventBusInfo } from '../buses/EventBusInfo'
-import { EventCameraInfo } from '../camera/EventCameraInfo'
+import { useCameraConflict, useCameraReservations, useSetCamera } from '../camera/api'
 import { useTeam } from '../teams/api'
-import { busPossible, isGame } from './eventLabels'
+import { busPossible } from './eventLabels'
 import { useDeleteEvent, useUpdateEvent, type EventRow, type Scope } from './api'
 import { EventForm, type EventFormResult } from './EventForm'
 
@@ -21,7 +21,10 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
   const isSeries = !!event.series_id
   const team = useTeam(event.team_id)
   const showBus = busPossible(event.type, event.is_home)
-  const showCamera = isGame(event.type)
+  const camera = useCameraReservations()
+  const currentVeo = camera.data?.has(event.id) ?? false
+  const veoConflict = useCameraConflict(event.id, !camera.isLoading && !currentVeo)
+  const setCamera = useSetCamera()
   const changeField = useChangeEventField()
   const venues = useVenues()
   const day = toZoned(event.starts_at).date
@@ -56,6 +59,9 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
       await update.mutateAsync({ event, ...r, values })
       if (target !== undefined && (target !== null || linked.length > 0))
         await changeField.mutateAsync({ eventId: event.id, fieldId: target })
+      // Kamera nach dem Speichern (neue Zeit) reservieren bzw. freigeben
+      if (r.veo !== undefined && r.veo !== currentVeo)
+        await setCamera.mutateAsync({ eventId: event.id, on: r.veo })
       onClose()
     } catch {
       // Meldung zeigt das Formular
@@ -66,27 +72,29 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
     <Modal title="Termin bearbeiten" onClose={onClose}>
       {!confirmDelete ? (
         <>
-          {bookings.isLoading || venues.isLoading ? null : (
+          {bookings.isLoading || venues.isLoading || camera.isLoading ? null : (
             <EventForm
               event={event}
-              busy={update.isPending || changeField.isPending}
+              busy={update.isPending || changeField.isPending || setCamera.isPending}
               error={
                 update.error?.message ??
                 (changeField.error
                   ? `Termin gespeichert, Platz nicht geändert: ${bookingError(changeField.error.message)}`
-                  : undefined)
+                  : setCamera.error
+                    ? `Termin gespeichert, Kamera nicht geändert: ${setCamera.error.message}`
+                    : undefined)
               }
+              currentVeo={currentVeo}
+              veoConflict={veoConflict.data ?? null}
               currentField={currentField}
               onCancel={onClose}
               onSave={(r) => void save(r)}
             />
           )}
-          {(showBus || showCamera) && (
-            <section aria-label="Bus und Kamera" className="mt-4">
-              <h3 className="text-sm font-semibold text-slate-700">Bus und Kamera</h3>
-              <p className="text-xs text-slate-500">Änderungen hier werden sofort gespeichert.</p>
-              {showBus && <EventBusInfo event={event} teamName={team.data?.name ?? ''} canBook />}
-              {showCamera && <EventCameraInfo eventId={event.id} canEdit />}
+          {showBus && (
+            <section aria-label="Bus" className="mt-4">
+              <p className="text-xs text-slate-500">Änderungen am Bus werden sofort gespeichert.</p>
+              <EventBusInfo event={event} teamName={team.data?.name ?? ''} canBook />
             </section>
           )}
           <hr className="my-4 border-slate-200" />

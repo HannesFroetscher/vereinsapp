@@ -178,8 +178,9 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Symbole 🚌/🎥 in Listen** (`src/features/buses/EventIcons.tsx`): Start (Heute, Demnächst),
   Präsenzen-Terminliste und Kalender zeigen hinter dem Termin, ob ein Bus eingeplant bzw. die
   Veo-Kamera reserviert ist.
-- **Termin bearbeiten – Bus und Kamera**: `EventEditDialog` zeigt bei Bus-Terminen
-  `EventBusInfo` und bei Spielen `EventCameraInfo` (Änderungen dort sofort gespeichert).
+- **Termin bearbeiten – Bus und Kamera**: `EventEditDialog` zeigt bei Bus-Terminen `EventBusInfo`
+  (Änderungen sofort gespeichert). Die Veo-Kamera ist ein Häkchen im `EventForm` (`currentVeo`,
+  Hinweis `veoConflict`), folgt der gewählten Terminart und wird beim Speichern reserviert/freigegeben.
 - **Veo-Kamera** (`src/features/camera/`, Migration `20261222130000_veo_camera.sql`): in der
   Termin-Ansicht von Spielen reservieren/freigeben (`EventCameraInfo`, zeigt belegendes Spiel über
   RPC `camera_conflict`), beim neuen Spiel per Häkchen, im Kalender „🎥 Veo“.
