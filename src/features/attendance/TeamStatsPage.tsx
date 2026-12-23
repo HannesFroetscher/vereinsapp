@@ -31,7 +31,8 @@ export function TeamStatsPage() {
   const season = useSeason(team.data?.season_id)
   const canEdit = useCanEditTeam(teamId)
   const [filter, setFilter] = useState<EventFilter>('alle')
-  const [sort, setSort] = useState<Sort>('name')
+  // Standard: nach Anwesenheit absteigend (Name bleibt wählbar)
+  const [sort, setSort] = useState<Sort>('pct')
   const [view, setView] = useState<'tabelle' | 'matrix'>('tabelle')
   const [exporting, setExporting] = useState(false)
   const [showKpis, setShowKpis] = useState(false)
@@ -45,9 +46,9 @@ export function TeamStatsPage() {
   const stats = useMemo(() => {
     if (!matrix.data) return { players: [], staff: [] }
     const s = (people: typeof grouped.players) => computeStats({ ...matrix.data, people }, filter)
-    const players = s(grouped.players)
-    if (sort === 'pct') players.sort((a, b) => b.pct - a.pct)
-    return { players, staff: s(grouped.staff) }
+    const byPct = (rows: PersonStats<(typeof grouped.players)[number]>[]) =>
+      sort === 'pct' ? rows.sort((a, b) => b.present - a.present || b.pct - a.pct) : rows
+    return { players: byPct(s(grouped.players)), staff: byPct(s(grouped.staff)) }
   }, [matrix.data, grouped, filter, sort])
 
   const kpis = useMemo(
@@ -102,7 +103,7 @@ export function TeamStatsPage() {
               {
                 events,
                 marks: matrix.data!.marks,
-                people: [...grouped.players, ...grouped.staff],
+                people: [...stats.players, ...stats.staff].map((r) => r.person),
               },
               exportFileName(team.data!.name, season.data?.name ?? ''),
             )
@@ -147,8 +148,8 @@ export function TeamStatsPage() {
           events={events}
           marks={matrix.data.marks}
           people={[
-            ...grouped.players,
-            ...grouped.staff.map((p, i) => (i === 0 ? { ...p, section: 'staff' } : p)),
+            ...stats.players.map((r) => r.person),
+            ...stats.staff.map((r, i) => (i === 0 ? { ...r.person, section: 'staff' } : r.person)),
           ]}
         />
       )}

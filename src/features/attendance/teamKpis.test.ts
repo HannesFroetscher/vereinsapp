@@ -44,6 +44,12 @@ describe('teamKpis', () => {
     expect(k.excused).toBe(3)
     expect(k.unexcused).toBe(1)
   })
+  it('Ø Anwesenheit der TOP-Spieler', () => {
+    // a 4/4, b 3/4, c 2/4, d 1/4 → TOP 2 = (4 + 3) / 8
+    expect(teamKpis(data, 'alle', now, 2)).toMatchObject({ topPct: 87.5, topCount: 2 })
+    // weniger als 8 Spieler: alle zählen
+    expect(k).toMatchObject({ topPct: 62.5, topCount: 4 })
+  })
   it('Gesamteinheiten mit Aufteilung', () => {
     expect(k.trainings).toBe(3)
     expect(k.games).toBe(1)

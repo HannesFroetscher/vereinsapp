@@ -1,6 +1,6 @@
 import { formatDate } from '../../lib/zonedTime'
 import { eventShort } from './eventLabels'
-import type { teamKpis } from './teamKpis'
+import { TOP_N, type teamKpis } from './teamKpis'
 
 const pct = (n: number) => `${n.toLocaleString('de-DE', { minimumFractionDigits: 1 })} %`
 
@@ -23,6 +23,17 @@ export function TeamKpiCards({ k }: { k: ReturnType<typeof teamKpis> }) {
   return (
     <section aria-label="Kennzahlen" className="mb-4 grid grid-cols-2 gap-2 lg:grid-cols-4">
       <Kpi label="Ø Anwesenheit" value={pct(k.avgPct)} sub={`${k.players} Spieler`} />
+      {k.topPct !== null && (
+        <Kpi
+          label={`Ø Anwesenheit TOP ${TOP_N}`}
+          value={pct(k.topPct)}
+          sub={
+            k.topCount < TOP_N
+              ? `nur ${k.topCount} Spieler`
+              : `die ${TOP_N} Spieler mit den meisten Anwesenheiten`
+          }
+        />
+      )}
       <Kpi
         label="Ø Spieler je Termin"
         value={k.avgPresent.toLocaleString('de-DE')}

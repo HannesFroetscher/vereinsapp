@@ -2,6 +2,8 @@ import { isGame } from './eventLabels'
 import { filterEvents, markKey, type EventFilter, type MatrixData } from './matrixStats'
 
 const round1 = (n: number) => Math.round(n * 10) / 10
+/** Kennzahl „Ø Anwesenheit TOP 8“: so viele Spieler mit den meisten Anwesenheiten */
+export const TOP_N = 8
 type Ev = MatrixData['events'][number]
 type Person = MatrixData['people'][number]
 
@@ -13,6 +15,7 @@ export function teamKpis(
   data: { events: Ev[]; people: Person[]; marks: MatrixData['marks'] },
   filter: EventFilter,
   now: Date = new Date(),
+  topN: number = TOP_N,
 ) {
   const events = filterEvents(data.events, filter)
   const players = data.people.filter((p) => p.squad_role === 'spieler')
@@ -33,6 +36,18 @@ export function teamKpis(
   const since = now.getTime() - 28 * 86400000
   const recent = perEvent.filter((x) => Date.parse(x.event.starts_at) >= since)
   const recentPresent = recent.reduce((s, x) => s + x.present, 0)
+
+  // Ø Anwesenheit der topN Spieler mit den meisten Anwesenheiten
+  const presentOf = (p: Person) =>
+    events.filter((e) => data.marks[markKey(e.id, p.id)] === 'anwesend').length
+  const top = players
+    .map(presentOf)
+    .sort((a, b) => b - a)
+    .slice(0, topN)
+  const topPct =
+    top.length && events.length
+      ? round1((100 * top.reduce((s, n) => s + n, 0)) / (top.length * events.length))
+      : null
 
   const below50 = players.filter((p) => {
     if (events.length === 0) return false
@@ -62,5 +77,7 @@ export function teamKpis(
         ? round1((100 * recentPresent) / (recent.length * players.length))
         : null,
     below50,
+    topPct,
+    topCount: top.length,
   }
 }

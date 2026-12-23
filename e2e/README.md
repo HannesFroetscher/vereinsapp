@@ -25,4 +25,5 @@ node e2e/termine-bus-platz.cjs
 | `planung-teilen.cjs`              | Wochenplanung: Platz automatisch und bei der Platzwahl teilen                                                                                                 |
 | `feldplan-zeiten.cjs`             | Feldplan ab 9:00, 16:00 beim Öffnen links (Handy und PC), scrollbar                                                                                           |
 | `bus-veo-bearbeiten.cjs`          | Termin bearbeiten: Bus ändern/hinzufügen/entfernen, Kamera freigeben/reservieren                                                                              |
+| `praesenz-sortierung.cjs`         | Präsenzliste nach Anwesenheit sortiert, Name wählbar, Matrix gleich, Kennzahl TOP 8                                                                           |
 | `feldplan-admin.cjs`              | Feldplan als Admin: vierte Belegung, Sperre, nicht bespielbar, Wochen-Ausdruck                                                                                |
