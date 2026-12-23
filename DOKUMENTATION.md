@@ -177,7 +177,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   nur nicht bespielbar, Sperre oder voll.
 - **Präsenzliste** (`TeamStatsPage`): standardmäßig nach Anwesenheit absteigend (Tabelle, Matrix,
   Excel in gleicher Reihenfolge), Name per Spaltenkopf wählbar; Kennzahl „Ø Anwesenheit TOP 8“
-  (`teamKpis().topPct`, `TOP_N`).
+  (`teamKpis().topPct`, `TOP_N`); angezeigt werden nur Ø Anwesenheit, Ø TOP 8, Ø Spieler je Termin und „Unter 50 %“.
 - **Symbole 🚌/🎥 in Listen** (`src/features/buses/EventIcons.tsx`): Start (Heute, Demnächst),
   Präsenzen-Terminliste und Kalender zeigen hinter dem Termin, ob ein Bus eingeplant bzw. die
   Veo-Kamera reserviert ist.

@@ -69,6 +69,14 @@ const U11 = '30000000-0000-0000-0000-000000000011'
     /\d+,\d %/.test(await card.innerText()),
     await card.innerText(),
   )
+  const labels = await p
+    .locator('section[aria-label=Kennzahlen] > div > p:first-child')
+    .allInnerTexts()
+  ok(
+    'Nur noch 4 Kennzahlen (ohne Fehlzeiten, 4 Wochen, bester/schwächster Termin)',
+    labels.length === 4 && !labels.some((l) => /Fehlzeiten|Letzte|Bester|Schwächster/.test(l)),
+    labels.join(' | '),
+  )
   if (process.env.SHOT_DIR)
     await p.screenshot({ path: process.env.SHOT_DIR + '/praesenz-sortierung.png' })
   await b.close()
