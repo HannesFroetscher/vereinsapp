@@ -91,6 +91,13 @@ export function FieldsPage() {
     go(addDays(d, 1 - weekdayOf(d)))
     window.scrollTo({ top: 0 })
   }
+  /** Heute: aktuelle Woche, zum heutigen Tag scrollen (auch wenn das Datum schon gewählt ist) */
+  const goToday = () => {
+    go(today)
+    requestAnimationFrame(() =>
+      document.getElementById(`tag-${today}`)?.scrollIntoView({ block: 'start' }),
+    )
+  }
   const step = 7
   const scrollTo = params.get('datum')
   useEffect(() => {
@@ -123,6 +130,9 @@ export function FieldsPage() {
           />
           <Button variant="ghost" aria-label="Vor" onClick={() => goWeek(addDays(date, step))}>
             →
+          </Button>
+          <Button variant="secondary" onClick={goToday}>
+            Heute
           </Button>
         </div>
         <Link
@@ -186,6 +196,11 @@ export function FieldsPage() {
             >
               <h2 className="mb-2 text-sm font-semibold tracking-wide text-slate-500 uppercase">
                 {formatDate(toUtcIso(d, '12:00'))}
+                {d === today && (
+                  <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs text-white normal-case">
+                    Heute
+                  </span>
+                )}
               </h2>
               <DayGrid
                 date={d}

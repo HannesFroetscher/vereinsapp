@@ -178,7 +178,8 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
 - **Kabinen in der Wochenplanung**: werden nicht mehr automatisch verteilt (Trainings-Vorschläge
   und `GameDialog` starten leer), nur von Hand. `assignGameCabins`/Kabinenlogik in `distribute.ts`
   bleibt ungenutzt bestehen.
-- **Feldplan Wochenwechsel**: Vor/Zurück springt auf den Montag und scrollt nach oben.
+- **Feldplan Wochenwechsel**: Vor/Zurück springt auf den Montag und scrollt nach oben. Knopf „Heute“
+  springt in die aktuelle Woche und scrollt zum heutigen Tag (Überschrift mit Markierung „Heute“).
 - **Live-Datenbank wach halten**: `.github/workflows/keepalive.yml` ruft täglich mit dem öffentlichen
   Schlüssel die REST-API ab (Gratis-Tarif pausiert nach 7 Tagen ohne Zugriff).
 - **Präsenzliste** (`TeamStatsPage`): standardmäßig nach Anwesenheit absteigend (Tabelle, Matrix,
