@@ -18,7 +18,7 @@ jobs:
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       PROJECT_REF: rjulkgxjxjzzqnbpucyi
-      SITE_URL: https://vereinsapp-1sq.pages.dev
+      SITE_URL: https://afc-stmartin-moos.pages.dev
       EMAIL: ${{ inputs.email }}
       FULL_NAME: ${{ inputs.full_name }}
     steps:

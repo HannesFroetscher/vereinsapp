@@ -11,7 +11,7 @@ Spielernotizen, Termine und Trainingsserien, Anwesenheit mit Auswertung und Exce
 Spielerlisten-Import für Admins und die Verwaltung (Trainer, Saisonen, Mannschaften). Es folgen
 Feldeinteilung, Trainingsprinzipien und Trainingsinhalte.
 
-- Produktion: https://vereinsapp-1sq.pages.dev (Supabase-Projekt `vereinsapp`, Ref `rjulkgxjxjzzqnbpucyi`)
+- Produktion: https://afc-stmartin-moos.pages.dev (alte Adresse https://vereinsapp-1sq.pages.dev läuft übergangsweise weiter) (Supabase-Projekt `vereinsapp`, Ref `rjulkgxjxjzzqnbpucyi`)
 - Entwicklung: Supabase-Projekt `vereinsapp-dev` (Ref `wbivpvhudmsiiphwutjy`) bzw. lokal per Supabase CLI
 - Einstieg im Code: `src/main.tsx` → `src/App.tsx` → `src/router.tsx`
 
