@@ -86,6 +86,11 @@ export function FieldsPage() {
   }
 
   const go = (d: string) => setParams({ datum: d }, { replace: true })
+  /** Woche weiterschalten: Ansicht beginnt oben beim Montag */
+  const goWeek = (d: string) => {
+    go(addDays(d, 1 - weekdayOf(d)))
+    window.scrollTo({ top: 0 })
+  }
   const step = 7
   const scrollTo = params.get('datum')
   useEffect(() => {
@@ -106,7 +111,7 @@ export function FieldsPage() {
       <PageHeader title="Feldeinteilung" />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
-          <Button variant="ghost" aria-label="Zurück" onClick={() => go(addDays(date, -step))}>
+          <Button variant="ghost" aria-label="Zurück" onClick={() => goWeek(addDays(date, -step))}>
             ←
           </Button>
           <input
@@ -116,7 +121,7 @@ export function FieldsPage() {
             value={date}
             onChange={(e) => e.target.value && go(e.target.value)}
           />
-          <Button variant="ghost" aria-label="Vor" onClick={() => go(addDays(date, step))}>
+          <Button variant="ghost" aria-label="Vor" onClick={() => goWeek(addDays(date, step))}>
             →
           </Button>
         </div>

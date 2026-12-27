@@ -83,7 +83,14 @@ export function TrainingsTab({ monday }: { monday: string }) {
         .map((b) => ({ team_id: b.team_id!, field_id: b.field_id })),
       firstTeamIds: new Set(teams.filter((t) => isFirstTeam(t.name)).map((t) => t.id)),
     })
-    setRows(proposals.map((p) => ({ ...p, include: p.status === 'neu' })))
+    // Kabinen nicht automatisch verteilen – nur von Hand eintragen
+    setRows(
+      proposals.map((p) => ({
+        ...p,
+        cabin: p.status === 'neu' ? null : p.cabin,
+        include: p.status === 'neu',
+      })),
+    )
   }
 
   /**
@@ -177,7 +184,7 @@ export function TrainingsTab({ monday }: { monday: string }) {
           Ort vor. Ist keiner frei, teilt sie einen Platz mit einem anderen Training (höchstens 3
           Mannschaften). Auch bei der Platzwahl kannst du belegte Plätze teilen. Wer in den letzten{' '}
           {HISTORY_WEEKS} Wochen öfter auf Kunstrasen war, kommt eher auf Naturrasen (und umgekehrt)
-          und wechselt den Platz. Kabinen 2–5, die Erste Mannschaft 1.
+          und wechselt den Platz. Kabinen trägst du bei Bedarf selbst ein.
         </p>
         <Button disabled={!ready || !(slots.data ?? []).length} onClick={plan}>
           Woche planen

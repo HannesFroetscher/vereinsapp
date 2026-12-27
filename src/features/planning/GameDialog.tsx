@@ -8,15 +8,8 @@ import { bookingError, type BookingRow } from '../fields/api'
 import { fromMin, occupied, toMin } from '../fields/grid'
 import type { Team } from '../teams/api'
 import { GAME_TYPES, useSaveGame, type WeekGame } from './api'
-import { assignGameCabins, type PlanField } from './distribute'
-import {
-  defaultGameMinutes,
-  fmtDay,
-  gameFieldOptions,
-  isFirstTeam,
-  MAX_TEAMS,
-  WARMUP_MINUTES,
-} from './games'
+import type { PlanField } from './distribute'
+import { defaultGameMinutes, fmtDay, gameFieldOptions, MAX_TEAMS, WARMUP_MINUTES } from './games'
 
 type GameType = (typeof GAME_TYPES)[number]
 type Venue = { id: string; name: string; fields: (PlanField & { full_field_key: string | null })[] }
@@ -27,7 +20,7 @@ const WARMUPS = [0, 15, 30, 45, 60]
 
 /**
  * Spiel eintragen (oder für ein vorhandenes Spiel Platz und Kabinen zuweisen). Heimspiele buchen
- * das Feld je nach Bedarf der Mannschaft (halb/ganz); Kabinen werden vorgeschlagen.
+ * das Feld je nach Bedarf der Mannschaft (halb/ganz); Kabinen trägt der Admin von Hand ein.
  */
 export function GameDialog({
   monday,
@@ -92,17 +85,9 @@ export function GameDialog({
   // sonst ein Platz, der noch geteilt werden kann (höchstens 2 Mannschaften)
   const firstShared = options.find((o) => !blocked(o.fieldIds) && usage(o.fieldIds) < MAX_TEAMS)
   const chosen = options.find((o) => o.key === optionKey) ?? firstFree ?? firstShared ?? null
-  const fieldVenue = new Map(venues.flatMap((v) => v.fields.map((f) => [f.id, v.id] as const)))
-  const suggestion =
-    chosen && team
-      ? assignGameCabins(
-          { field_id: chosen.fieldIds[0], date, ...times, firstTeam: isFirstTeam(team.name) },
-          dayBookings,
-          fieldVenue,
-        )
-      : { cabin: null, cabin_guest: null }
-  const cabinValue = cabin ?? suggestion.cabin ?? ''
-  const guestValue = cabinGuest ?? suggestion.cabin_guest ?? ''
+  // Kabinen werden nicht automatisch verteilt, nur von Hand eingetragen
+  const cabinValue = cabin ?? ''
+  const guestValue = cabinGuest ?? ''
 
   const canSave = !!teamId && (!isHome || (!!chosen && !blocked(chosen.fieldIds)))
 
@@ -328,13 +313,6 @@ export function GameDialog({
                 />
               </Field>
             </div>
-            {chosen &&
-              ((!suggestion.cabin && cabin === null) ||
-                (!suggestion.cabin_guest && cabinGuest === null)) && (
-                <p className="text-sm text-amber-800">
-                  Nicht für alle eine freie Kabine gefunden – bitte von Hand eintragen.
-                </p>
-              )}
             <p className="text-sm text-slate-600">
               {fmtDay(date)}, Platz {time(from)}–{time(end)} (graues Kästchen davor)
             </p>
