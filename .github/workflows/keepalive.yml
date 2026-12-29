@@ -19,8 +19,17 @@ jobs:
         run: |
           set -a; . ./.env.production; set +a
           key="$VITE_SUPABASE_ANON_KEY"
-          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+          status=$(curl -sS -o antwort.json -w '%{http_code}' \
             "$VITE_SUPABASE_URL/rest/v1/teams?select=id&limit=1" \
             -H "apikey: $key" -H "Authorization: Bearer $key")
-          echo "HTTP $status"
-          [ "$status" -lt 400 ] || { echo "::error::Abruf fehlgeschlagen (HTTP $status)"; exit 1; }
+          code=$(jq -r '.code? // empty' antwort.json 2>/dev/null || true)
+          echo "HTTP $status, Code ${code:-keiner}"
+          # Ohne Anmeldung darf niemand Tabellen lesen. Postgres lehnt deshalb mit 42501 (keine
+          # Berechtigung) ab, was PostgREST als HTTP 401 meldet. Diese Antwort kommt aus der
+          # Datenbank selbst, sie ist also wach. Alles andere ab 400 ist ein echter Fehler.
+          if [ "$status" = 401 ] && [ "$code" = 42501 ]; then
+            echo "Datenbank hat geantwortet (Zugriff ohne Anmeldung wie gewollt gesperrt)."
+          elif [ "$status" -lt 200 ] || [ "$status" -ge 400 ]; then
+            echo "::error::Abruf fehlgeschlagen (HTTP $status, Code ${code:-keiner})"
+            exit 1
+          fi
