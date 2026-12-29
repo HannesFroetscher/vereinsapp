@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
+import { TimeInput } from '../../components/ui/TimeInput'
 import { Modal } from '../../components/ui/Modal'
 import { toUtcIso, toZoned } from '../../lib/zonedTime'
 import {
@@ -92,21 +93,10 @@ export function ClubEventDialog({
             />
           </Field>
           <Field label="Beginn">
-            <input
-              type="time"
-              className={inputClass}
-              value={from}
-              required
-              onChange={(e) => setFrom(e.target.value)}
-            />
+            <TimeInput label="Beginn" required value={from} onChange={setFrom} />
           </Field>
           <Field label="Ende (optional)">
-            <input
-              type="time"
-              className={inputClass}
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
+            <TimeInput label="Ende" value={to} onChange={setTo} />
           </Field>
         </div>
         <Field label="Ort">

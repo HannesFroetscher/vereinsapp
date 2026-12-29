@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
+import { TimeInput } from '../../components/ui/TimeInput'
 import { todayZoned } from '../../lib/zonedTime'
 import type { EventInsert } from './api'
 import { eventLabel, WEEKDAYS, type EventType } from './eventLabels'
@@ -93,22 +94,10 @@ export function SeriesForm({ teamId, defaultTo, busy, error, onSave, onCancel }:
       </fieldset>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Beginn">
-          <input
-            type="time"
-            required
-            className={inputClass}
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-          />
+          <TimeInput label="Beginn" required value={startTime} onChange={setStartTime} />
         </Field>
         <Field label="Ende">
-          <input
-            type="time"
-            required
-            className={inputClass}
-            value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
-          />
+          <TimeInput label="Ende" required value={endTime} onChange={setEndTime} />
         </Field>
         <Field label="Startdatum">
           <input

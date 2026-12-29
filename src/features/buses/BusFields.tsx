@@ -1,4 +1,5 @@
 import { Field, inputClass } from '../../components/ui/form'
+import { TimeInput } from '../../components/ui/TimeInput'
 import { addDays, toUtcIso } from '../../lib/zonedTime'
 import { fromMin, toMin } from '../fields/grid'
 import { useBuses, useBusTrips } from './api'
@@ -90,19 +91,19 @@ export function BusFields({
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Abfahrt">
-          <input
-            type="time"
-            className={inputClass}
+          <TimeInput
+            label="Abfahrt"
+            required
             value={value.depart}
-            onChange={(e) => e.target.value && set({ depart: e.target.value })}
+            onChange={(v) => v && set({ depart: v })}
           />
         </Field>
         <Field label="Rückkehr">
-          <input
-            type="time"
-            className={inputClass}
+          <TimeInput
+            label="Rückkehr"
+            required
             value={value.back}
-            onChange={(e) => e.target.value && set({ back: e.target.value })}
+            onChange={(v) => v && set({ back: v })}
           />
         </Field>
       </div>
