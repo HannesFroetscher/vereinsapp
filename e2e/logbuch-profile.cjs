@@ -33,7 +33,10 @@ const shot = (p, name) =>
   await a.getByLabel('Name', { exact: true }).fill('Bea Betreuerin')
   await a.getByLabel('Benutzername').fill('bea.test')
   await a.getByLabel(/^Passwort/).fill('geheim12345')
-  await a.locator('form').getByLabel(/^Rolle/).selectOption({ label: 'Betreuer' })
+  await a
+    .locator('form')
+    .getByLabel(/^Rolle/)
+    .selectOption({ label: 'Betreuer' })
   await a.getByLabel('U11').check()
   await a.getByRole('button', { name: 'Profil anlegen' }).click()
   await a.getByText('wurde angelegt').waitFor()
