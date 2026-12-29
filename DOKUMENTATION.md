@@ -113,6 +113,9 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   Alle/Training/Spiele, Excel-Export mit Zeile „Gesamt Einheiten“). Startseite: Karte „Heute“. Zeitrechnung ohne Zusatzbibliothek
   in `src/lib/zonedTime.ts` (Europe/Rome, Zeitumstellung getestet). Serien erzeugt
   `generateSeries` (max. 300 Termine), Uhrzeitänderungen `applyTimeChange`.
+- **Uhrzeiten eingeben** (`src/components/ui/TimeInput.tsx`): in allen Formularen gleich. Am PC das
+  normale Uhrzeit-Feld, auf Touch-Geräten zwei Auswahllisten (Stunde, Minute im 5-Minuten-Raster),
+  weil die eingebaute Android-Uhr ihre Knöpfe zum Bestätigen auf manchen Handys nicht zeigt.
 - **„Alle anwesend“** in `AttendancePage`: sind alle markiert, wird der Knopf zu „Alle abwesend“
   und setzt alle Einträge zurück (Rückfrage nur, wenn E/U dabei sind).
 - **Kalender** (`src/features/calendar/`, `/kalender`, eigener Reiter): Monatsraster Mo–So

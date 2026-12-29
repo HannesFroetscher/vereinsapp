@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
+import { TimeInput } from '../../components/ui/TimeInput'
 import { Modal } from '../../components/ui/Modal'
 import { toUtcIso, toZoned } from '../../lib/zonedTime'
 import { useSaveTrip, type AwayGame, type BusTrip } from './api'
@@ -101,12 +102,11 @@ export function TripDialog({
             />
           </Field>
           <Field label="Abfahrt Uhrzeit">
-            <input
-              type="time"
-              step={300}
-              className={inputClass}
+            <TimeInput
+              label="Abfahrt Uhrzeit"
+              required
               value={depTime}
-              onChange={(e) => e.target.value && setDepTime(e.target.value)}
+              onChange={(v) => v && setDepTime(v)}
             />
           </Field>
           <Field label="Rückkehr Datum">
@@ -118,12 +118,11 @@ export function TripDialog({
             />
           </Field>
           <Field label="Rückkehr Uhrzeit">
-            <input
-              type="time"
-              step={300}
-              className={inputClass}
+            <TimeInput
+              label="Rückkehr Uhrzeit"
+              required
               value={retTime}
-              onChange={(e) => e.target.value && setRetTime(e.target.value)}
+              onChange={(v) => v && setRetTime(v)}
             />
           </Field>
         </div>

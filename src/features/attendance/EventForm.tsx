@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
+import { TimeInput } from '../../components/ui/TimeInput'
 import { addDays, toUtcIso, toZoned, todayZoned } from '../../lib/zonedTime'
 import { BusFields } from '../buses/BusFields'
 import { busChoiceError, type BusChoice } from '../buses/trips'
@@ -207,21 +208,10 @@ export function EventForm({
           />
         </Field>
         <Field label="Beginn">
-          <input
-            type="time"
-            required
-            className={inputClass}
-            value={startTime}
-            onChange={(e) => setStartTime(e.target.value)}
-          />
+          <TimeInput label="Beginn" required value={startTime} onChange={setStartTime} />
         </Field>
         <Field label="Ende (optional)">
-          <input
-            type="time"
-            className={inputClass}
-            value={endTime}
-            onChange={(e) => setEndTime(e.target.value)}
-          />
+          <TimeInput label="Ende" value={endTime} onChange={setEndTime} />
         </Field>
         <Field label="Ort (optional)">
           <input
