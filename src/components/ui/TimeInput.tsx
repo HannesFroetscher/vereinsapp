@@ -9,24 +9,31 @@ interface Props {
   onChange: (value: string) => void
   /** Pflichtfeld: „–“ (keine Uhrzeit) ist dann nicht wählbar */
   required?: boolean
+  /** Erlaubte Minutenschritte, z. B. 15 wie im Feldplan. Ohne Angabe: Listen in 5ern, PC frei */
+  stepMinutes?: number
 }
 
 const two = (n: number) => String(n).padStart(2, '0')
 const HOURS = Array.from({ length: 24 }, (_, i) => two(i))
-const MINUTES = Array.from({ length: 12 }, (_, i) => two(i * 5))
 
 /**
  * Uhrzeit-Feld. Auf Touch-Geräten zwei Auswahllisten statt der eingebauten Uhr: Deren Knöpfe zum
  * Bestätigen sind auf manchen Android-Handys nicht zu sehen, und die App kann sie nicht gestalten.
+ * Eine schon gespeicherte Zeit außerhalb der Schritte (z. B. 10:32) bleibt, bis man sie ändert.
  */
-export function TimeInput({ label, value, onChange, required }: Props) {
+export function TimeInput({ label, value, onChange, required, stepMinutes }: Props) {
   const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches ?? false)
+
+  const [initial] = useState(value)
 
   if (!touch)
     return (
       <input
         type="time"
         required={required}
+        // min legt den Startpunkt der Schritte fest (sonst zählt der Browser ab dem aktuellen Wert)
+        min={stepMinutes && '00:00'}
+        step={stepMinutes && value !== initial ? stepMinutes * 60 : undefined}
         className={inputClass}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -34,8 +41,11 @@ export function TimeInput({ label, value, onChange, required }: Props) {
     )
 
   const [hour = '', minute = ''] = value.split(':')
-  // Schon gespeicherte Zeiten wie 10:32 bleiben erhalten
-  const minutes = !minute || MINUTES.includes(minute) ? MINUTES : [...MINUTES, minute].sort()
+  const step = stepMinutes ?? 5
+  const grid = Array.from({ length: 60 / step }, (_, i) => two(i * step))
+  const minutes = !minute || grid.includes(minute) ? grid : [...grid, minute].sort()
+  // Neue Stunde: Minuten außerhalb der Schritte auf den Schritt davor setzen
+  const gridMinute = two(Math.floor(Number(minute) / step) * step)
   const selectClass = `${inputClass} min-w-0 flex-1 px-1.5!`
 
   return (
@@ -45,7 +55,7 @@ export function TimeInput({ label, value, onChange, required }: Props) {
         required={required}
         className={selectClass}
         value={hour}
-        onChange={(e) => onChange(e.target.value && `${e.target.value}:${minute || '00'}`)}
+        onChange={(e) => onChange(e.target.value && `${e.target.value}:${gridMinute}`)}
       >
         {(!required || !hour) && <option value="">–</option>}
         {HOURS.map((h) => (

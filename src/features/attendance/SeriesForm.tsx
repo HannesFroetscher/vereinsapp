@@ -3,6 +3,7 @@ import { Button } from '../../components/ui/Button'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { TimeInput } from '../../components/ui/TimeInput'
 import { todayZoned } from '../../lib/zonedTime'
+import { SLOT_MINUTES } from '../fields/grid'
 import type { EventInsert } from './api'
 import { eventLabel, WEEKDAYS, type EventType } from './eventLabels'
 import { generateSeries } from './recurrence'
@@ -94,10 +95,22 @@ export function SeriesForm({ teamId, defaultTo, busy, error, onSave, onCancel }:
       </fieldset>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Beginn">
-          <TimeInput label="Beginn" required value={startTime} onChange={setStartTime} />
+          <TimeInput
+            label="Beginn"
+            stepMinutes={SLOT_MINUTES}
+            required
+            value={startTime}
+            onChange={setStartTime}
+          />
         </Field>
         <Field label="Ende">
-          <TimeInput label="Ende" required value={endTime} onChange={setEndTime} />
+          <TimeInput
+            label="Ende"
+            stepMinutes={SLOT_MINUTES}
+            required
+            value={endTime}
+            onChange={setEndTime}
+          />
         </Field>
         <Field label="Startdatum">
           <input

@@ -1,16 +1,23 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Field } from './form'
 import { TimeInput } from './TimeInput'
 
-function Harness({ initial, required }: { initial: string; required?: boolean }) {
+function Harness({
+  initial,
+  ...props
+}: {
+  initial: string
+  required?: boolean
+  stepMinutes?: number
+}) {
   const [value, setValue] = useState(initial)
   return (
     <>
       <Field label="Beginn">
-        <TimeInput label="Beginn" value={value} onChange={setValue} required={required} />
+        <TimeInput label="Beginn" value={value} onChange={setValue} {...props} />
       </Field>
       <output>{value || 'leer'}</output>
     </>
@@ -50,11 +57,33 @@ describe('TimeInput', () => {
     expect(shown()).toBe('09:00')
   })
 
-  it('behält Minuten außerhalb des 5-Minuten-Rasters', async () => {
+  it('behält gespeicherte Minuten außerhalb der Schritte, bis die Zeit geändert wird', async () => {
     touch(true)
-    render(<Harness initial="10:32" />)
+    render(<Harness initial="10:32" stepMinutes={15} />)
     expect(minute()).toHaveValue('32')
     await userEvent.selectOptions(hour(), '11')
-    expect(shown()).toBe('11:32')
+    expect(shown()).toBe('11:30')
+  })
+
+  it('bietet mit stepMinutes=15 nur Viertelstunden an', () => {
+    touch(true)
+    render(<Harness initial="17:00" stepMinutes={15} />)
+    expect([...minute().querySelectorAll('option')].map((o) => o.textContent)).toEqual([
+      '00',
+      '15',
+      '30',
+      '45',
+    ])
+  })
+
+  it('lässt am PC nur Viertelstunden zu, die gespeicherte Zeit aber stehen', () => {
+    touch(false)
+    render(<Harness initial="10:32" stepMinutes={15} />)
+    const input = screen.getByLabelText<HTMLInputElement>('Beginn')
+    expect(input).toBeValid()
+    fireEvent.change(input, { target: { value: '10:40' } })
+    expect(input).toBeInvalid()
+    fireEvent.change(input, { target: { value: '10:45' } })
+    expect(input).toBeValid()
   })
 })

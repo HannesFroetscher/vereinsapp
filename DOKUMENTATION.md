@@ -114,8 +114,10 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   in `src/lib/zonedTime.ts` (Europe/Rome, Zeitumstellung getestet). Serien erzeugt
   `generateSeries` (max. 300 Termine), Uhrzeitänderungen `applyTimeChange`.
 - **Uhrzeiten eingeben** (`src/components/ui/TimeInput.tsx`): in allen Formularen gleich. Am PC das
-  normale Uhrzeit-Feld, auf Touch-Geräten zwei Auswahllisten (Stunde, Minute im 5-Minuten-Raster),
+  normale Uhrzeit-Feld, auf Touch-Geräten zwei Auswahllisten (Stunde, Minute),
   weil die eingebaute Android-Uhr ihre Knöpfe zum Bestätigen auf manchen Handys nicht zeigt.
+  Termine, Serien und Vereinstermine erlauben nur Viertelstunden wie der Feldplan (`SLOT_MINUTES`),
+  Busse am Handy 5-Minuten-Schritte. Alte Zeiten dazwischen bleiben, bis man sie ändert.
 - **„Alle anwesend“** in `AttendancePage`: sind alle markiert, wird der Knopf zu „Alle abwesend“
   und setzt alle Einträge zurück (Rückfrage nur, wenn E/U dabei sind).
 - **Kalender** (`src/features/calendar/`, `/kalender`, eigener Reiter): Monatsraster Mo–So

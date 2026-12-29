@@ -7,7 +7,7 @@ import { BusFields } from '../buses/BusFields'
 import { busChoiceError, type BusChoice } from '../buses/trips'
 import { FieldPicker } from '../fields/FieldPicker'
 import { useVenues } from '../fields/api'
-import { partnerField, type FieldNeed } from '../fields/grid'
+import { partnerField, SLOT_MINUTES, type FieldNeed } from '../fields/grid'
 import { EXTRA_PLACES, PLACE_PREFIX } from '../../config/club'
 import type { EventRow, EventValues, Scope } from './api'
 import {
@@ -208,10 +208,21 @@ export function EventForm({
           />
         </Field>
         <Field label="Beginn">
-          <TimeInput label="Beginn" required value={startTime} onChange={setStartTime} />
+          <TimeInput
+            label="Beginn"
+            stepMinutes={SLOT_MINUTES}
+            required
+            value={startTime}
+            onChange={setStartTime}
+          />
         </Field>
         <Field label="Ende (optional)">
-          <TimeInput label="Ende" value={endTime} onChange={setEndTime} />
+          <TimeInput
+            label="Ende"
+            stepMinutes={SLOT_MINUTES}
+            value={endTime}
+            onChange={setEndTime}
+          />
         </Field>
         <Field label="Ort (optional)">
           <input
