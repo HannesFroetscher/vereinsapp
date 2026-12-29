@@ -23,6 +23,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          action: string
+          area: string
+          at: string
+          details: NonNullable<Json>
+          id: number
+          ref_id: string | null
+          search: string | null
+          summary: string
+          user_id: string | null
+          user_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          area: string
+          at?: string
+          details?: NonNullable<Json>
+          id?: never
+          ref_id?: string | null
+          search?: never
+          summary: string
+          user_id?: string | null
+          user_name?: string
+        }
+        Update: {
+          action?: string
+          area?: string
+          at?: string
+          details?: NonNullable<Json>
+          id?: never
+          ref_id?: string | null
+          search?: never
+          summary?: string
+          user_id?: string | null
+          user_name?: string
+        }
+        Relationships: []
+      }
       attendance: {
         Row: {
           event_id: string
@@ -1150,6 +1190,14 @@ export type Database = {
       }
     }
     Functions: {
+      activity_diff: { Args: { n: Json; o: Json; tbl: string }; Returns: Json }
+      activity_event: { Args: { p_event: string }; Returns: string }
+      activity_field: { Args: { p_field: string }; Returns: string }
+      activity_label: { Args: { r: Json; tbl: string }; Returns: string }
+      activity_player: { Args: { p_player: string }; Returns: string }
+      activity_profile: { Args: { p_profile: string }; Returns: string }
+      activity_time: { Args: { ts: string }; Returns: string }
+      activity_value: { Args: { key: string; v: string }; Returns: string }
       booking_from: { Args: { p_buffer: boolean; p_start: string }; Returns: string }
       camera_conflict: { Args: { p_event_id: string }; Returns: string }
       camera_range: { Args: { p_event_id: string }; Returns: unknown }
@@ -1165,9 +1213,20 @@ export type Database = {
       set_team_color: { Args: { p_color: string; p_team_id: string }; Returns: undefined }
       team_color_for_name: { Args: { p_name: string }; Returns: string }
       team_of_player: { Args: { p_player_id: string }; Returns: string }
+      write_activity: {
+        Args: {
+          p_action: string
+          p_area: string
+          p_details?: Json
+          p_ref?: string
+          p_summary: string
+          p_user: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
-      app_role: 'trainer' | 'admin'
+      app_role: 'trainer' | 'admin' | 'co_trainer' | 'betreuer'
       attendance_status: 'anwesend' | 'entschuldigt' | 'unentschuldigt'
       booking_kind: 'training' | 'spiel' | 'sperre' | 'sonstiges'
       club_event_kind: 'sitzung' | 'fortbildung' | 'veranstaltung' | 'sonstiges'
@@ -1294,7 +1353,7 @@ export const Constants = {
   },
   public: {
     Enums: {
-      app_role: ['trainer', 'admin'],
+      app_role: ['trainer', 'admin', 'co_trainer', 'betreuer'],
       attendance_status: ['anwesend', 'entschuldigt', 'unentschuldigt'],
       booking_kind: ['training', 'spiel', 'sperre', 'sonstiges'],
       club_event_kind: ['sitzung', 'fortbildung', 'veranstaltung', 'sonstiges'],

@@ -3,6 +3,7 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Page } from '../components/ui/Page'
 import { PageHeader } from '../components/ui/PageHeader'
+import { roleLabel } from '../features/admin/roles'
 import { useAuth } from '../features/auth/useAuth'
 
 export function MorePage() {
@@ -18,7 +19,7 @@ export function MorePage() {
         <p className="text-sm text-slate-600">
           {profile?.username ? `Benutzername: ${profile.username}` : email}
         </p>
-        <p className="mt-1 text-sm text-slate-600">{isAdmin ? 'Admin' : 'Trainer'}</p>
+        <p className="mt-1 text-sm text-slate-600">{roleLabel[profile?.role ?? 'trainer']}</p>
         <Link
           to="/profil"
           className="mt-2 inline-block text-sm font-semibold text-primary underline"

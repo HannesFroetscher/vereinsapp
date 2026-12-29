@@ -5,6 +5,7 @@ import { Card } from '../../components/ui/Card'
 import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { supabase } from '../../lib/supabase'
 import { useManageUser } from '../admin/api'
+import { confirmDeleteUser } from '../admin/deleteUser'
 import { validateNewPassword } from '../auth/passwordRules'
 
 /** Zugang: Admin ändert Benutzername/Passwort fremder Konten und löscht sie; jeder ändert sein eigenes Passwort. */
@@ -177,19 +178,14 @@ function AdminAccess({
         variant="danger"
         disabled={manage.isPending}
         onClick={() => {
-          if (
-            !window.confirm(
-              `Benutzer „${fullName || username || 'ohne Namen'}“ endgültig löschen? Das Konto, die Trainerdaten und die Mannschaftszuordnung werden entfernt. Eingetragene Präsenzen und Termine bleiben.`,
-            )
-          )
-            return
+          if (!confirmDeleteUser(fullName || username || '')) return
           manage.mutate(
             { action: 'delete', user_id: profileId },
             { onSuccess: () => navigate('/admin/trainer', { replace: true }) },
           )
         }}
       >
-        Benutzer löschen
+        Profil löschen
       </Button>
     </div>
   )
