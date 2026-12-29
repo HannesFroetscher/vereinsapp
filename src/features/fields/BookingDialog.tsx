@@ -6,7 +6,7 @@ import { Modal } from '../../components/ui/Modal'
 import { supabase } from '../../lib/supabase'
 import { formatDate, toUtcIso, toZoned } from '../../lib/zonedTime'
 import type { Tables } from '../../lib/database.types'
-import { eventLabel, type EventType } from '../attendance/eventLabels'
+import { eventLabel, isGame, type EventType } from '../attendance/eventLabels'
 import {
   bookingError,
   useBookWithEvent,
@@ -16,12 +16,14 @@ import {
   useVenues,
   type BookingRow,
 } from './api'
+import { WholeFieldOption } from './WholeFieldOption'
 import {
   DEFAULT_TRAINING_MINUTES,
   fieldNeedWarning,
   fromMin,
   occupied,
   OTHER_SUGGESTIONS,
+  partnerField,
   SLOT_MINUTES,
   toMin,
   type FieldInfo,
@@ -37,6 +39,8 @@ const KINDS: [Kind, string][] = [
   ['sperre', 'Platz gesperrt'],
   ['sonstiges', 'Sonstiges (Musikkapelle, Camp, Externe …)'],
 ]
+/** Trainer buchen Trainings und Spiele; alles andere trägt der Admin ein. */
+const TRAINER_KINDS = KINDS.filter(([k]) => k === 'training' || k === 'spiel')
 
 /** Termine einer Mannschaft an einem Tag (zum Verknüpfen). */
 function useTeamEvents(teamId: string, date: string) {
@@ -59,18 +63,18 @@ function useTeamEvents(teamId: string, date: string) {
 
 /** Text für den Hinweis „bitte absprechen“: „U13 (Trainer: Toni Testtrainer)“ */
 function whoText(rows: BookingRow[]) {
-  return rows
-    .map((b) => {
-      const name = b.teams?.name ?? (b.kind === 'sonstiges' ? (b.note ?? 'Sonstiges') : 'Belegung')
-      const t = trainerNames(b)
-      return t ? `${name} (Trainer: ${t})` : name
-    })
-    .join(', ')
+  const names = rows.map((b) => {
+    const name = b.teams?.name ?? (b.kind === 'sonstiges' ? (b.note ?? 'Sonstiges') : 'Belegung')
+    const t = trainerNames(b)
+    return t ? `${name} (Trainer: ${t})` : name
+  })
+  // ganzes Feld: dieselbe Mannschaft auf beiden Hälften nur einmal nennen
+  return [...new Set(names)].join(', ')
 }
 
 /**
- * Buchung anlegen oder (Admin) bearbeiten. Trainer: nur eigene Mannschaft, nur Training, Ende
- * höchstens `maxEnd`. In einer nicht freigegebenen Woche (`weekOpen` false) tragen Trainer
+ * Buchung anlegen oder (Admin) bearbeiten. Trainer: nur eigene Mannschaft, Training oder
+ * Spiel, Ende höchstens `maxEnd`. Spiele auf einer Platzhälfte können das ganze Feld buchen. In einer nicht freigegebenen Woche (`weekOpen` false) tragen Trainer
  * einen Feldwunsch ein, den der Admin bestätigt.
  */
 export function BookingDialog({
@@ -119,7 +123,8 @@ export function BookingDialog({
   const [withBuffer, setWithBuffer] = useState(existing?.with_buffer ?? true)
   const [note, setNote] = useState(existing?.note ?? '')
   const [eventId, setEventId] = useState(existing?.event_id ?? '')
-  const [alsoPartner, setAlsoPartner] = useState(true)
+  // Spiel auf ganzem Feld: ohne eigene Wahl gilt der Feldbedarf der Mannschaft
+  const [wholeChoice, setWholeChoice] = useState<boolean | null>(null)
   // neue Buchung: '' = automatisch (passender Termin, sonst neuer), 'neu' oder Termin-ID;
   // Mannschaftsbuchungen gibt es nur mit Termin (Termin gelöscht → Buchung gelöscht)
   const [eventChoice, setEventChoice] = useState('')
@@ -127,10 +132,15 @@ export function BookingDialog({
   const events = useTeamEvents(teamId, date)
 
   const team = teams.find((t) => t.id === teamId)
-  const warning =
+  const partner = kind === 'spiel' && !existing ? partnerField(field, fields) : null
+  const needsWhole = team?.field_need === 'ganz'
+  const whole = !!partner && (wholeChoice ?? needsWhole)
+  const usedFields = whole ? [field, partner.id] : [field]
+  // andere Hälfte, die für diese Mannschaft noch nicht gebucht ist
+  const missingHalf = (need: FieldNeed) =>
     kind === 'spiel' && team
       ? fieldNeedWarning(
-          team.field_need as FieldNeed,
+          need,
           field,
           fields,
           dayBookings.filter((b) => b.id !== existing?.id && !b.is_request),
@@ -139,6 +149,7 @@ export function BookingDialog({
           end,
         )
       : null
+  const warning = existing ? missingHalf(team?.field_need as FieldNeed) : null
   const [from, to] = occupied({
     start_time: fromMin(start),
     end_time: fromMin(end),
@@ -146,7 +157,10 @@ export function BookingDialog({
   })
   const overlapping = dayBookings.filter(
     (b) =>
-      b.id !== existing?.id && b.field_id === field && occupied(b)[0] < to && occupied(b)[1] > from,
+      b.id !== existing?.id &&
+      usedFields.includes(b.field_id) &&
+      occupied(b)[0] < to &&
+      occupied(b)[1] > from,
   )
   const shared = overlapping.filter((b) => !b.is_request)
   const wishes = overlapping.filter((b) => b.is_request)
@@ -166,8 +180,9 @@ export function BookingDialog({
   const error = bookingError(
     save.error?.message ?? update.error?.message ?? bookWithEvent.error?.message,
   )
-  // passender Termin derselben Mannschaft (Zeit überschneidet sich)
+  // passender Termin derselben Mannschaft (Zeit überschneidet sich; Spiele nur zu Spielen)
   const matching = (events.data ?? []).find((ev) => {
+    if (kind === 'spiel' && !isGame(ev.type)) return false
     const s = toMin(toZoned(ev.starts_at).time)
     const e = ev.ends_at ? toMin(toZoned(ev.ends_at).time) : s + DEFAULT_TRAINING_MINUTES
     return s < end && e > start
@@ -199,7 +214,8 @@ export function BookingDialog({
       return
     }
     const rows = [row]
-    if (warning && alsoPartner) rows.push({ ...row, field_id: warning.partner.id })
+    const other = whole ? missingHalf('ganz') : null
+    if (other) rows.push({ ...row, field_id: other.partner.id })
     if (linkEvents && resolvedChoice === 'neu') {
       const fieldInfo = fields.find((f) => f.id === field)
       const venue = venues.data?.find((v) => v.id === fieldInfo?.venue_id)
@@ -243,14 +259,14 @@ export function BookingDialog({
             als <strong>Wunsch</strong> eintragen – der Admin bestätigt ihn dann.
           </p>
         )}
-        {isAdmin && (
+        {(isAdmin || !existing) && (
           <Field label="Art">
             <select
               className={inputClass}
               value={kind}
               onChange={(e) => setKind(e.target.value as Kind)}
             >
-              {KINDS.map(([k, l]) => (
+              {(isAdmin ? KINDS : TRAINER_KINDS).map(([k, l]) => (
                 <option key={k} value={k}>
                   {l}
                 </option>
@@ -310,6 +326,15 @@ export function BookingDialog({
             ))}
           </select>
         </Field>
+        {partner && (
+          <WholeFieldOption
+            field={{ name: fieldName(field) }}
+            partner={partner}
+            needsWhole={needsWhole}
+            checked={whole}
+            onChange={setWholeChoice}
+          />
+        )}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Beginn">
             <select
@@ -435,16 +460,6 @@ export function BookingDialog({
         {warning && (
           <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
             {team?.name} braucht für Spiele ein ganzes Feld. {fieldName(field)} ist nur eine Hälfte.
-            {!existing && (
-              <label className="mt-2 flex min-h-11 items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={alsoPartner}
-                  onChange={(e) => setAlsoPartner(e.target.checked)}
-                />
-                Auch {warning.partner.name} buchen
-              </label>
-            )}
           </div>
         )}
         {!isAdmin && wishes.length > 0 && (
@@ -467,8 +482,8 @@ export function BookingDialog({
         {isAdmin && shared.length > 0 && kind !== 'sperre' && (
           <p className="rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
             Der Platz ist in dieser Zeit schon belegt (
-            {shared.map((b) => b.teams?.name ?? 'Belegung').join(', ')}). Er wird geteilt (höchstens
-            drei Mannschaften gleichzeitig).
+            {[...new Set(shared.map((b) => b.teams?.name ?? 'Belegung'))].join(', ')}). Er wird
+            geteilt (höchstens drei Mannschaften gleichzeitig).
           </p>
         )}
         <ErrorText>{error}</ErrorText>

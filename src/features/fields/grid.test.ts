@@ -1,6 +1,10 @@
 import {
+  bookingGroup,
+  groupBookings,
+  partnerField,
   bookingsForEvent,
   defaultFieldNeed,
+  fieldAsRequest,
   fieldNeedWarning,
   fromMin,
   gridRange,
@@ -167,5 +171,42 @@ describe('bookingsForEvent', () => {
         b({ id: 'x', start_time: '18:30', end_time: '19:00' }),
       ]),
     ).toHaveLength(1)
+  })
+})
+
+describe('ganzes Feld', () => {
+  const fields = [
+    { id: 'n', full_field_key: 'kr' },
+    { id: 's', full_field_key: 'kr' },
+    { id: 'm', full_field_key: null },
+    { id: 'm2', full_field_key: null },
+  ]
+  it('partnerField: andere Hälfte, sonst null', () => {
+    expect(partnerField('n', fields)?.id).toBe('s')
+    expect(partnerField('m', fields)).toBeNull()
+    expect(partnerField('unbekannt', fields)).toBeNull()
+  })
+  it('groupBookings: beide Hälften eines Termins sind eine Gruppe', () => {
+    const north = b({ id: '1', field_id: 'n', event_id: 'e1', is_request: true })
+    const south = b({ id: '2', field_id: 's', event_id: 'e1', is_request: true })
+    const other = b({ id: '3', field_id: 's', event_id: 'e2', is_request: true })
+    const noEvent = [b({ id: '4' }), b({ id: '5' })]
+    const groups = groupBookings([north, other, south, ...noEvent])
+    expect(groups.map((g) => g.map((x) => x.id))).toEqual([['1', '2'], ['3'], ['4'], ['5']])
+  })
+  it('bookingGroup: fest und Wunsch gehören nicht zusammen', () => {
+    const wish = b({ id: '1', field_id: 'n', event_id: 'e1', is_request: true })
+    const firm = b({ id: '2', field_id: 's', event_id: 'e1' })
+    expect(bookingGroup(wish, [wish, firm])).toEqual([wish])
+  })
+})
+
+describe('fieldAsRequest', () => {
+  it('Trainer: Training und Spiel fest in freigegebener Woche, sonst Wunsch', () => {
+    expect(fieldAsRequest(false, true, 'training')).toBe(false)
+    expect(fieldAsRequest(false, true, 'spiel')).toBe(false)
+    expect(fieldAsRequest(false, true, 'sonstiges')).toBe(true)
+    expect(fieldAsRequest(false, false, 'spiel')).toBe(true)
+    expect(fieldAsRequest(true, false, 'sonstiges')).toBe(false)
   })
 })

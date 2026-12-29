@@ -1201,7 +1201,10 @@ export type Database = {
       booking_from: { Args: { p_buffer: boolean; p_start: string }; Returns: string }
       camera_conflict: { Args: { p_event_id: string }; Returns: string }
       camera_range: { Args: { p_event_id: string }; Returns: unknown }
-      change_event_field: { Args: { p_event_id: string; p_field_id: string }; Returns: undefined }
+      change_event_field: {
+        Args: { p_event_id: string; p_field_id: string; p_whole_field?: boolean }
+        Returns: undefined
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_trainer_of: { Args: { p_team_id: string }; Returns: boolean }
       link_unlinked_bookings: { Args: Record<PropertyKey, never>; Returns: number }

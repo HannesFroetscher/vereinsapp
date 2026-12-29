@@ -16,7 +16,7 @@ export interface BookingTeam {
   /** Trainer der Mannschaft (für den Hinweis „bitte absprechen“) */
   team_trainers?: { profiles: { full_name: string } | null }[]
 }
-export type BookingRow = Booking & { teams: BookingTeam | null }
+export type BookingRow = Booking & { teams: BookingTeam | null; created_by?: string | null }
 
 export const fieldKeys = {
   fields: ['fields'] as const,
@@ -43,7 +43,7 @@ export function useVenues() {
 }
 
 const BOOKING_COLS =
-  'id, field_id, date, start_time, end_time, team_id, kind, cabin, cabin_guest, with_buffer, note, event_id, is_request, teams(name, color, field_need, team_trainers(profiles(full_name)))'
+  'id, field_id, date, start_time, end_time, team_id, kind, cabin, cabin_guest, with_buffer, note, event_id, is_request, created_by, teams(name, color, field_need, team_trainers(profiles(full_name)))'
 
 /** Buchungen von `from` bis einschließlich `to` (YYYY-MM-DD). */
 export function useBookings(from: string, to: string) {
@@ -241,16 +241,16 @@ export function useUpdateBooking() {
 }
 
 /**
- * Buchung löschen. Ist sie mit einem Termin verknüpft (`event_id`) und hängt keine andere Buchung
+ * Buchung löschen (mehrere IDs: beide Hälften eines ganzen Feldes). Ist sie mit einem Termin verknüpft (`event_id`) und hängt keine andere Buchung
  * mehr an diesem Termin (z. B. die zweite Hälfte eines ganzen Feldes), wird der Termin samt
  * Präsenzen ebenfalls gelöscht.
  */
 export function useDeleteBooking() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (ids: string[]) => {
       const res = check(
-        await supabase.from('field_bookings').delete().eq('id', id).select('id, event_id'),
+        await supabase.from('field_bookings').delete().in('id', ids).select('id, event_id'),
       )
       if (!res?.length) throw new Error('Buchung konnte nicht gelöscht werden.')
       const eventId = res[0].event_id
@@ -322,16 +322,19 @@ export function useFieldRequests(fromDate: string) {
   })
 }
 
-/** Feldwunsch bestätigen (nur Admin; die Datenbank prüft die Belegung). */
+/**
+ * Feldwunsch bestätigen (nur Admin; die Datenbank prüft die Belegung). Mehrere IDs = ganzes Feld:
+ * beide Hälften oder keine.
+ */
 export function useConfirmRequest() {
   const invalidate = useInvalidate()
   return useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (ids: string[]) => {
       const rows = check(
         await supabase
           .from('field_bookings')
           .update({ is_request: false })
-          .eq('id', id)
+          .in('id', ids)
           .select('id'),
       )
       if (!rows?.length) throw new Error('Wunsch konnte nicht bestätigt werden.')
@@ -344,12 +347,12 @@ export function useConfirmRequest() {
 export function useDeleteRequest() {
   const invalidate = useInvalidate()
   return useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (ids: string[]) => {
       const rows = check(
         await supabase
           .from('field_bookings')
           .delete()
-          .eq('id', id)
+          .in('id', ids)
           .eq('is_request', true)
           .select('id'),
       )
@@ -361,16 +364,25 @@ export function useDeleteRequest() {
 
 /**
  * Platz eines bestehenden Termins ändern (`null` = Platz entfernen). Die Datenbank ersetzt die
- * Buchungen des Termins; Trainer bekommen in nicht freigegebenen Wochen und bei Spielen einen
- * Wunsch.
+ * Buchungen des Termins; Trainer bekommen in nicht freigegebenen Wochen einen Wunsch.
+ * `wholeField`: bei einer Platzhälfte auch die andere Hälfte.
  */
 export function useChangeEventField() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async ({ eventId, fieldId }: { eventId: string; fieldId: string | null }) => {
+    mutationFn: async ({
+      eventId,
+      fieldId,
+      wholeField = false,
+    }: {
+      eventId: string
+      fieldId: string | null
+      wholeField?: boolean
+    }) => {
       const res = await supabase.rpc('change_event_field', {
         p_event_id: eventId,
         p_field_id: fieldId as string,
+        p_whole_field: wholeField,
       })
       if (res.error) throw new Error(res.error.message)
     },

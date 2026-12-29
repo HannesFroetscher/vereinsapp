@@ -55,6 +55,12 @@ export function isGame(t: EventType): boolean {
   return t === 'meisterschaft' || t === 'freundschaftsspiel' || t === 'turnier'
 }
 
+/** Buchungsart im Feldplan zur Terminart (gleich wie `change_event_field` in der Datenbank). */
+export function bookingKind(t: EventType): 'training' | 'spiel' | 'sonstiges' {
+  if (isGame(t)) return 'spiel'
+  return t === 'training' || t === 'hallentraining' ? 'training' : 'sonstiges'
+}
+
 export const WEEKDAYS: { value: number; short: string }[] = [
   { value: 1, short: 'Mo' },
   { value: 2, short: 'Di' },

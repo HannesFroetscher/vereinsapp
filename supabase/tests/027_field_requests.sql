@@ -60,7 +60,7 @@ delete from public.field_bookings where id = 'a2700000-0000-0000-0000-0000000000
 select is((select count(*)::int from public.field_bookings where id = 'a2700000-0000-0000-0000-0000000000a5'), 0, 'Trainer zieht Spiel-Wunsch zurück');
 select throws_ok($$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind, is_request)
   values ('a2700000-0000-0000-0000-0000000000f1', '2097-09-04', '17:00', '18:00', 'a2700000-0000-0000-0000-000000000011', 'sperre', true) $$,
-  'P0001', 'Trainer können nur Trainings buchen – Spiele bitte als Wunsch eintragen', 'Trainer sperrt keinen Platz');
+  'P0001', 'Trainer können nur Trainings und Spiele buchen – anderes bitte als Wunsch eintragen', 'Trainer sperrt keinen Platz');
 select throws_ok($$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, is_request)
   values ('a2700000-0000-0000-0000-0000000000f1', '2097-09-04', '17:00', '18:00', 'a2700000-0000-0000-0000-000000000012', true) $$,
   '42501', null, 'Kein Wunsch für fremde Mannschaft');

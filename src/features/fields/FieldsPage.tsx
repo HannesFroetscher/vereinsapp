@@ -24,7 +24,15 @@ import { BookingDialog } from './BookingDialog'
 import { CopyWeekDialog } from './CopyWeekDialog'
 import { DayGrid } from './DayGrid'
 import { FieldRequestsCard } from './FieldRequestsCard'
-import { fromMin, gridRange, SLOT_MINUTES, toMin, trainerMaxEnd, type FieldInfo } from './grid'
+import {
+  bookingGroup,
+  fromMin,
+  gridRange,
+  SLOT_MINUTES,
+  toMin,
+  trainerMaxEnd,
+  type FieldInfo,
+} from './grid'
 
 type Dialog =
   | {
@@ -54,7 +62,7 @@ export function FieldsPage() {
   const date = params.get('datum') ?? today
   // immer ganze Woche (Mo–So); ?datum= wählt die Woche und scrollt zu diesem Tag
   const [dialog, setDialog] = useState<Dialog | null>(null)
-  const { isAdmin } = useAuth()
+  const { isAdmin, state } = useAuth()
   const { teams } = useTeams()
   const myIds = useMyTeamIds().data
   const venues = useVenues()
@@ -78,7 +86,13 @@ export function FieldsPage() {
   )
   const myTeams = useMemo(() => teams.filter((t) => (myIds ?? []).includes(t.id)), [teams, myIds])
   const canEdit = (b: BookingRow) =>
-    isAdmin || (b.kind === 'training' && !!b.team_id && (myIds ?? []).includes(b.team_id))
+    isAdmin ||
+    (!!b.team_id &&
+      (myIds ?? []).includes(b.team_id) &&
+      // wie die Datenbank: Trainings, Wünsche und selbst eingetragene Spiele
+      (b.kind === 'training' ||
+        b.is_request ||
+        (b.kind === 'spiel' && !!b.created_by && b.created_by === state.session?.user.id)))
   const resetMutations = () => {
     del.reset()
     confirm.reset()
@@ -272,6 +286,11 @@ export function FieldsPage() {
           {(() => {
             const b = dialog.booking
             const trainers = trainerNames(b)
+            // Ganzes Feld: beide Hälften gemeinsam bestätigen, ablehnen, zurückziehen. Feste
+            // Buchungen löscht der Admin einzeln (so kann er eine Hälfte freigeben).
+            const group = bookingGroup(b, bookings.data ?? [])
+            const ids = group.map((o) => o.id)
+            const deleteIds = isAdmin && !b.is_request ? [b.id] : ids
             const dayOpen = openWeeks.data?.has(addDays(b.date, 1 - weekdayOf(b.date))) ?? false
             const mine = !!b.team_id && (myIds ?? []).includes(b.team_id)
             return (
@@ -289,7 +308,7 @@ export function FieldsPage() {
                   {formatDate(toUtcIso(b.date, '12:00'))}, {fromMin(toMin(b.start_time))}–
                   {fromMin(toMin(b.end_time))}
                 </p>
-                <p>{fieldName(b.field_id)}</p>
+                <p>{group.map((o) => fieldName(o.field_id)).join(' + ')}</p>
                 <p className="text-sm text-slate-600">
                   {KIND_LABEL[b.kind]}
                   {b.cabin ? ` · Kabine ${b.cabin}` : ''}
@@ -306,7 +325,7 @@ export function FieldsPage() {
                   <div className="flex flex-wrap gap-2 pt-2">
                     <Button
                       disabled={confirm.isPending}
-                      onClick={() => confirm.mutate(b.id, { onSuccess: () => setDialog(null) })}
+                      onClick={() => confirm.mutate(ids, { onSuccess: () => setDialog(null) })}
                     >
                       ✓ Wunsch bestätigen
                     </Button>
@@ -321,7 +340,7 @@ export function FieldsPage() {
                       disabled={reject.isPending}
                       onClick={() => {
                         if (window.confirm('Wunsch ablehnen und entfernen?'))
-                          reject.mutate(b.id, { onSuccess: () => setDialog(null) })
+                          reject.mutate(ids, { onSuccess: () => setDialog(null) })
                       }}
                     >
                       Ablehnen
@@ -379,14 +398,14 @@ export function FieldsPage() {
                         const shared =
                           !!b.event_id &&
                           (bookings.data ?? []).some(
-                            (o) => o.id !== b.id && o.event_id === b.event_id,
+                            (o) => !deleteIds.includes(o.id) && o.event_id === b.event_id,
                           )
                         const msg =
                           b.event_id && !shared
                             ? 'Buchung und den verknüpften Termin im Kalender (mit erfassten Präsenzen) wirklich löschen?'
                             : 'Buchung wirklich löschen?'
                         if (window.confirm(msg))
-                          del.mutate(b.id, { onSuccess: () => setDialog(null) })
+                          del.mutate(deleteIds, { onSuccess: () => setDialog(null) })
                       }}
                     >
                       {b.is_request ? 'Wunsch zurückziehen' : 'Löschen'}

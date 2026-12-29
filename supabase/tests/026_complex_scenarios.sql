@@ -100,8 +100,8 @@ select throws_ok($$ insert into public.field_bookings (field_id, date, start_tim
   values ('a2600000-0000-0000-0000-0000000000f2', '2095-09-13', '17:00', '18:00', 'a2600000-0000-0000-0000-000000000012', 'training') $$,
   'P0001', 'Die Feldbuchung für diesen Zeitraum ist noch nicht freigegeben – bitte als Wunsch eintragen', 'Trainer: feste Buchung in geschlossener Woche abgelehnt');
 select throws_ok($$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind)
-  values ('a2600000-0000-0000-0000-0000000000f2', '2095-09-06', '17:00', '18:00', 'a2600000-0000-0000-0000-000000000012', 'spiel') $$,
-  'P0001', 'Trainer können nur Trainings buchen – Spiele bitte als Wunsch eintragen', 'Trainer bucht kein Spiel');
+  values ('a2600000-0000-0000-0000-0000000000f2', '2095-09-06', '17:00', '18:00', 'a2600000-0000-0000-0000-000000000012', 'sonstiges') $$,
+  'P0001', 'Trainer können nur Trainings und Spiele buchen – anderes bitte als Wunsch eintragen', 'Trainer bucht Sonstiges nicht fest');
 delete from public.field_bookings where id = 'a2600000-0000-0000-0000-0000000000a1';
 select is((select count(*)::int from public.field_bookings where id = 'a2600000-0000-0000-0000-0000000000a1'), 1,
   'Trainer B löscht keine fremde Buchung');

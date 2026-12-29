@@ -42,9 +42,9 @@ select is((select count(*)::int from public.field_bookings where event_id = 'a30
 select lives_ok($$ select public.change_event_field('a3000000-0000-0000-0000-0000000000e2', 'a3000000-0000-0000-0000-0000000000f2') $$, 'Trainer ändert Wunsch-Platz');
 select is((select field_id::text || ' ' || is_request from public.field_bookings where event_id = 'a3000000-0000-0000-0000-0000000000e2'),
   'a3000000-0000-0000-0000-0000000000f2 true', 'Wunsch auf neuem Platz');
--- Spiel ohne Platz: Trainer → Wunsch (kind spiel)
+-- Spiel ohne Platz, offene Woche: Trainer bucht fest (kind spiel)
 select lives_ok($$ select public.change_event_field('a3000000-0000-0000-0000-0000000000e3', 'a3000000-0000-0000-0000-0000000000f1') $$, 'Trainer gibt Spiel einen Platz');
-select is((select kind::text || ' ' || is_request from public.field_bookings where event_id = 'a3000000-0000-0000-0000-0000000000e3'), 'spiel true', 'Spiel-Platz als Wunsch');
+select is((select kind::text || ' ' || is_request from public.field_bookings where event_id = 'a3000000-0000-0000-0000-0000000000e3'), 'spiel false', 'Spiel-Platz fest');
 -- Platz entfernen
 select public.change_event_field('a3000000-0000-0000-0000-0000000000e3', null);
 select is((select count(*)::int from public.field_bookings where event_id = 'a3000000-0000-0000-0000-0000000000e3'), 0, 'Platz entfernt');

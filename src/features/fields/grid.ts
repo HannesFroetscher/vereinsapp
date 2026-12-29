@@ -119,6 +119,47 @@ export function defaultFieldNeed(teamName: string): FieldNeed {
     : 'halb'
 }
 
+/** Andere Hälfte des ganzen Feldes; `null`, wenn der Platz selbst schon ein ganzes Feld ist. */
+export function partnerField<T extends Pick<FieldInfo, 'id' | 'full_field_key'>>(
+  fieldId: string,
+  fields: T[],
+): T | null {
+  const key = fields.find((f) => f.id === fieldId)?.full_field_key
+  if (!key) return null
+  return fields.find((f) => f.id !== fieldId && f.full_field_key === key) ?? null
+}
+
+/**
+ * Buchungen, die zusammen eingetragen wurden (z. B. beide Hälften eines ganzen Feldes): gleicher
+ * Termin, gleiche Zeit, gleicher Stand (Wunsch oder fest). Ohne Termin nur die Buchung selbst.
+ */
+export function bookingGroup<T extends Booking>(b: T, bookings: T[]): T[] {
+  if (!b.event_id) return [b]
+  const others = bookings.filter(
+    (o) =>
+      o.id !== b.id &&
+      o.event_id === b.event_id &&
+      o.date === b.date &&
+      o.start_time === b.start_time &&
+      o.end_time === b.end_time &&
+      o.is_request === b.is_request,
+  )
+  return [b, ...others]
+}
+
+/** Fasst zusammengehörende Buchungen zu Gruppen zusammen, Reihenfolge wie in der Liste. */
+export function groupBookings<T extends Booking>(bookings: T[]): T[][] {
+  const seen = new Set<string>()
+  const groups: T[][] = []
+  for (const b of bookings) {
+    if (seen.has(b.id)) continue
+    const group = bookingGroup(b, bookings)
+    for (const o of group) seen.add(o.id)
+    groups.push(group)
+  }
+  return groups
+}
+
 /**
  * Spiel einer Mannschaft mit Bedarf „ganz“ auf einer Platzhälfte: Ist die Partnerhälfte im selben
  * Zeitraum nicht für dieselbe Mannschaft gebucht, wird sie zurückgegeben (für Hinweis und Knopf).
@@ -133,9 +174,7 @@ export function fieldNeedWarning(
   end: number,
 ): { partner: FieldInfo } | null {
   if (need !== 'ganz') return null
-  const field = fields.find((f) => f.id === fieldId)
-  if (!field?.full_field_key) return null
-  const partner = fields.find((f) => f.id !== fieldId && f.full_field_key === field.full_field_key)
+  const partner = partnerField(fieldId, fields)
   if (!partner) return null
   const covered = bookings.some(
     (b) =>
@@ -176,8 +215,8 @@ export const OTHER_SUGGESTIONS = [
 
 /**
  * Wird ein Platz beim Termin für einen Trainer nur als Wunsch eingetragen? Ja, wenn die Woche
- * noch nicht freigegeben ist oder es kein Training ist (Spiele vergibt der Admin).
+ * noch nicht freigegeben ist oder es weder Training noch Spiel ist (Sonstiges vergibt der Admin).
  */
 export function fieldAsRequest(isAdmin: boolean, weekOpen: boolean, kind: string) {
-  return !isAdmin && (!weekOpen || kind !== 'training')
+  return !isAdmin && (!weekOpen || (kind !== 'training' && kind !== 'spiel'))
 }

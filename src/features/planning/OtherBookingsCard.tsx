@@ -215,7 +215,7 @@ export function OtherBookingsCard({ monday }: { monday: string }) {
                   variant="ghost"
                   aria-label={`${b.note ?? 'Sonstiges'} am ${fmtDay(b.date)} auf ${fieldLabel(b.field_id)} löschen`}
                   disabled={del.isPending}
-                  onClick={() => del.mutate(b.id)}
+                  onClick={() => del.mutate([b.id])}
                 >
                   ✕
                 </Button>

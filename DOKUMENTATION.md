@@ -217,10 +217,15 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   9 Uhr, erweitert auf Buchungen/Freigaben), farbige Blöcke je Mannschaft mit grauem
   Kabinen-Kästchen davor, geteilte Plätze in zwei oder drei Spuren, für Trainer buchbare Kästchen hellgrün, Anlagen- und Platznamen bleiben beim
   seitlichen Scrollen sichtbar, Tag/Woche,
-  `?datum=`. Admin bucht direkt durch Antippen eines leeren Kästchens (`BookingDialog`, Spiele mit Hinweis „ganzes Feld“ und Knopf für
-  die Partnerhälfte; „Platz teilen“ in den Details), Knopf „Woche für Trainer öffnen/schließen“
+  `?datum=`. Admin bucht direkt durch Antippen eines leeren Kästchens (`BookingDialog`, Spiele mit Häkchen „Ganzes Feld“; „Platz teilen“ in den Details), Knopf „Woche für Trainer öffnen/schließen“
   (`field_open_weeks`) und „Woche kopieren“ (`CopyWeekDialog`, überspringt belegte Plätze). Trainer tippen in geöffneten Wochen auf
-  freie (hellgrüne) Kästchen und löschen eigene Trainings. **Feldwünsche** (Migration
+  freie (hellgrüne) Kästchen, buchen Trainings und Spiele und löschen eigene Trainings und selbst eingetragene Spiele.
+  **Ganzes Feld** (Migration `20261229120000_whole_field_games.sql`): Bei Spielen auf einer Platzhälfte
+  (`full_field_key`) bieten Feldplan und Termin (`WholeFieldOption`) das Häkchen „Ganzes Feld“ an,
+  vorausgewählt bei `teams.field_need = 'ganz'`. Gebucht werden beide Hälften mit demselben Termin,
+  in freigegebenen Wochen fest, sonst als Wunsch. Zusammengehörende Buchungen (`bookingGroup`: gleicher
+  Termin, Zeit, Stand) sind eine Feldanfrage, werden gemeinsam bestätigt, abgelehnt oder vom Trainer
+  gelöscht und ergeben eine Mitteilung; der Admin löscht feste Hälften einzeln. **Feldwünsche** (Migration
   `20261222090000_field_requests.sql`): In nicht freigegebenen Wochen trägt ein Trainer im Feldplan
   oder beim neuen Termin (`FieldPicker`, `NewEventDialog`, `fieldAsRequest`) einen Wunsch ein
   (`is_request`, auch für Spiele); Meldung „Die Feldbuchung für diesen Zeitraum ist noch nicht
@@ -246,9 +251,9 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   `20261222110000_booking_event_link.sql`); bei Platzwechsel folgt ein automatisch eingetragener
   Ort. Verschiebt ein Trainer einen Termin in eine nicht freigegebene Woche, wird die feste
   Buchung zum Feldwunsch. In „Termin bearbeiten“ (`EventEditDialog`, `EventForm` mit
-  `currentField`) ist der Platz änderbar: RPC `change_event_field(event, field|null)` (Migration
+  `currentField`) ist der Platz änderbar: RPC `change_event_field(event, field|null, ganzes Feld)` (Migration
   `20261222120000_change_event_field.sql`) ersetzt die Buchungen des Termins durch eine auf dem neuen
-  Platz zur Terminzeit (Trainer: fest nur Training in freigegebener Woche, sonst Wunsch); „Ohne
+  Platz zur Terminzeit (bzw. beiden Hälften; Trainer: Training und Spiel in freigegebener Woche fest, sonst Wunsch); „Ohne
   Feldplan“/„kein Platz“ entfernt die Buchung. Gilt auch bei Serien nur für diesen Termin. Löschen eines Termins löscht seine Buchungen (ohne
   „abgelehnt“-Mitteilung). Dieselbe Zuordnung nutzt
   `useEventPlace`/`eventPlace` (`fields/useEventPlace.ts`, `fields/eventPlace.ts`), um den Platz („Moos · Kunstrasen“,

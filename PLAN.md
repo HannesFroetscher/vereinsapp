@@ -2558,6 +2558,7 @@ Wird während der Ausführung gepflegt. Ein Eintrag pro abgeschlossenem AP und p
 | 2026-12-23 | Präsenzliste nach Anwesenheit sortiert, Kennzahl Ø TOP 8 | Vitest 161, Playwright praesenz-sortierung 7, regress 14 | bestanden | Claude |
 | 2026-12-27 | Feldplan-Wochenwechsel oben, keine automatischen Kabinen, Keep-alive | Vitest 161, Playwright wochenwechsel-kabinen 8, planung-teilen 9, feldplan-zeiten 10, feldplan-admin 6, buchen-verknuepft 15, regress 14 | bestanden | Claude |
 | 2026-12-27 | Feldplan: Knopf „Heute“ | Playwright feldplan-heute 4, wochenwechsel-kabinen 8, feldplan-zeiten 10 | bestanden | Claude |
+| 2026-12-29 | Trainer buchen Spiele, auf Wunsch auf ganzem Feld (offene Woche fest, sonst Wunsch) | pgTAP 359 (neu 033: 19), Vitest 169, Playwright ganzes-feld 19, buchen-verknuepft, platz-bearbeiten, termine-bus-platz, feldplan-admin, planung-teilen | bestanden | Claude |
 | | AP-4.1 | | | |
 | | AP-4.2 | | | |
 | | AP-4.3 | | | |

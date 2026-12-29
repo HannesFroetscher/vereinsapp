@@ -12,12 +12,12 @@ import {
   useVenues,
   type BookingRow,
 } from './api'
-import { fromMin, occupied, toMin } from './grid'
+import { fromMin, groupBookings, occupied, toMin } from './grid'
 
 /**
  * „Feldanfragen“ für den Admin: offene Wünsche der Trainer, mit Bestätigen (ein Klick) und
  * Ablehnen. Wünsche für denselben Platz und dieselbe Zeit werden als „Überschneidung“ markiert.
- * Erscheint nur, wenn es offene Wünsche gibt.
+ * Ein ganzes Feld (beide Hälften) ist eine Anfrage. Erscheint nur, wenn es offene Wünsche gibt.
  */
 export function FieldRequestsCard({ linkToPlan = false }: { linkToPlan?: boolean }) {
   const requests = useFieldRequests(todayZoned())
@@ -34,14 +34,17 @@ export function FieldRequestsCard({ linkToPlan = false }: { linkToPlan?: boolean
     }
     return ''
   }
-  const clashes = (b: BookingRow) =>
-    list.some(
-      (o) =>
-        o.id !== b.id &&
-        o.field_id === b.field_id &&
-        o.date === b.date &&
-        occupied(o)[0] < occupied(b)[1] &&
-        occupied(o)[1] > occupied(b)[0],
+  const groups = groupBookings(list)
+  const clashes = (group: BookingRow[]) =>
+    group.some((b) =>
+      list.some(
+        (o) =>
+          !group.includes(o) &&
+          o.field_id === b.field_id &&
+          o.date === b.date &&
+          occupied(o)[0] < occupied(b)[1] &&
+          occupied(o)[1] > occupied(b)[0],
+      ),
     )
   const pending = confirm.isPending || reject.isPending
 
@@ -49,20 +52,22 @@ export function FieldRequestsCard({ linkToPlan = false }: { linkToPlan?: boolean
     <Card className="mb-4 ring-2 ring-amber-300" aria-label="Feldanfragen">
       <h2 className="mb-2 flex items-center gap-2 font-semibold">
         <span className="inline-flex min-w-6 justify-center rounded-full bg-amber-500 px-2 text-sm text-white">
-          {list.length}
+          {groups.length}
         </span>
         Feldanfragen
       </h2>
       <ErrorText>{bookingError(confirm.error?.message ?? reject.error?.message)}</ErrorText>
       <ul className="divide-y divide-slate-100">
-        {list.map((b) => {
+        {groups.map((group) => {
+          const b = group[0]
+          const ids = group.map((o) => o.id)
           const trainers = trainerNames(b)
           return (
             <li key={b.id} className="flex flex-wrap items-center gap-2 py-2">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">
                   {b.teams?.name ?? 'Wunsch'}
-                  {clashes(b) && (
+                  {clashes(group) && (
                     <span className="ml-2 rounded bg-amber-100 px-1.5 text-xs font-semibold text-amber-900">
                       Überschneidung mit anderem Wunsch
                     </span>
@@ -71,7 +76,8 @@ export function FieldRequestsCard({ linkToPlan = false }: { linkToPlan?: boolean
                 <p className="text-sm text-slate-600">
                   <Link to={`/felder?datum=${b.date}`} className="hover:text-primary">
                     {formatDate(toUtcIso(b.date, '12:00'))}, {fromMin(toMin(b.start_time))}–
-                    {fromMin(toMin(b.end_time))} · {fieldName(b.field_id)}
+                    {fromMin(toMin(b.end_time))} ·{' '}
+                    {group.map((o) => fieldName(o.field_id)).join(' + ')}
                   </Link>
                   {trainers ? ` · ${trainers}` : ''}
                 </p>
@@ -81,7 +87,7 @@ export function FieldRequestsCard({ linkToPlan = false }: { linkToPlan?: boolean
                 aria-label={`Wunsch ${b.teams?.name ?? ''} bestätigen`}
                 onClick={() => {
                   reject.reset()
-                  confirm.mutate(b.id)
+                  confirm.mutate(ids)
                 }}
               >
                 ✓ Bestätigen
@@ -91,7 +97,7 @@ export function FieldRequestsCard({ linkToPlan = false }: { linkToPlan?: boolean
                 disabled={pending}
                 onClick={() => {
                   confirm.reset()
-                  if (window.confirm('Wunsch ablehnen und entfernen?')) reject.mutate(b.id)
+                  if (window.confirm('Wunsch ablehnen und entfernen?')) reject.mutate(ids)
                 }}
               >
                 Ablehnen

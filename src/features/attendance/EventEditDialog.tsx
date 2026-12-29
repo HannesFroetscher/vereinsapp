@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { PLACE_PREFIX } from '../../config/club'
 import { toZoned } from '../../lib/zonedTime'
 import { bookingError, useBookings, useChangeEventField, useVenues } from '../fields/api'
+import { partnerField, type FieldNeed } from '../fields/grid'
 import { Button } from '../../components/ui/Button'
 import { ErrorText } from '../../components/ui/form'
 import { Modal } from '../../components/ui/Modal'
@@ -30,8 +31,18 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
   const day = toZoned(event.starts_at).date
   const bookings = useBookings(day, day)
   const linked = (bookings.data ?? []).filter((b) => b.event_id === event.id)
+  const currentPartner = linked[0]
+    ? partnerField(
+        linked[0].field_id,
+        (venues.data ?? []).flatMap((v) => v.fields),
+      )
+    : null
   const currentField = linked[0]
-    ? { fieldId: linked[0].field_id, isRequest: linked[0].is_request }
+    ? {
+        fieldId: linked[0].field_id,
+        isRequest: linked.some((b) => b.is_request),
+        whole: linked.some((b) => b.field_id === currentPartner?.id),
+      }
     : null
   const labelOf = (fieldId: string) => {
     for (const v of venues.data ?? []) {
@@ -44,9 +55,10 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
   async function save(r: EventFormResult) {
     const choice = r.fieldChoice
     const before = currentField?.fieldId ?? ''
-    // Platz geändert? (`ort:…` = Ort ohne Feldplan → Buchung entfernen)
+    const whole = !!r.partnerFieldId
+    // Platz (oder halbes/ganzes Feld) geändert? (`ort:…` = Ort ohne Feldplan → Buchung entfernen)
     const target =
-      choice === undefined || choice === before
+      choice === undefined || (choice === before && whole === (currentField?.whole ?? false))
         ? undefined
         : choice && !choice.startsWith(PLACE_PREFIX)
           ? choice
@@ -58,7 +70,11 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
     try {
       await update.mutateAsync({ event, ...r, values })
       if (target !== undefined && (target !== null || linked.length > 0))
-        await changeField.mutateAsync({ eventId: event.id, fieldId: target })
+        await changeField.mutateAsync({
+          eventId: event.id,
+          fieldId: target,
+          wholeField: whole,
+        })
       // Kamera nach dem Speichern (neue Zeit) reservieren bzw. freigeben
       if (r.veo !== undefined && r.veo !== currentVeo)
         await setCamera.mutateAsync({ eventId: event.id, on: r.veo })
@@ -72,7 +88,7 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
     <Modal title="Termin bearbeiten" onClose={onClose}>
       {!confirmDelete ? (
         <>
-          {bookings.isLoading || venues.isLoading || camera.isLoading ? null : (
+          {bookings.isLoading || venues.isLoading || camera.isLoading || team.isLoading ? null : (
             <EventForm
               event={event}
               busy={update.isPending || changeField.isPending || setCamera.isPending}
@@ -87,6 +103,7 @@ export function EventEditDialog({ event, onClose }: { event: EventRow; onClose: 
               currentVeo={currentVeo}
               veoConflict={veoConflict.data ?? null}
               currentField={currentField}
+              fieldNeed={team.data?.field_need as FieldNeed | undefined}
               onCancel={onClose}
               onSave={(r) => void save(r)}
             />
