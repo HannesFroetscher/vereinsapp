@@ -201,6 +201,7 @@ Belegung; nicht bespielbare Plätze (`field_unavailable`) sind für alle gesperr
   springt in die aktuelle Woche und scrollt zum heutigen Tag (Überschrift mit Markierung „Heute“).
 - **Live-Datenbank wach halten**: `.github/workflows/keepalive.yml` ruft täglich mit dem öffentlichen
   Schlüssel die REST-API ab (Gratis-Tarif pausiert nach 7 Tagen ohne Zugriff).
+  Die Antwort 401 mit Code 42501 gilt dabei als Erfolg: Die Datenbank ist wach, nur ohne Anmeldung gesperrt.
 - **Präsenzliste** (`TeamStatsPage`): standardmäßig nach Anwesenheit absteigend (Tabelle, Matrix,
   Excel in gleicher Reihenfolge), Name per Spaltenkopf wählbar; Kennzahl „Ø Anwesenheit TOP 8“
   (`teamKpis().topPct`, `TOP_N`); angezeigt werden nur Ø Anwesenheit, Ø TOP 8, Ø Spieler je Termin und „Unter 50 %“.
