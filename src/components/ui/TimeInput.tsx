@@ -36,7 +36,7 @@ export function TimeInput({ label, value, onChange, required }: Props) {
   const [hour = '', minute = ''] = value.split(':')
   // Schon gespeicherte Zeiten wie 10:32 bleiben erhalten
   const minutes = !minute || MINUTES.includes(minute) ? MINUTES : [...MINUTES, minute].sort()
-  const selectClass = `${inputClass} min-w-0 flex-1`
+  const selectClass = `${inputClass} min-w-0 flex-1 px-1.5!`
 
   return (
     <span className="flex items-center gap-1">
