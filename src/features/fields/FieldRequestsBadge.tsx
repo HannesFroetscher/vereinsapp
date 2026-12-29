@@ -1,6 +1,7 @@
 import { useAuth } from '../auth/useAuth'
 import { todayZoned } from '../../lib/zonedTime'
 import { useFieldRequests } from './api'
+import { groupBookings } from './grid'
 
 /** Roter Zähler offener Feldwünsche am Menüpunkt „Feldplan“ (nur für den Admin). */
 export function FieldRequestsBadge() {
@@ -10,7 +11,8 @@ export function FieldRequestsBadge() {
 }
 
 function Count() {
-  const n = useFieldRequests(todayZoned()).data?.length ?? 0
+  // ganzes Feld (zwei Hälften) zählt als eine Anfrage
+  const n = groupBookings(useFieldRequests(todayZoned()).data ?? []).length
   if (n === 0) return null
   return (
     <span

@@ -8,10 +8,17 @@ import { toZoned } from '../../lib/zonedTime'
 import { useSaveTrip } from '../buses/api'
 import { useAuth } from '../auth/useAuth'
 import { bookingError, isWeekOpen, useSaveBookings } from '../fields/api'
-import { DEFAULT_TRAINING_MINUTES, fieldAsRequest, fromMin, toMin } from '../fields/grid'
+import {
+  DEFAULT_TRAINING_MINUTES,
+  fieldAsRequest,
+  fromMin,
+  toMin,
+  type FieldNeed,
+} from '../fields/grid'
+import { useTeam } from '../teams/api'
 import { useCreateEvents } from './api'
 import { EventForm, type EventFormResult } from './EventForm'
-import { isGame } from './eventLabels'
+import { bookingKind } from './eventLabels'
 
 /**
  * „Neuer Termin“ (Termine einer Mannschaft und Kalender): legt den Termin an und bucht auf Wunsch
@@ -29,6 +36,7 @@ export function NewEventDialog({
   onClose: () => void
 }) {
   const [teamId, setTeamId] = useState(teams.length === 1 ? teams[0].id : '')
+  const team = useTeam(teamId || undefined)
   const [teamError, setTeamError] = useState('')
   const [warnings, setWarnings] = useState<string[] | null>(null)
   const [busy, setBusy] = useState(false)
@@ -73,18 +81,15 @@ export function NewEventDialog({
       if (r.fieldId && eventId) {
         const start = toZoned(r.values.starts_at)
         const end = r.endTime || fromMin(toMin(start.time) + DEFAULT_TRAINING_MINUTES)
-        const type = r.values.type
-        const kind = isGame(type)
-          ? ('spiel' as const)
-          : type === 'training' || type === 'hallentraining'
-            ? ('training' as const)
-            : ('sonstiges' as const)
+        const kind = bookingKind(r.values.type)
         try {
-          // Trainer: in nicht freigegebenen Wochen (und für Spiele) nur als Wunsch
+          // Trainer: in nicht freigegebenen Wochen (und für Sonstiges) nur als Wunsch
           const asRequest = fieldAsRequest(isAdmin, isAdmin || (await isWeekOpen(start.date)), kind)
-          await saveBookings.mutateAsync([
-            {
-              field_id: r.fieldId,
+          // ganzes Feld: beide Hälften gemeinsam (scheitert eine, wird keine gebucht)
+          const fieldIds = r.partnerFieldId ? [r.fieldId, r.partnerFieldId] : [r.fieldId]
+          await saveBookings.mutateAsync(
+            fieldIds.map((field_id) => ({
+              field_id,
               date: start.date,
               start_time: start.time,
               end_time: end,
@@ -93,8 +98,8 @@ export function NewEventDialog({
               with_buffer: true,
               event_id: eventId,
               is_request: asRequest,
-            },
-          ])
+            })),
+          )
           asked = asRequest
         } catch (e) {
           problems.push(`Platz nicht gebucht: ${bookingError((e as Error).message)}`)
@@ -166,6 +171,7 @@ export function NewEventDialog({
             onCancel={onClose}
             allowBus
             allowField
+            fieldNeed={team.data?.field_need as FieldNeed | undefined}
             defaultDate={defaultDate}
             onSave={(r) => void save(r)}
           />

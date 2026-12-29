@@ -30,3 +30,4 @@ node e2e/termine-bus-platz.cjs
 | `feldplan-heute.cjs`              | Feldplan: Knopf „Heute“ springt zur aktuellen Woche und zum heutigen Tag                                                                                      |
 | `logbuch-profile.cjs`             | Profil anlegen (Betreuer), Rolle ändern, löschen; Logbuch mit Filtern und Nachladen (braucht die Edge Function `manage-user`)                                 |
 | `feldplan-admin.cjs`              | Feldplan als Admin: vierte Belegung, Sperre, nicht bespielbar, Wochen-Ausdruck                                                                                |
+| `ganzes-feld.cjs`                 | Spiele auf ganzem Feld (Trainer): Feldplan und „+ Termin“, fest und als Wunsch, Bearbeiten, Löschen, eine Anfrage und eine Mitteilung je Spiel                |

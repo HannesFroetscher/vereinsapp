@@ -3,16 +3,20 @@ import { EXTRA_PLACES, PLACE_PREFIX } from '../../config/club'
 import { addDays, weekdayOf } from '../../lib/zonedTime'
 import { useAuth } from '../auth/useAuth'
 import { trainerNames, useBookings, useOpenWeeks, useVenues, type BookingRow } from './api'
-import { fieldAsRequest, occupied, toMin } from './grid'
+import { fieldAsRequest, occupied, partnerField, toMin } from './grid'
+import { WholeFieldOption } from './WholeFieldOption'
 
 const who = (rows: BookingRow[]) =>
-  rows
-    .map((b) => {
-      const name = b.teams?.name ?? (b.kind === 'sonstiges' ? (b.note ?? 'Sonstiges') : 'Belegung')
-      const t = trainerNames(b)
-      return t ? `${name} (Trainer: ${t})` : name
-    })
-    .join(', ')
+  [
+    ...new Set(
+      rows.map((b) => {
+        const name =
+          b.teams?.name ?? (b.kind === 'sonstiges' ? (b.note ?? 'Sonstiges') : 'Belegung')
+        const t = trainerNames(b)
+        return t ? `${name} (Trainer: ${t})` : name
+      }),
+    ),
+  ].join(', ')
 
 /**
  * Auswahl „Platz (optional)“ beim Anlegen eines Termins. Zeigt je Platz, wie viele Buchungen sich
@@ -25,7 +29,8 @@ export function FieldPicker({
   endTime,
   value,
   onChange,
-  training = true,
+  kind = 'training',
+  whole,
   eventId,
   current,
 }: {
@@ -34,12 +39,14 @@ export function FieldPicker({
   endTime: string
   value: string
   onChange: (fieldId: string) => void
-  /** Training (Trainer dürfen in freigegebenen Wochen fest buchen) oder anderer Termin */
-  training?: boolean
+  /** Trainings und Spiele buchen Trainer in freigegebenen Wochen fest, Sonstiges nur als Wunsch */
+  kind?: 'training' | 'spiel' | 'sonstiges'
+  /** Häkchen „Ganzes Feld“ bei einer Platzhälfte (fehlt = nicht anbieten) */
+  whole?: { checked: boolean; needsWhole: boolean; onChange: (checked: boolean) => void }
   /** Beim Bearbeiten: eigene Buchungen dieses Termins nicht als Belegung zählen */
   eventId?: string
   /** Beim Bearbeiten: bisherige Platzbuchung des Termins (Hinweis „nur Wunsch“) */
-  current?: { fieldId: string; isRequest: boolean }
+  current?: { fieldId: string; isRequest: boolean; whole: boolean }
 }) {
   const { isAdmin } = useAuth()
   const venues = useVenues()
@@ -59,15 +66,18 @@ export function FieldPicker({
     )
   const busy = (fieldId: string) => overlapping(fieldId).filter((b) => !b.is_request).length
   const isField = !!value && !value.startsWith(PLACE_PREFIX)
-  const chosen = isField ? overlapping(value) : []
+  const fields = (venues.data ?? []).flatMap((v) => v.fields)
+  const field = isField ? fields.find((f) => f.id === value) : undefined
+  const partner = whole && isField ? partnerField(value, fields) : null
+  const chosen = isField
+    ? [...overlapping(value), ...(partner && whole?.checked ? overlapping(partner.id) : [])]
+    : []
   const firm = chosen.filter((b) => !b.is_request)
   const wishes = chosen.filter((b) => b.is_request)
-  const unchanged = !!current && current.fieldId === value
+  const unchanged =
+    !!current && current.fieldId === value && current.whole === (whole?.checked ?? false)
   const request =
-    isField &&
-    !unchanged &&
-    !openWeeks.isLoading &&
-    fieldAsRequest(isAdmin, weekOpen, training ? 'training' : '')
+    isField && !unchanged && !openWeeks.isLoading && fieldAsRequest(isAdmin, weekOpen, kind)
 
   return (
     <div>
@@ -97,6 +107,17 @@ export function FieldPicker({
           </optgroup>
         </select>
       </Field>
+      {whole && field && partner && (
+        <div className="mt-2">
+          <WholeFieldOption
+            field={field}
+            partner={partner}
+            needsWhole={whole.needsWhole}
+            checked={whole.checked}
+            onChange={whole.onChange}
+          />
+        </div>
+      )}
       {unchanged && current?.isRequest && (
         <p className="mt-2 rounded-lg bg-slate-100 p-3 text-sm text-slate-800">
           Dieser Platz ist bisher nur als <strong>Wunsch</strong> eingetragen (noch nicht vom Admin
@@ -106,7 +127,7 @@ export function FieldPicker({
       {request && (
         <p className="mt-2 rounded-lg bg-amber-50 p-3 text-sm text-amber-900" role="alert">
           {weekOpen
-            ? 'Spiele und andere Termine vergibt der Admin.'
+            ? 'Plätze für andere Termine als Training und Spiel vergibt der Admin.'
             : 'Die Feldbuchung für diesen Zeitraum ist noch nicht freigegeben.'}{' '}
           Der Platz wird als <strong>Wunsch</strong> eingetragen – der Admin bestätigt ihn.
         </p>

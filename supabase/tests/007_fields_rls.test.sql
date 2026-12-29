@@ -80,8 +80,8 @@ select throws_ok(
   '42501', null, 'Trainer bucht nicht für fremde Mannschaft');
 select throws_ok(
   $$ insert into public.field_bookings (field_id, date, start_time, end_time, team_id, kind)
-     values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '19:45', '20:00', 'c1000000-0000-0000-0000-00000000000a', 'spiel') $$,
-  'P0001', 'Trainer können nur Trainings buchen – Spiele bitte als Wunsch eintragen', 'Trainer bucht kein Spiel');
+     values ('f2000000-0000-0000-0000-000000000001', '2030-09-02', '19:45', '20:00', 'c1000000-0000-0000-0000-00000000000a', 'sonstiges') $$,
+  'P0001', 'Trainer können nur Trainings und Spiele buchen – anderes bitte als Wunsch eintragen', 'Trainer bucht Sonstiges nicht fest');
 update public.field_bookings set cabin = '9' where id = 'f3000000-0000-0000-0000-00000000000a';
 select is((select cabin from public.field_bookings where id = 'f3000000-0000-0000-0000-00000000000a'), '2', 'Trainer ändert keine Buchung (nur löschen und neu buchen)');
 select lives_ok(

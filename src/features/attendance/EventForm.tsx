@@ -6,9 +6,17 @@ import { BusFields } from '../buses/BusFields'
 import { busChoiceError, type BusChoice } from '../buses/trips'
 import { FieldPicker } from '../fields/FieldPicker'
 import { useVenues } from '../fields/api'
+import { partnerField, type FieldNeed } from '../fields/grid'
 import { EXTRA_PLACES, PLACE_PREFIX } from '../../config/club'
 import type { EventRow, EventValues, Scope } from './api'
-import { busPossible, EVENT_TYPES, eventLabel, isGame, type EventType } from './eventLabels'
+import {
+  bookingKind,
+  busPossible,
+  EVENT_TYPES,
+  eventLabel,
+  isGame,
+  type EventType,
+} from './eventLabels'
 
 export interface EventFormResult {
   values: EventValues
@@ -21,6 +29,8 @@ export interface EventFormResult {
   fieldId?: string
   /** Platzauswahl wie gewählt ('' = kein Platz, `ort:<Name>`, Platz-ID), wenn angezeigt */
   fieldChoice?: string
+  /** Ganzes Feld gewählt: die andere Platzhälfte zu `fieldId` */
+  partnerFieldId?: string
   /** Neue Spiele bzw. Bearbeiten mit `currentVeo`: Veo-Kamera reserviert (false = freigeben) */
   veo?: boolean
 }
@@ -38,7 +48,9 @@ interface Props {
   /** Vorschlag für das Datum eines neuen Termins */
   defaultDate?: string
   /** Beim Bearbeiten: bisheriger Platz (Buchung des Termins) – Platzwahl wird angezeigt */
-  currentField?: { fieldId: string; isRequest: boolean } | null
+  currentField?: { fieldId: string; isRequest: boolean; whole: boolean } | null
+  /** Feldbedarf der Mannschaft bei Spielen: „ganz“ wählt bei Platzhälften das ganze Feld vor */
+  fieldNeed?: FieldNeed
   /** Beim Bearbeiten: ist die Veo-Kamera für diesen Termin reserviert? – Häkchen wird angezeigt */
   currentVeo?: boolean
   /** Beim Bearbeiten: anderes Spiel, das die Kamera zu dieser Zeit hat (z. B. „U13 am 05.01. 15:00“) */
@@ -56,6 +68,7 @@ export function EventForm({
   allowField,
   defaultDate,
   currentField,
+  fieldNeed,
   currentVeo,
   veoConflict,
 }: Props) {
@@ -96,12 +109,28 @@ export function EventForm({
   const extraPlace =
     showField && fieldId.startsWith(PLACE_PREFIX) ? fieldId.slice(PLACE_PREFIX.length) : ''
 
+  // Ganzes Feld: für Spiele auf einer Platzhälfte (und wenn der Termin es schon hat). Ohne eigene
+  // Wahl: bisheriger Stand, bei neuem Platz oder neuem Spiel der Feldbedarf der Mannschaft
+  const [wholeChoice, setWholeChoice] = useState<boolean | null>(null)
+  const partner =
+    showField && fieldId && !extraPlace && (game || currentField?.whole)
+      ? partnerField(
+          fieldId,
+          (venues.data ?? []).flatMap((v) => v.fields),
+        )
+      : null
+  const keepsHalf = !!currentField && !currentField.whole && !!event && isGame(event.type)
+  const whole =
+    !!partner &&
+    (wholeChoice ?? (!!currentField?.whole || (game && fieldNeed === 'ganz' && !keepsHalf)))
+
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (timeError || busError) return
     onSave({
       fieldId: showField && fieldId && !extraPlace ? fieldId : undefined,
       fieldChoice: showField ? fieldId : undefined,
+      partnerFieldId: whole ? partner.id : undefined,
       veo: showVeo ? veo : currentVeo ? false : undefined,
       bus:
         showBus && bus
@@ -245,7 +274,16 @@ export function EventForm({
           endTime={endTime}
           value={fieldId}
           onChange={setFieldId}
-          training={type === 'training' || type === 'hallentraining'}
+          kind={bookingKind(type)}
+          whole={
+            partner
+              ? {
+                  checked: whole,
+                  needsWhole: game && fieldNeed === 'ganz',
+                  onChange: setWholeChoice,
+                }
+              : undefined
+          }
           eventId={event?.id}
           current={currentField ?? undefined}
         />
