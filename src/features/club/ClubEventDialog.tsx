@@ -4,6 +4,7 @@ import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { TimeInput } from '../../components/ui/TimeInput'
 import { Modal } from '../../components/ui/Modal'
 import { toUtcIso, toZoned } from '../../lib/zonedTime'
+import { SLOT_MINUTES } from '../fields/grid'
 import {
   clubKindLabel,
   useDeleteClubEvent,
@@ -93,10 +94,16 @@ export function ClubEventDialog({
             />
           </Field>
           <Field label="Beginn">
-            <TimeInput label="Beginn" required value={from} onChange={setFrom} />
+            <TimeInput
+              label="Beginn"
+              stepMinutes={SLOT_MINUTES}
+              required
+              value={from}
+              onChange={setFrom}
+            />
           </Field>
           <Field label="Ende (optional)">
-            <TimeInput label="Ende" value={to} onChange={setTo} />
+            <TimeInput label="Ende" stepMinutes={SLOT_MINUTES} value={to} onChange={setTo} />
           </Field>
         </div>
         <Field label="Ort">
