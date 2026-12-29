@@ -28,4 +28,5 @@ node e2e/termine-bus-platz.cjs
 | `praesenz-sortierung.cjs`         | Präsenzliste nach Anwesenheit sortiert, Name wählbar, Matrix gleich, Kennzahl TOP 8                                                                           |
 | `wochenwechsel-kabinen.cjs`       | Feldplan-Wochenwechsel oben/Montag, Wochenplanung ohne automatische Kabinen                                                                                   |
 | `feldplan-heute.cjs`              | Feldplan: Knopf „Heute“ springt zur aktuellen Woche und zum heutigen Tag                                                                                      |
+| `logbuch-profile.cjs`             | Profil anlegen (Betreuer), Rolle ändern, löschen; Logbuch mit Filtern und Nachladen (braucht die Edge Function `manage-user`)                                 |
 | `feldplan-admin.cjs`              | Feldplan als Admin: vierte Belegung, Sperre, nicht bespielbar, Wochen-Ausdruck                                                                                |

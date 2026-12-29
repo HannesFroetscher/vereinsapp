@@ -8,13 +8,23 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export const usernameEmail = (username: string) => `${username}@${USERNAME_EMAIL_DOMAIN}`
 
+/** Rollen eines Profils. Co-Trainer und Betreuer haben die gleichen Rechte wie Trainer. */
+export const ROLE_LABEL = {
+  trainer: 'Trainer',
+  co_trainer: 'Co-Trainer',
+  betreuer: 'Betreuer',
+  admin: 'Admin',
+} as const
+type Role = keyof typeof ROLE_LABEL
+const isRole = (v: unknown): v is Role => typeof v === 'string' && Object.hasOwn(ROLE_LABEL, v)
+
 export type ManageInput =
   | {
       action: 'create'
       username: string
       password: string
       full_name: string
-      role: 'trainer' | 'admin'
+      role: Role
       team_ids: string[]
     }
   | { action: 'update'; user_id: string; username?: string; password?: string }
@@ -54,7 +64,7 @@ export function validateManage(body: unknown): Result {
     if (!Array.isArray(teamIds) || !teamIds.every((t) => typeof t === 'string' && UUID_RE.test(t)))
       return { ok: false, error: 'Mannschaften sind ungültig.' }
     const role = b.role ?? 'trainer'
-    if (role !== 'trainer' && role !== 'admin') return { ok: false, error: 'Rolle ist ungültig.' }
+    if (!isRole(role)) return { ok: false, error: 'Rolle ist ungültig.' }
     return {
       ok: true,
       value: {

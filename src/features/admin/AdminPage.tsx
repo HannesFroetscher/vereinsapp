@@ -12,7 +12,12 @@ const sections = [
   {
     to: '/admin/trainer',
     title: 'Benutzer & Trainer',
-    text: 'Anlegen, Profile, Mannschaften, Rollen',
+    text: 'Anlegen, löschen, Profile, Mannschaften, Rollen',
+  },
+  {
+    to: '/admin/logbuch',
+    title: 'Logbuch',
+    text: 'Wer hat wann was eingetragen, geändert oder gelöscht',
   },
   { to: '/admin/mannschaften', title: 'Mannschaften', text: 'Mannschaften der aktuellen Saison' },
   { to: '/admin/saisonen', title: 'Saisonen', text: 'Saisonen anlegen, aktuelle Saison festlegen' },

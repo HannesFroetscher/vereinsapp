@@ -19,6 +19,8 @@ import {
   type ProfileWithTeams,
   type Team,
 } from './api'
+import { confirmDeleteUser } from './deleteUser'
+import { ROLES, roleLabel } from './roles'
 
 function TeamCheckboxes({
   teams,
@@ -59,13 +61,17 @@ function TrainerRow({
   trainer,
   teams,
   isSelf,
+  onDeleted,
 }: {
   trainer: ProfileWithTeams
   teams: Team[]
   isSelf: boolean
+  onDeleted: (text: string) => void
 }) {
   const setTeams = useSetTrainerTeams()
   const setRole = useSetRole()
+  const manage = useManageUser()
+  const name = trainer.full_name || trainer.username || 'Ohne Namen'
   const scope = teams.map((t) => t.id)
   const [selected, setSelected] = useState(trainer.team_ids.filter((id) => scope.includes(id)))
   const dirty =
@@ -74,7 +80,7 @@ function TrainerRow({
 
   const [open, setOpen] = useState(false)
   const teamNames = teams.filter((t) => trainer.team_ids.includes(t.id)).map((t) => t.name)
-  const fn = `${trainer.role === 'admin' ? 'Admin' : 'Trainer'} · ${
+  const fn = `${roleLabel[trainer.role]} · ${
     teamNames.length ? teamNames.join(', ') : 'keine Mannschaft'
   }`
 
@@ -109,8 +115,11 @@ function TrainerRow({
                 setRole.mutate({ profileId: trainer.id, role: e.target.value as AppRole })
               }
             >
-              <option value="trainer">Trainer</option>
-              <option value="admin">Admin</option>
+              {ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {roleLabel[r]}
+                </option>
+              ))}
             </select>
           </div>
           <p className="mb-1 text-sm font-medium">Mannschaften</p>
@@ -131,7 +140,26 @@ function TrainerRow({
             >
               Profil & Zugang
             </Link>
-            <ErrorText>{setTeams.error?.message ?? setRole.error?.message}</ErrorText>
+            {!isSelf && (
+              <Button
+                variant="ghost"
+                className="text-red-700 hover:bg-red-50"
+                disabled={manage.isPending}
+                onClick={() => {
+                  if (!confirmDeleteUser(name)) return
+                  // mutateAsync: die Zeile verschwindet mit dem Neuladen der Liste
+                  manage
+                    .mutateAsync({ action: 'delete', user_id: trainer.id })
+                    .then(() => onDeleted(`Profil „${name}“ wurde gelöscht.`))
+                    .catch(() => undefined) // Meldung steht in manage.error
+                }}
+              >
+                {manage.isPending ? 'Wird gelöscht …' : '🗑 Profil löschen'}
+              </Button>
+            )}
+            <ErrorText>
+              {setTeams.error?.message ?? setRole.error?.message ?? manage.error?.message}
+            </ErrorText>
           </div>
         </div>
       )}
@@ -215,8 +243,11 @@ function CreateUserForm({
             value={role}
             onChange={(e) => setRole(e.target.value as AppRole)}
           >
-            <option value="trainer">Trainer</option>
-            <option value="admin">Admin</option>
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {roleLabel[r]}
+              </option>
+            ))}
           </select>
         </Field>
         <div>
@@ -288,6 +319,7 @@ export function TrainersAdmin() {
             trainer={t}
             teams={teams.data ?? []}
             isSelf={t.id === myId}
+            onDeleted={setDone}
           />
         ))}
       </ul>

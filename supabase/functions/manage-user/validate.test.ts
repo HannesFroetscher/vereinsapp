@@ -38,6 +38,16 @@ describe('validateManage', () => {
       validateManage({ action: 'create', username: 'abc', password: 'kurz', full_name: 'A' }),
     ).toEqual({ ok: false, error: 'Das Passwort muss mindestens 10 Zeichen lang sein.' })
   })
+  it('Anlegen: nimmt Co-Trainer und Betreuer an, unbekannte Rollen nicht', () => {
+    const base = { action: 'create', username: 'abc', password: 'geheim12345', full_name: 'A' }
+    for (const role of ['trainer', 'co_trainer', 'betreuer', 'admin'])
+      expect(validateManage({ ...base, role })).toMatchObject({ ok: true, value: { role } })
+    for (const role of ['chef', 'toString', 1])
+      expect(validateManage({ ...base, role })).toEqual({
+        ok: false,
+        error: 'Rolle ist ungültig.',
+      })
+  })
   it('Ändern: braucht gültige ID und mindestens eine Änderung', () => {
     expect(validateManage({ action: 'update', user_id: 'x', password: 'geheim12345' })).toEqual({
       ok: false,

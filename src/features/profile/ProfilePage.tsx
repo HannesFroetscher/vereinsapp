@@ -7,6 +7,8 @@ import { ErrorText, Field, inputClass } from '../../components/ui/form'
 import { Page } from '../../components/ui/Page'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Spinner } from '../../components/ui/Spinner'
+import type { AppRole } from '../admin/api'
+import { roleLabel } from '../admin/roles'
 import { useAuth } from '../auth/useAuth'
 import { AccessSection } from './AccessSection'
 import { useProfile, useSaveFullName } from './api'
@@ -67,7 +69,7 @@ export function ProfilePage() {
   )
 }
 
-function NameCard({ id, fullName, role }: { id: string; fullName: string; role: string }) {
+function NameCard({ id, fullName, role }: { id: string; fullName: string; role: AppRole }) {
   const save = useSaveFullName()
   const [name, setName] = useState(fullName)
   return (
@@ -97,7 +99,7 @@ function NameCard({ id, fullName, role }: { id: string; fullName: string; role: 
           Speichern
         </Button>
       </form>
-      <p className="mt-2 text-sm text-slate-600">Rolle: {role === 'admin' ? 'Admin' : 'Trainer'}</p>
+      <p className="mt-2 text-sm text-slate-600">Rolle: {roleLabel[role]}</p>
       <ErrorText>{save.error?.message}</ErrorText>
     </Card>
   )

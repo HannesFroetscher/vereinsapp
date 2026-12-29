@@ -19,6 +19,7 @@ import { BusesPage } from './features/buses/BusesPage'
 import { PlanningPage } from './features/planning/PlanningPage'
 import { ReportsPage } from './features/reports/ReportsPage'
 import { TeamStatsPage } from './features/attendance/TeamStatsPage'
+import { ActivityPage } from './features/activity/ActivityPage'
 import { SeasonsAdmin } from './features/admin/SeasonsAdmin'
 import { TeamsAdmin } from './features/admin/TeamsAdmin'
 import { TrainersAdmin } from './features/admin/TrainersAdmin'
@@ -76,6 +77,7 @@ export const routes: RouteObject[] = [
               { path: 'admin', element: <AdminPage /> },
               { path: 'admin/trainer', element: <TrainersAdmin /> },
               { path: 'admin/trainer/:profileId', element: <ProfilePage /> },
+              { path: 'admin/logbuch', element: <ActivityPage /> },
               { path: 'admin/mannschaften', element: <TeamsAdmin /> },
               { path: 'admin/saisonen', element: <SeasonsAdmin /> },
               { path: 'admin/import', element: <ImportPage /> },
